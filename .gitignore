@@ -1,0 +1,19 @@
+# ===== IDE 配置 =====
+.idea/
+.vscode/
+
+# ===== Python 缓存 =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# ===== 生成的输出图（可由代码重新生成，无需版本控制） =====
+2Output/
+
+# ===== 项目记忆（本地工作记忆，不纳入版本管理） =====
+.workbuddy/
+
+# ===== 可选：若不希望将原始 Excel 数据纳入 git，取消下行注释 =====
+# 0Data/
