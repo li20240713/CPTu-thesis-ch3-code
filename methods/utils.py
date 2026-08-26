@@ -53,7 +53,9 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD):
     if method == "bd2018":
         return bd2018.bd2018_filter_weights(z_prime, rho)
     if method == "proposed":
-        return proposed.proposed_kernel(z_prime, rho, D=D, normalize="tip")
+        # 与 B&D2018/T&L2025 一致走求和归一（∑w=1）；锥尖归一仅留给核形状对比图。
+        # qp 预测时用 trapz 比值，归一化尺度会抵消，故此处改动不影响 qp。
+        return proposed.proposed_kernel(z_prime, rho, D=D, normalize="integral")
     return np.zeros_like(dist)
 
 

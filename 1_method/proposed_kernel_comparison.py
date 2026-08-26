@@ -50,8 +50,9 @@ w_tl2025 = w_tl2025 / w_tl2025[idx_tip]
 ax.plot(w_tl2025, z_prime, linestyle="--", linewidth=1.5,
         color="#DC3C22", label=r"$\mathrm{T&L2025}$法")
 
-# --- Proposed ---
-w_proposed = proposed_kernel(z_prime, rho=1, lam=0.5, D=1.0)
+# --- Proposed ---（核形状对比图统一锥尖归一，与 B&D2018/T&L2025 同框可比；
+#                    预测管线上已改为求和归一，此处仅对比图用 tip 归一）
+w_proposed = proposed_kernel(z_prime, rho=1, lam=0.5, D=1.0, normalize="tip")
 ax.plot(w_proposed, z_prime, linestyle="-", linewidth=1.5,
         color=custom_colors[0], label="本文方法")
 
