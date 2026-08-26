@@ -104,14 +104,15 @@ def main():
 
     ax1.plot(qc_u2["qt"], qc_u2["Depth"], color="#2F5597", lw=1.8, label=r"$q_t$")
     ax1.plot(qc_u2["u2"], qc_u2["Depth"], color="#6C8EBF", lw=1.5, ls="--", label=r"$u_2$")
-    apply_base_style(ax1, xlabel="应力 (kPa)", ylabel="深度 (m)")
+    apply_base_style(ax1, xlabel="应力 (kPa)", ylabel="深度 (m)",
+                     add_tip_label=False)
     ax1.legend(frameon=False)
     ax1.text(0.03, 0.97, "(a)", transform=ax1.transAxes, va="top")
 
     ax2.plot(qc_u2["su_calc"], qc_u2["Depth"], color="#2F5597", lw=1.8, label=r"$s_u$")
     ax2.fill_betweenx(su_range_df["Depth"], su_range_df["su1"], su_range_df["su3"],
                       color="#D87C5A", alpha=0.25, label="试验范围")
-    apply_base_style(ax2, xlabel=r"$s_u$ (kPa)")
+    apply_base_style(ax2, xlabel=r"$s_u$ (kPa)", add_tip_label=False)
     ax2.legend(frameon=False)
     ax2.text(0.03, 0.97, "(b)", transform=ax2.transAxes, va="top")
 
@@ -122,7 +123,7 @@ def main():
                 color="red", s=15, marker="x")
     ax3.fill_betweenx(qb_range_df["Depth"], qb_range_df["qb1"], qb_range_df["qb2"],
                       color="#D87C5A", alpha=0.25, label="试验范围")
-    apply_base_style(ax3, xlabel="应力 (kPa)")
+    apply_base_style(ax3, xlabel="应力 (kPa)", add_tip_label=False)
     ax3.legend(frameon=False)
     ax3.text(0.03, 0.97, "(c)", transform=ax3.transAxes, va="top")
 

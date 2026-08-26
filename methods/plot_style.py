@@ -73,7 +73,10 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
     rcParams["font.family"] = "serif"
-    rcParams["font.serif"] = [FONT_EN, FONT_CN]
+    # SimSun 必须排在 Times New Roman 之前：matplotlib 对整段文字只选列表中
+    # 第一个能渲染全部字形的字体，TNR 在前时中文串会落到 TNR 导致缺字(豆腐块)。
+    # 前置 SimSun 后，中文正确回退到 SimSun；拉丁/数字仍由 stix 公式与 SimSun 衬线呈现。
+    rcParams["font.serif"] = [FONT_CN, FONT_EN]
     rcParams["mathtext.fontset"] = "stix"   # 数学公式用 Times 风格
     rcParams["font.size"] = 11
     rcParams["axes.titlesize"] = 12
@@ -86,7 +89,7 @@ def set_style() -> None:
     rcParams["savefig.dpi"] = 300           # 导出
     rcParams["savefig.format"] = "svg"
     rcParams["savefig.bbox"] = "tight"
-    rcParams["axes.grid"] = True
+    rcParams["axes.grid"] = False      # 统一关闭网格线（如需局部开启，调用 ax.grid(True)）
     rcParams["grid.alpha"] = 0.3
     rcParams["grid.linestyle"] = "--"
     rcParams["grid.linewidth"] = 0.6
@@ -136,11 +139,11 @@ def apply_base_style(ax, xlabel=None, ylabel=None, title=None,
         spine.set_linewidth(1.5)
     if invert_y:
         ax.invert_yaxis()
-        if add_tip_label:
-            ax.text(0.04, 0.95, tip_text,
-                    transform=ax.get_yaxis_transform(),
-                    fontsize=12, fontname=FONT_CN,
-                    verticalalignment='top')
+    if add_tip_label:
+        ax.text(0.04, 0.95, tip_text,
+                transform=ax.get_yaxis_transform(),
+                fontsize=12, fontname=FONT_CN,
+                verticalalignment='top')
         ax.axhline(0, color='black', linestyle='-', linewidth=1.0)
     if xlabel:
         ax.set_xlabel(xlabel, fontsize=12, fontname=FONT_CN, labelpad=10)

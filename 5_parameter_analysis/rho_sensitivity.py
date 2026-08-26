@@ -52,7 +52,6 @@ def main():
     fig2, ax2 = plt.subplots(figsize=(6, 5))
     ax2.set_xlim(0, 20)
     ax2.set_ylim(0, 20)
-    ax2.grid(False)
     lam = 0.5
     ax2.plot(rho_vals, z50_vals, color=custom_colors[0], linewidth=1.5, linestyle="-", label=r"$h_{50}$")
     ax2.plot(rho_vals, z50_vals / (1 + lam), color=custom_colors[2], linewidth=1.5, linestyle="--", label=r"$h^+$")
@@ -71,7 +70,6 @@ def main():
     ax3.plot(rho_vals, k2_vals, color=custom_colors[2], linewidth=1.5)
     ax3.set_xlim(0, 10)
     ax3.set_ylim(0, 5)
-    ax3.grid(False)
     apply_base_style(ax3, xlabel=r"比强度 $\rho$", ylabel=r"强度修正项 $k_2$",
                      invert_y=False, add_tip_label=False)
     plt.tight_layout()

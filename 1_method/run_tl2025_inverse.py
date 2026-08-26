@@ -56,7 +56,6 @@ def main():
     ax.set_ylabel("Depth (m)", fontsize=12)
     ax.tick_params(axis="both", which="major", labelsize=12, pad=8,
                    direction="out", width=1.5)
-    ax.grid(False)
     for spine in ax.spines.values():
         spine.set_linewidth(1.5)
 
