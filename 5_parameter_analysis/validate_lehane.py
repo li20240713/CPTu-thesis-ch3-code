@@ -76,11 +76,14 @@ for i in range(len(depth_arr)):
     rho_mean = np.mean(rho)
     rho_recorded[i] = rho_mean
 
-    lam = calculate_lambda_from_rho(rho_mean)
-    lam_recorded[i] = lam
+    # λ 改为逐点：由局部 ρ 在每个窗口深度点各自推导（见 proposed_kernel）；
+    # 此处仅记录逐点 λ 的均值作为代表值。
+    lam_repr = float(np.mean(calculate_lambda_from_rho(rho)))
+    lam_recorded[i] = lam_repr
 
-    # 核函数（原始 k1·k2，未归一化），与原文卷积循环内 ∑w 归一化一致
-    w = proposed_kernel(z_prime, rho, lam=lam, D=D_CONST, normalize="none")
+    # 核函数（原始 k1·k2，未归一化），与原文卷积循环内 ∑w 归一化一致；
+    # lam=None → 核内部按逐点 ρ 推导 λ
+    w = proposed_kernel(z_prime, rho, lam=None, D=D_CONST, normalize="none")
 
     if np.sum(w) > 1e-10:
         qp_pred[i] = np.sum(qc_win * w) / np.sum(w)

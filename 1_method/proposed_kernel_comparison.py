@@ -23,6 +23,7 @@ set_style()
 custom_colors = ["#1C4D8D", "#2B6CB0", "#088395", "#6B4C9A", "#9B5DE0"]
 
 z_prime = np.linspace(-25, 25, 3001)
+idx_tip = np.argmin(np.abs(z_prime))   # 桩尖处(z'=0)索引，用于锥尖归一
 
 fig, ax = plt.subplots(figsize=(6, 6))
 
@@ -37,13 +38,15 @@ w_begemann = begemann_filter(z_prime)
 ax.plot(w_begemann, z_prime, linestyle="--", linewidth=1.5,
         color="#303F9F", label=r"$\mathrm{Begemann}$法")
 
-# --- B&D 2018 ---
+# --- B&D 2018 ---（filter_weights 内部为求和归一，这里统一锥尖归一以与另三者可比）
 w_bd2018 = bd2018_filter_weights(z_prime, rho=1.0)
+w_bd2018 = w_bd2018 / w_bd2018[idx_tip]
 ax.plot(w_bd2018, z_prime, linestyle="-.", linewidth=1.5,
         color="#2B6CB0", label=r"$\mathrm{B&D2018}$法")
 
-# --- T&L 2025 ---
+# --- T&L 2025 ---（同上，统一锥尖归一）
 w_tl2025 = tl2025_filter_weights(z_prime, rho=1.0)
+w_tl2025 = w_tl2025 / w_tl2025[idx_tip]
 ax.plot(w_tl2025, z_prime, linestyle="--", linewidth=1.5,
         color="#DC3C22", label=r"$\mathrm{T&L2025}$法")
 

@@ -72,10 +72,12 @@ def main():
         rho_mean = np.mean(rho)
         rho_recorded[i] = rho_mean
 
-        lam = calculate_lambda_from_rho(rho_mean)
-        lam_recorded[i] = lam
+        # λ 改为逐点：由局部 ρ 在每个窗口深度点各自推导（见 proposed_kernel）；
+        # 此处仅记录逐点 λ 的均值作为代表值，用于后续分析。
+        lam_repr = float(np.mean(calculate_lambda_from_rho(rho)))
+        lam_recorded[i] = lam_repr
 
-        w = proposed_kernel(z_prime, rho, lam, normalize="none")
+        w = proposed_kernel(z_prime, rho, lam=None, normalize="none")
 
         if np.sum(w) > 1e-10:
             qp_pred[i] = np.sum(qc_win * w) / np.sum(w)

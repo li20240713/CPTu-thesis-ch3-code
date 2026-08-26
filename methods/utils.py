@@ -75,10 +75,10 @@ def predict_qp(qc, depths, D, method, z_range=(3.0, 4.9), dc=DC_STANDARD):
         # 输入数据含 NaN 时权重会传播为 NaN，按原 Case1 逻辑回退到 qc_tip
         if not np.all(np.isfinite(w)):
             preds.append(qc_tip)
-        elif method in ("proposed", "bd2018"):
+        else:
+            # 统一积分归一：qp = ∫(qc·w)dz / ∫w dz（加权均值），与步距 Δz 无关。
+            # 此前 T&L2025 走 else 分支只算 ∫(qc·w)dz（求和归一权重），在 Δz≠1 时差 Δz 因子。
             denom = trapz(w, depths[mask])
             preds.append(trapz(qc[mask] * w, depths[mask]) / denom
                          if denom > 1e-10 else qc_tip)
-        else:
-            preds.append(trapz(qc[mask] * w, depths[mask]))
     return target_zs, np.array(preds)
