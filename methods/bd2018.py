@@ -32,7 +32,7 @@ def bd2018_filter_weights(z_prime, rho, z50_ref=4.2, mz=3.0, m50=0.5, mq=2.0):
     return wc_norm
 
 
-def bd2018_forward_filter(qt, depth, dc=0.357, n_win=30, z50_ref=4.2):
+def bd2018_forward_filter(qt, depth, dc=0.0357, n_win=30, z50_ref=4.2):
     """正向滤波：由真实 qt 重卷积得到实测 qm。"""
     qt = np.asarray(qt, dtype=float)
     depth = np.asarray(depth, dtype=float)
@@ -54,7 +54,7 @@ def bd2018_forward_filter(qt, depth, dc=0.357, n_win=30, z50_ref=4.2):
     return qm_est
 
 
-def bd2018_inverse_filter(qm_measured, depth, dc=0.357,
+def bd2018_inverse_filter(qm_measured, depth, dc=0.0357,
                           max_iter=100, tol=6e-6, n_win=30, z50_ref=4.2):
     """迭代反滤波：由实测 qm 还原真实 qt。"""
     qt_inv = np.asarray(qm_measured, dtype=float).copy()

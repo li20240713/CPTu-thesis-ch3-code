@@ -50,11 +50,16 @@ w_tl2025 = w_tl2025 / w_tl2025[idx_tip]
 ax.plot(w_tl2025, z_prime, linestyle="--", linewidth=1.5,
         color="#DC3C22", label=r"$\mathrm{T&L2025}$法")
 
-# --- Proposed ---（核形状对比图统一锥尖归一，与 B&D2018/T&L2025 同框可比；
+# --- Proposed (本文方法) ---（核形状对比图统一锥尖归一，与另三者同框可比；
 #                    预测管线上已改为求和归一，此处仅对比图用 tip 归一）
-w_proposed = proposed_kernel(z_prime, rho=1, lam=0.5, D=1.0, normalize="tip")
-ax.plot(w_proposed, z_prime, linestyle="-", linewidth=1.5,
-        color=custom_colors[0], label="本文方法")
+#   基线：ρ=1（均匀土，λ=0，对称）→ 与三方法基线公平对比形状
+#   示例：ρ=2（软尖，λ>0 ⇒ d_d>d_s，非对称）→ 展示本文方法非对称能力
+w_prop_base = proposed_kernel(z_prime, rho=1.0, normalize="tip")
+ax.plot(w_prop_base, z_prime, linestyle="-", linewidth=1.8,
+        color=custom_colors[0], label="本文方法 (均匀土 ρ=1)")
+w_prop_soft = proposed_kernel(z_prime, rho=2.0, normalize="tip")
+ax.plot(w_prop_soft, z_prime, linestyle="--", linewidth=1.5,
+        color=custom_colors[0], label="本文方法 (软层 ρ=2)")
 
 ax.set_ylim(12, -12)
 ax.set_yticks(np.arange(12, -13, -4))

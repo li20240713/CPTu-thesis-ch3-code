@@ -12,8 +12,10 @@ trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
 from . import bd2018, begemann, proposed, tl2025
 
-# 归一化深度常数（pre_qp 原有约定）
-DC_STANDARD = 0.357
+# 归一化深度常数：特征长度 = 1 个锥径 d_c ≈ 0.0357 m
+# （用户决策：核尺度统一为锥径尺度，与 Hammer 2022 的 d_s/d_d 量级一致；
+#  get_weights/predict_qp 与 bd2018/tl2025 正反滤波共用同一 dc，维持全框架单一尺度）
+DC_STANDARD = 0.0357
 
 
 def smooth_data(data, window_length=15, polyorder=1):

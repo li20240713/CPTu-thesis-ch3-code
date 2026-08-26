@@ -1,7 +1,7 @@
 """
 methods/tl2025.py — Tian & Lehane (2025) 卷积核 + 正/反滤波。
 
-注：反滤波逻辑类比 B&D2018（迭代残差法），dc 默认 0.357（与 get_weights/predict_qp 的 DC_STANDARD 统一）；
+注：反滤波逻辑类比 B&D2018（迭代残差法），dc 默认 0.0357（= DC_STANDARD，特征长度取 1 个锥径，与 Hammer 2022 量级一致）；
 具体收敛判据/边界处理请用户在跑通后复核。
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ def tl2025_filter_weights(z_prime, rho, mz=2.0, mq=2.0):
     return wc / s if s > 1e-10 else wc
 
 
-def tl2025_forward_filter(qt, depth, dc=0.357, n_win=30):
+def tl2025_forward_filter(qt, depth, dc=0.0357, n_win=30):
     """正向滤波：由真实 qt 重卷积得到实测 qm。"""
     qt = np.asarray(qt, dtype=float)
     depth = np.asarray(depth, dtype=float)
@@ -48,7 +48,7 @@ def tl2025_forward_filter(qt, depth, dc=0.357, n_win=30):
     return qm_est
 
 
-def tl2025_inverse_filter(qm_measured, depth, dc=0.357,
+def tl2025_inverse_filter(qm_measured, depth, dc=0.0357,
                            max_iter=100, tol=6e-6, n_win=30):
     """迭代反滤波：由实测 qm 还原真实 qt。"""
     qt_inv = np.asarray(qm_measured, dtype=float).copy()
