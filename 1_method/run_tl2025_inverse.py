@@ -3,7 +3,7 @@ run_tl2025_inverse.py — T&L2025 反滤波主程序（补齐原 T&B2025.py 空�
 
 由实测 qc 还原真实 qt，再做正向重卷积校验。
 核函数 / 正-反滤波来自 methods.tl2025。
-注：反滤波 dc 默认 0.036、收敛判据类比 B&D2018，请跑通后复核。
+注：反滤波 dc 默认 0.357（与 DC_STANDARD 统一）、收敛判据类比 B&D2018，请跑通后复核。
 """
 import sys
 import os
