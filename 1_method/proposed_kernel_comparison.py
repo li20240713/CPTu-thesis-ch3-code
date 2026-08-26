@@ -1,6 +1,8 @@
 """
-proposed_kernel_comparison.py — 四种方法核函数对比图。
+proposed_kernel_comparison.py — 本文方法非对称核函数形状图。
 核函数来自 methods（单一真相源）；绘图格式来自 methods.plot_style。
+仅绘制一条非对称核曲线（软尖示例 ρ=2 ⇒ λ>0 ⇒ 下方 d_d 长于上方 d_s），
+不标注任何参数；纵轴为归一化深度（z'=0 居中、向下增大），刻度以 0/5 结尾。
 """
 import sys
 import os
@@ -8,67 +10,38 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.font_manager import FontProperties
 
 from methods.plot_style import set_style, apply_base_style, save
 from methods.proposed import proposed_kernel
-from methods.bd2018 import bd2018_filter_weights
-from methods.tl2025 import tl2025_filter_weights
-from methods.begemann import begemann_filter
 import paths
 
 set_style()
 
-# 统一配色（蓝色系为主，适合论文）
-custom_colors = ["#1C4D8D", "#2B6CB0", "#088395", "#6B4C9A", "#9B5DE0"]
+z_prime = np.linspace(-15, 15, 3001)
 
-z_prime = np.linspace(-25, 25, 3001)
-idx_tip = np.argmin(np.abs(z_prime))   # 桩尖处(z'=0)索引，用于锥尖归一
-
-fig, ax = plt.subplots(figsize=(6, 6))
+fig, ax = plt.subplots(figsize=(5.5, 6))
 
 apply_base_style(
     ax,
-    xlabel=r"归一化权重 $w(z)/w(z_{tip})$",
-    ylabel=r"归一化深度 $h$"
+    xlabel=r"归一化权重 $w(z)/w(z_{\mathrm{tip}})$",
+    ylabel=r"归一化深度 $h$",
+    invert_y=False,        # 下方在绘图后显式反转，保证 z'=0 居中、z' 向下增大
+    add_tip_label=False,   # 不标注参数，仅保留 z'=0 参考线
 )
 
-# --- Begemann ---
-w_begemann = begemann_filter(z_prime)
-ax.plot(w_begemann, z_prime, linestyle="--", linewidth=1.5,
-        color="#303F9F", label=r"$\mathrm{Begemann}$法")
+# 单一非对称核：软尖 ρ=2 ⇒ λ>0 ⇒ 下方(z'≥0, d_d) 比上方(z'<0, d_s) 长
+w_prop = proposed_kernel(z_prime, rho=2.0, normalize="tip")
+ax.plot(w_prop, z_prime, linestyle="-", linewidth=1.8, color="#0C2C55")
 
-# --- B&D 2018 ---（filter_weights 内部为求和归一，这里统一锥尖归一以与另三者可比）
-w_bd2018 = bd2018_filter_weights(z_prime, rho=1.0)
-w_bd2018 = w_bd2018 / w_bd2018[idx_tip]
-ax.plot(w_bd2018, z_prime, linestyle="-.", linewidth=1.5,
-        color="#2B6CB0", label=r"$\mathrm{B&D2018}$法")
+# z'=0 参考线（不标注参数，仅作原点参考）
+ax.axhline(0, color="black", linestyle=":", linewidth=1.0)
 
-# --- T&L 2025 ---（同上，统一锥尖归一）
-w_tl2025 = tl2025_filter_weights(z_prime, rho=1.0)
-w_tl2025 = w_tl2025 / w_tl2025[idx_tip]
-ax.plot(w_tl2025, z_prime, linestyle="--", linewidth=1.5,
-        color="#DC3C22", label=r"$\mathrm{T&L2025}$法")
-
-# --- Proposed (本文方法) ---（核形状对比图统一锥尖归一，与另三者同框可比；
-#                    预测管线上已改为求和归一，此处仅对比图用 tip 归一）
-#   基线：ρ=1（均匀土，λ=0，对称）→ 与三方法基线公平对比形状
-#   示例：ρ=2（软尖，λ>0 ⇒ d_d>d_s，非对称）→ 展示本文方法非对称能力
-w_prop_base = proposed_kernel(z_prime, rho=1.0, normalize="tip")
-ax.plot(w_prop_base, z_prime, linestyle="-", linewidth=1.8,
-        color=custom_colors[0], label="本文方法 (均匀土 ρ=1)")
-w_prop_soft = proposed_kernel(z_prime, rho=2.0, normalize="tip")
-ax.plot(w_prop_soft, z_prime, linestyle="--", linewidth=1.5,
-        color=custom_colors[0], label="本文方法 (软层 ρ=2)")
-
-ax.set_ylim(12, -12)
-ax.set_yticks(np.arange(12, -13, -4))
+# 纵轴：归一化深度，z'=0 居中，向下(z'>0)增大；刻度以 0/5 结尾
+ax.set_ylim(-12, 12)
+ax.set_yticks(np.arange(-10, 11, 5))      # -10, -5, 0, 5, 10
 ax.set_xlim(0, 1.05)
-
-font_cn_legend = FontProperties(family="SimSun", size=12)
-legend = ax.legend(loc="lower right", frameon=True, fancybox=False,
-                   edgecolor="black", prop=font_cn_legend)
-legend.get_frame().set_linewidth(1.5)
+ax.set_xticks(np.arange(0, 1.01, 0.2))    # 0, 0.2, ..., 1.0
+ax.invert_yaxis()                         # 深度向下增大（下方更长侧落于轴底）
 
 fig.tight_layout()
 

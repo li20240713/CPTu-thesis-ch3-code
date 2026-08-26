@@ -73,10 +73,12 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
     rcParams["font.family"] = "serif"
-    # SimSun 必须排在 Times New Roman 之前：matplotlib 对整段文字只选列表中
-    # 第一个能渲染全部字形的字体，TNR 在前时中文串会落到 TNR 导致缺字(豆腐块)。
-    # 前置 SimSun 后，中文正确回退到 SimSun；拉丁/数字仍由 stix 公式与 SimSun 衬线呈现。
-    rcParams["font.serif"] = [FONT_CN, FONT_EN]
+    # 刻度数字/英文用 Times New Roman；中文用 SimSun（用户约定）。
+    # TNR 排在 SimSun 之前：未显式指定字体的文本（刻度数字、坐标数字）取列表首个
+    # 能渲染该字形的字体，TNR 含完整拉丁字母与数字，故刻度数字默认走 TNR。
+    # 中文文本（轴标签/图例/标注/标题）在各绘制处均显式指定 fontname=FONT_CN(=SimSun)，
+    # 不经回退链，避免整段只取首个字体导致的中文缺字(豆腐块)。
+    rcParams["font.serif"] = [FONT_EN, FONT_CN]
     rcParams["mathtext.fontset"] = "stix"   # 数学公式用 Times 风格
     rcParams["font.size"] = 11
     rcParams["axes.titlesize"] = 12
@@ -150,7 +152,7 @@ def apply_base_style(ax, xlabel=None, ylabel=None, title=None,
     if ylabel:
         ax.set_ylabel(ylabel, fontsize=12, fontname=FONT_CN, labelpad=10)
     if title:
-        ax.set_title(title, fontsize=12, pad=10)
+        ax.set_title(title, fontsize=12, fontname=FONT_CN, pad=10)
 
 
 # ----------------------------------------------------------------------
