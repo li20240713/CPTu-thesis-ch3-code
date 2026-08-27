@@ -28,9 +28,9 @@ def main():
 
     fig, ax = plt.subplots()
 
-    ax.plot(x1, y1, color="#4A70A9", linewidth=1.5, linestyle="-", label="Jardine et al. (1992)")
-    ax.plot(x2, y2, color="#AED6CF", linewidth=1.5, linestyle="-", label="Shell UK Ltd database")
-    ax.plot(x3, y3, color="#D32F2F", linewidth=1.5, linestyle="-", label="CUR (2001)")
+    ax.plot(x1, y1, color="#1F77FF", linewidth=1.8, linestyle="-",  label="Jardine et al. (1992)")
+    ax.plot(x2, y2, color="#FF2D2D", linewidth=1.8, linestyle="--", label="Shell UK Ltd database")
+    ax.plot(x3, y3, color="#9B30FF", linewidth=1.8, linestyle="-.", label="CUR (2001)")
 
     ax.set_xlabel(r"平均粒径 $d_{50}\ \mathrm{(mm)}$", fontname="SimSun")
     ax.set_ylabel(r"桩土临界摩擦角 $\delta_f\prime$", fontname="SimSun")

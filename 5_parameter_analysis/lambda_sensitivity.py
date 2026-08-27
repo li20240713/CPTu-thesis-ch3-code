@@ -33,9 +33,9 @@ def main():
                      xlabel=r"归一化权重 $w(z)/w(z_{tip})$",
                      ylabel=r"归一化深度 $z' = (z - z_{tip})/D$")
     ax1.set_xlim(0, 1)
-    ax1.set_ylim(15, -5)
+    ax1.set_ylim(10, -5)
 
-    legend1 = ax1.legend(frameon=True, fancybox=False, edgecolor="black", loc="best")
+    legend1 = ax1.legend(frameon=True, fancybox=False, edgecolor="black", loc="lower right")
     legend1.get_frame().set_linewidth(1.5)
     legend1.get_frame().set_facecolor("white")
     legend1.get_frame().set_alpha(0.9)
