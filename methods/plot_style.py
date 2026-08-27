@@ -72,12 +72,13 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 # ----------------------------------------------------------------------
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
-    rcParams["font.family"] = "serif"
     # 刻度数字/英文用 Times New Roman；中文用 SimSun（用户约定）。
-    # TNR 排在 SimSun 之前：未显式指定字体的文本（刻度数字、坐标数字）取列表首个
-    # 能渲染该字形的字体，TNR 含完整拉丁字母与数字，故刻度数字默认走 TNR。
+    # 采用列表形式且 TNR 排在 SimSun 之前：未显式指定字体的文本（刻度数字、
+    # 坐标数字）取列表首个能渲染该字形的字体，TNR 含完整拉丁字母与数字，故
+    # 刻度数字默认走 TNR；中文因 TNR 无对应字形而回退到 SimSun。
     # 中文文本（轴标签/图例/标注/标题）在各绘制处均显式指定 fontname=FONT_CN(=SimSun)，
     # 不经回退链，避免整段只取首个字体导致的中文缺字(豆腐块)。
+    rcParams["font.family"] = [FONT_EN, FONT_CN]
     rcParams["font.serif"] = [FONT_EN, FONT_CN]
     rcParams["mathtext.fontset"] = "stix"   # 数学公式用 Times 风格
     rcParams["font.size"] = 11
@@ -153,6 +154,9 @@ def apply_base_style(ax, xlabel=None, ylabel=None, title=None,
         ax.set_ylabel(ylabel, fontsize=12, fontname=FONT_CN, labelpad=10)
     if title:
         ax.set_title(title, fontsize=12, fontname=FONT_CN, pad=10)
+    # 显式强制刻度标签字体为新罗马（与 save() 双保险，不依赖回退链）
+    for _lbl in list(ax.get_xticklabels()) + list(ax.get_yticklabels()):
+        _lbl.set_fontname(FONT_EN)
 
 
 # ----------------------------------------------------------------------
@@ -193,6 +197,12 @@ def ticks_025(ax, axis: str = "both", step: float = 10.0) -> None:
 # ----------------------------------------------------------------------
 def save(fig, path: str, dpi: int = 300) -> None:
     """导出 SVG（300 DPI，tight 边界）。自动创建父目录。"""
+    # 强制所有坐标轴刻度标签字体为 Times New Roman——不依赖字体回退链顺序，
+    # 保证每张图（无论由哪个脚本生成）的刻度数字均为新罗马。
+    fig.canvas.draw()
+    for ax in fig.axes:
+        for lbl in list(ax.get_xticklabels()) + list(ax.get_yticklabels()):
+            lbl.set_fontname(FONT_EN)
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
