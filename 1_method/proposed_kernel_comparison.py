@@ -6,7 +6,7 @@ proposed_kernel_comparison.py — 多种卷积核方案形状对比图。
   - Begemann (1969)           硬边界截断核（虚线 --）
   - Boulanger & DeJong (2018) 逐点 ρ 连续衰减核（点划线 -.，ρ=1）
   - Tian & Lehane (2025)       逐点 ρ 连续衰减核（虚线 --，ρ=1）
-  - 本文方法 (Proposed)        高比强度 ρ=5 非对称核（实线 -，唯一一条）
+  - 本文方法 (Proposed)        高比强度 ρ=5 非对称核（实线 -，唯一一条；图例仅标注"本文方法"）
 
 纵轴刻度以 0/5 结尾、深度向下反转；
 x 刻度步长 1（0 与 1）；刻度数字走 Times New Roman（全局 serif = [TNR, SimSun] 前置）。
@@ -70,7 +70,7 @@ ax.plot(w_bd, z_prime, linestyle="-.", linewidth=1.5,
 ax.plot(w_tl, z_prime, linestyle="--", linewidth=1.5,
         color="#DC3C22", label="T&L 2025")
 ax.plot(w_prop, z_prime, linestyle="-", linewidth=1.8,
-        color="#1C4D8D", label="Proposed method, $\\rho=5$")
+        color="#1C4D8D", label="本文方法")
 
 # z'=0 参考线（仅作原点参考）
 ax.axhline(0, color="black", linestyle=":", linewidth=1.0)
@@ -85,8 +85,8 @@ ax.set_xticks([0, 1])
 # 必须在 set_ylim 之后反转，否则 matplotlib 会把方向重置为正向
 ax.invert_yaxis()
 
-# 图例：全英文，单独指定 Times New Roman（TNR 不含中文字形，故标签不写中文）
-font_en_legend = FontProperties(family="Times New Roman", size=11)
+# 图例：英文标签走 Times New Roman，中文标签（本文方法）回落 SimSun
+font_en_legend = FontProperties(family=["Times New Roman", "SimSun"], size=11)
 legend = ax.legend(loc="lower right", frameon=True, fancybox=False,
                    edgecolor="black", prop=font_en_legend)
 legend.get_frame().set_linewidth(1.5)
