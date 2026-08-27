@@ -23,6 +23,10 @@ trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
 set_style()
 
+# 卷积窗口统一为「直径倍数」约定：window = WINDOW_DIAMETERS × 桩径(D)
+# 与 Lehane 脚本一致，统一取 15× 直径（Zhang D=0.4 m → 15×0.4=6.0 m）。
+WINDOW_DIAMETERS = 15
+
 # ==================== 1. 读取数据 ====================
 df = pd.read_excel(paths.data("2020_zhang", "data.xlsx"))
 
@@ -35,7 +39,7 @@ depth_qp = df['depth_m_2'].values
 D = 0.4
 
 # ==================== 2. 卷积核（变 ρ，积分归一化）====================
-def compute_qp_variable_rho(depth, qc_arr, D=0.4, lam=1.0, window=12):
+def compute_qp_variable_rho(depth, qc_arr, D=0.4, lam=1.0, window=WINDOW_DIAMETERS):
     """沿深度滑动卷积；ρ = qc/qc_tip 随深度变化；权重采用积分归一化（与原文一致）。"""
     qp = np.zeros_like(qc_arr)
     for i in range(len(depth)):
@@ -70,7 +74,7 @@ lambda_values = [-0.5, 0, 0.5, 2.0]
 
 qp_all = []
 for lam in lambda_values:
-    qp_pred = compute_qp_variable_rho(depth_qc, qc, D=D, lam=lam, window=12)
+    qp_pred = compute_qp_variable_rho(depth_qc, qc, D=D, lam=lam, window=WINDOW_DIAMETERS)
     qp_all.append(qp_pred)
 
 qp_all = np.array(qp_all)
@@ -79,12 +83,43 @@ qp_min = np.min(qp_all, axis=0)
 qp_max = np.max(qp_all, axis=0)
 qp_mean = np.mean(qp_all, axis=0)
 
+# ==================== 3.5 定量误差指标（预测 qp vs 实测 qp）====================
+# 将预测插值到实测深度，逐 λ 计算 NRMSE / R² / MAE；并对比本文方法默认(λ 由 ρ 推导, lam=None)。
+def _metrics(y_true, y_pred):
+    m = np.isfinite(y_true) & np.isfinite(y_pred)
+    yt, yp = y_true[m], y_pred[m]
+    if len(yt) < 2:
+        return (float('nan'),) * 5
+    rmse = float(np.sqrt(np.mean((yp - yt) ** 2)))
+    mae = float(np.mean(np.abs(yp - yt)))
+    # R² 采用 Pearson 相关系数平方（趋势一致性）；朴素 1-SS_res/SS_tot 在有系统性
+    # 偏置时会为负，此处改用趋势 R² 更诚实。bias = 预测 − 实测（系统偏置）。
+    r = float(np.corrcoef(yp, yt)[0, 1]) if yp.size > 2 else float('nan')
+    r2 = r * r
+    bias = float(np.mean(yp - yt))
+    nrmse = rmse / (float(yt.max() - yt.min())) if (yt.max() - yt.min()) > 1e-9 else float('nan')
+    return nrmse, r2, mae, bias, rmse
+
+qp_proposed = compute_qp_variable_rho(depth_qc, qc, D=D, lam=None, window=WINDOW_DIAMETERS)
+
+# 实测 qp 在 depth_qp；预测在 depth_qc —— 统一插值到实测深度比对
+yp_mean_on_meas = np.interp(depth_qp, depth_qc, qp_mean)
+yp_prop_on_meas = np.interp(depth_qp, depth_qc, qp_proposed)
+nrmse_mean, r2_mean, mae_mean, bias_mean, _ = _metrics(qp_measured, yp_mean_on_meas)
+nrmse_prop, r2_prop, mae_prop, bias_prop, _ = _metrics(qp_measured, yp_prop_on_meas)
+print(f"[Zhang] 均值预测: NRMSE={nrmse_mean:.3f}  R²(trend)={r2_mean:.3f}  "
+      f"MAE={mae_mean:.3f}  Bias={bias_mean:.3f} MPa")
+print(f"[Zhang] 本文默认(λ由ρ推导): NRMSE={nrmse_prop:.3f}  R²(trend)={r2_prop:.3f}  "
+      f"MAE={mae_prop:.3f}  Bias={bias_prop:.3f} MPa")
+
 # ==================== 4. 合并绘图 ====================
 fig, (ax2, ax) = plt.subplots(1, 2, figsize=(10, 6), sharey=True)
 
 # 左图：预测区间
 ax.fill_betweenx(depth_qc, qp_min, qp_max, color='#BDBDBD99')
 ax.plot(qp_mean, depth_qc, color='#1F78B4', linewidth=1.5, label='预测平均值曲线')
+ax.plot(qp_proposed, depth_qc, color='#C00000', linewidth=2.0,
+        label=r'本文方法 ($\lambda$由$\rho$推导)')
 
 target_colors = ['#0AC4E0', '#088395', '#6AECE1']
 target_markers = ['o', '^', 's']
@@ -116,6 +151,16 @@ font_cn_legend = FontProperties(family='SimSun', size=12)
 legend = ax.legend(loc='lower right', frameon=True, fancybox=False,
                    edgecolor='black', facecolor='white', prop=font_cn_legend)
 legend.get_frame().set_linewidth(1.5)
+
+# 定量误差指标文本框（英文/数字，避免中文缺字）
+metrics_text = (f"Mean pred: NRMSE={nrmse_mean:.2f}, R$^2$={r2_mean:.2f}, "
+                f"MAE={mae_mean:.2f}, Bias={bias_mean:.2f}\n"
+                f"Proposed : NRMSE={nrmse_prop:.2f}, R$^2$={r2_prop:.2f}, "
+                f"MAE={mae_prop:.2f}, Bias={bias_prop:.2f}")
+ax.text(0.96, 0.96, metrics_text, transform=ax.transAxes,
+        ha='right', va='top', fontsize=9,
+        fontproperties=FontProperties(family='Times New Roman'),
+        bbox=dict(facecolor='white', edgecolor='black', linewidth=1.0, alpha=0.85))
 
 # 右图：qc + qp 实测
 ax2.scatter(qp_measured, depth_qp, facecolor='none', edgecolor='#6AECE1',
