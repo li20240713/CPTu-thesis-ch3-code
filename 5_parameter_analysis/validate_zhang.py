@@ -3,7 +3,7 @@ validate_zhang.py — 验证本文方法对 Zhang(2020) 变 ρ 桩端阻力数�
 
 核函数与公式全部统一来自 methods.proposed，禁止在脚本内重复定义。
 扫描 λ∈{-0.5, 0, 0.5, 2}，输出预测区间与实测对比。
-输出：2Output/5.parameter_analysis/lam/lambda_combined.svg
+输出：2Output/5_parameter_analysis/validation/zhang_lambda_combined.svg
 """
 import sys
 import os
@@ -132,7 +132,7 @@ legend2 = ax2.legend(loc='lower right', frameon=True, fancybox=False,
 legend2.get_frame().set_linewidth(1.5)
 
 plt.tight_layout()
-save(fig, paths.output("5.parameter_analysis", "lam", "lambda_combined.svg"), dpi=300)
+save(fig, paths.output("5_parameter_analysis", "validation", "zhang_lambda_combined.svg"), dpi=300)
 plt.close(fig)
 
 print("Zhang(2020) 验证图绘制完成。")

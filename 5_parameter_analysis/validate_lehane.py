@@ -2,7 +2,7 @@
 validate_lehane.py — 验证本文方法对 Lehane(1994) 砂土锥/桩端阻力数据的适用性。
 
 核函数与公式全部统一来自 methods.proposed / methods.utils，禁止在脚本内重复定义。
-输出：2Output/5_parameter_analysis/lam/qp_convolution_analysis.svg
+输出：2Output/5_parameter_analysis/validation/lehane_qp_convolution_analysis.svg
 """
 import sys
 import os
@@ -156,7 +156,7 @@ for ax in (ax1, ax2, ax3):
     legend.get_frame().set_linewidth(1.5)
 
 plt.tight_layout()
-save(fig, paths.output("5.parameter_analysis", "lam", "qp_convolution_analysis.svg"), dpi=300)
+save(fig, paths.output("5_parameter_analysis", "validation", "lehane_qp_convolution_analysis.svg"), dpi=300)
 plt.close(fig)
 
 print("Lehane(1994) 验证图绘制完成。")
