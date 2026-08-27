@@ -72,9 +72,9 @@ ax.plot(w_bd, z_prime, linestyle="-.", linewidth=1.5,
 ax.plot(w_tl, z_prime, linestyle="--", linewidth=1.5,
         color="#DC3C22", label="T&L 2025")
 ax.plot(w_prop_base, z_prime, linestyle="-", linewidth=1.8,
-        color="#1C4D8D", label="本文方法（均匀土 $\\rho=1$）")
+        color="#1C4D8D", label="Proposed method, $\\rho=1$ (homogeneous)")
 ax.plot(w_prop_soft, z_prime, linestyle="--", linewidth=1.5,
-        color="#1C4D8D", label="本文方法（软层 $\\rho=2$）")
+        color="#1C4D8D", label="Proposed method, $\\rho=2$ (soft layer)")
 
 # z'=0 参考线（仅作原点参考）
 ax.axhline(0, color="black", linestyle=":", linewidth=1.0)
@@ -86,10 +86,10 @@ ax.set_yticks(np.arange(-15, 16, 5))      # -15, -10, -5, 0, 5, 10, 15
 ax.set_xlim(0, 1.05)
 ax.set_xticks([0, 1])
 
-# 图例（中文需 SimSun）
-font_cn_legend = FontProperties(family="SimSun", size=11)
+# 图例：全英文，单独指定 Times New Roman（TNR 不含中文字形，故标签不写中文）
+font_en_legend = FontProperties(family="Times New Roman", size=11)
 legend = ax.legend(loc="lower right", frameon=True, fancybox=False,
-                   edgecolor="black", prop=font_cn_legend)
+                   edgecolor="black", prop=font_en_legend)
 legend.get_frame().set_linewidth(1.5)
 
 fig.tight_layout()
