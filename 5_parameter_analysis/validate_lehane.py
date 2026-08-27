@@ -195,7 +195,7 @@ for ax in (ax1, ax2, ax3):
     legend.get_frame().set_linewidth(1.5)
 
 plt.tight_layout()
-save(fig, paths.output("5_parameter_analysis", "validation", "lehane_qp_convolution_analysis.svg"), dpi=300)
+save(fig, paths.output("04_标定与验证", "Fig11_Lehane_validation.svg"), dpi=300)
 plt.close(fig)
 
 print("Lehane(1994) 验证图绘制完成。")

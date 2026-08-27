@@ -94,7 +94,7 @@ def run_visual_analysis(cases, qc_all, depth_all, k, n):
         legend.get_frame().set_linewidth(1.5)
 
     plt.tight_layout()
-    save_path = paths.output("3Apply", "65mm_100mm_pre.svg")
+    save_path = paths.output("05_工程应用", "Fig15_65mm_100mm_prediction.svg")
     save(fig, save_path, dpi=300)
     print(f"✓ 图已保存：{save_path}")
     plt.close(fig)

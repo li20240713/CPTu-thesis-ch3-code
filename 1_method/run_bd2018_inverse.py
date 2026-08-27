@@ -39,7 +39,7 @@ def main():
         "qc_inverse_MPa": qt_inverse,
         "qc_forward_reconvolved_MPa": qct_forward,
     })
-    out_xlsx = paths.output("bd2018", "qc_inverse_output.xlsx")
+    out_xlsx = paths.output("00_历史版本/bd2018", "qc_inverse_output.xlsx")
     output_df.to_excel(out_xlsx, index=False)
     print(f"Results saved to {out_xlsx}")
 
@@ -65,7 +65,7 @@ def main():
     legend.get_frame().set_boxstyle("square", pad=0.2)
 
     plt.tight_layout()
-    out_svg = paths.output("bd2018", "qc_inverse_plot.svg")
+    out_svg = paths.output("00_历史版本/bd2018", "qc_inverse_plot.svg")
     save(fig, out_svg)
     print(f"Figure saved to {out_svg}")
     plt.close(fig)

@@ -1,10 +1,10 @@
 """
 uwa05.py — UWA-05 砂土桩-土临界摩擦角 δ_f′ 与 d50 关系。
-输入 UWA-05.xlsx 与本脚本同目录；输出统一到 2Output/literature/。
+输入 UWA-05.xlsx 与本脚本同目录；输出到 2Output/01_文献分类/uwa05/。
 """
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import numpy as np
 import pandas as pd
@@ -56,7 +56,7 @@ def main():
     legend.get_frame().set_linewidth(1.5)
 
     plt.tight_layout()
-    save_path = paths.output("literature", "interface_friction_angle_in_sand.svg")
+    save_path = paths.output("01_文献分类", "uwa05", "Fig03_UWA05_interface_friction.svg")
     save(fig, save_path, dpi=300)
     print(f"✓ 图已保存为 {save_path}")
     plt.show()

@@ -77,7 +77,7 @@ ax.legend(loc="best", frameon=True, fancybox=False, edgecolor="black",
           fontsize=12, prop=font_cn_legend).get_frame().set_linewidth(1.5)
 
 plt.tight_layout()
-save_path = paths.output("3Apply", "Case_2_lam.svg")
+save_path = paths.output("05_工程应用", "Fig17_Case2_lambda.svg")
 save(fig, save_path, dpi=300)
 print(f"✓ 图 1 已生成：{save_path}")
 plt.close(fig)

@@ -1,10 +1,10 @@
 """
 unicone.py — Unicone Method (Eslami & Fellenius, 1997) 土分类图复现。
-输出统一到 2Output/literature/。
+输出到 2Output/01_文献分类/unicone/。
 """
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import numpy as np
 import pandas as pd
@@ -40,7 +40,7 @@ def curve_y5(x):
 
 
 def plot_unicone_chart(fs_data=None, qe_data=None):
-    fig, ax = plt.subplots(figsize=(7, 6))
+    fig, ax = plt.subplots(figsize=(6.5, 6.0))
 
     ax.set_xscale("log")
     ax.set_yscale("log")
@@ -69,13 +69,13 @@ def plot_unicone_chart(fs_data=None, qe_data=None):
     ax.text(40, 10, "Zone 5")
 
     text_content = (
-        r"$\mathrm{1 - }$湿陷性-敏感性土, $C_{se}=0.08$\n"
-        r"$\mathrm{2 -}$软黏土-软粉土, $C_{se}=0.05$\n"
-        r"$\mathrm{3 - }$粉质黏土-硬黏土, $C_{se}=0.025$\n"
-        r"$\mathrm{4 - }$粉砂-粉土, $C_{se}=0.01$\n"
-        r"$\mathrm{5 - }$砂-砾石, $C_{se}=0.004$"
+        r"$1 - $ 湿陷性-敏感性土, $C_{se}=0.08$" + "\n"
+        r"$2 - $ 软黏土-软粉土, $C_{se}=0.05$" + "\n"
+        r"$3 - $ 粉质黏土-硬黏土, $C_{se}=0.025$" + "\n"
+        r"$4 - $ 粉砂-粉土, $C_{se}=0.01$" + "\n"
+        r"$5 - $ 砂-砾石, $C_{se}=0.004$"
     )
-    ax.text(1.2, 85, text_content, fontsize=12, fontname="SimSun", ha="left", va="top",
+    ax.text(1.2, 85, text_content, fontsize=10, fontname="SimSun", ha="left", va="top",
             bbox=dict(facecolor="white", edgecolor="black", linewidth=1.5))
 
     for spine in ax.spines.values():
@@ -90,7 +90,7 @@ def plot_unicone_chart(fs_data=None, qe_data=None):
     ax.tick_params(which="minor", direction="in", length=4, width=1.2)
 
     plt.tight_layout()
-    save_path = paths.output("literature", "Unicone_chart.svg")
+    save_path = paths.output("01_文献分类", "unicone", "Fig01_Unicone_classification.svg")
     save(fig, save_path, dpi=300)
     print(f"图已保存为 {save_path}")
     plt.show()

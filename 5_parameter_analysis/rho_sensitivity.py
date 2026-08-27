@@ -42,7 +42,7 @@ def main():
     legend1.get_frame().set_facecolor("white")
     legend1.get_frame().set_alpha(0.9)
     plt.tight_layout()
-    save(fig1, paths.output("5_parameter_analysis", "sensitivity", "rho_1_figure1_kernel.svg"), dpi=300)
+    save(fig1, paths.output("03_参数敏感性", "Fig07_rho_kernel.svg"), dpi=300)
     plt.close(fig1)
 
     # ==================== 图2：rho - z50 ====================
@@ -60,7 +60,7 @@ def main():
     apply_base_style(ax2, xlabel=r"比强度 $\rho$", ylabel="归一化的影响区域范围",
                      invert_y=False, add_tip_label=False)
     plt.tight_layout()
-    save(fig2, paths.output("5_parameter_analysis", "sensitivity", "rho_2_figure2_Z50.svg"), dpi=300)
+    save(fig2, paths.output("03_参数敏感性", "Fig08_rho_Z50.svg"), dpi=300)
     plt.close(fig2)
 
     # ==================== 图3：rho - k2 ====================
@@ -73,7 +73,7 @@ def main():
     apply_base_style(ax3, xlabel=r"比强度 $\rho$", ylabel=r"强度修正项 $k_2$",
                      invert_y=False, add_tip_label=False)
     plt.tight_layout()
-    save(fig3, paths.output("5_parameter_analysis", "sensitivity", "rho_3_figure3_k2.svg"), dpi=300)
+    save(fig3, paths.output("03_参数敏感性", "Fig09_rho_k2.svg"), dpi=300)
     plt.close(fig3)
 
     print("绘图完成！已保存 rho 敏感性三张 SVG。")

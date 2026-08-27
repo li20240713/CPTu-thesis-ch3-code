@@ -105,7 +105,7 @@ legend = ax.legend(loc="lower right", frameon=True, fancybox=False,
                    edgecolor="black")
 legend.get_frame().set_linewidth(1.5)
 fig1.tight_layout()
-save(fig1, paths.output("5_parameter_analysis", "sensitivity", "lambda_calibration_1_ratio.svg"), dpi=300)
+save(fig1, paths.output("04_标定与验证", "Fig12_lambda_calibration_ratio.svg"), dpi=300)
 plt.close(fig1)
 
 # ===================== 图2：绝对距离 d_s / d_d（单位 d_c）对照 Hammer 端元 =====================
@@ -134,7 +134,7 @@ legend2 = ax2.legend(loc="upper left", frameon=True, fancybox=False,
                       edgecolor="black")
 legend2.get_frame().set_linewidth(1.5)
 fig2.tight_layout()
-save(fig2, paths.output("5_parameter_analysis", "sensitivity", "lambda_calibration_2_distances.svg"), dpi=300)
+save(fig2, paths.output("04_标定与验证", "Fig13_lambda_calibration_distance.svg"), dpi=300)
 plt.close(fig2)
 
 # 还原模块级常量（不影响其他脚本，仅本进程）

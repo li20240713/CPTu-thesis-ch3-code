@@ -40,7 +40,7 @@ def main():
     legend1.get_frame().set_facecolor("white")
     legend1.get_frame().set_alpha(0.9)
     plt.tight_layout()
-    save(fig1, paths.output("5_parameter_analysis", "sensitivity", "lambda_1_figure1_kernel.svg"), dpi=300)
+    save(fig1, paths.output("03_参数敏感性", "Fig06_lambda_kernel.svg"), dpi=300)
     plt.close(fig1)
 
     print("绘图完成！已保存 lambda 敏感性 SVG。")

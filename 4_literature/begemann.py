@@ -1,11 +1,11 @@
 """
 begemann.py — Begemann (1969) 法复现。
 左图：fs-qc 图解法；右图：折减系数图。
-输入数据 Begemann.xlsx 与本脚本同目录；输出统一到 2Output/literature/。
+输入数据 Begemann.xlsx 与本脚本同目录；输出到 2Output/01_文献分类/begemann/。
 """
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -111,7 +111,7 @@ def plot_begemann_combined(curves, dpi=300):
     ax_left.tick_params(direction="out", length=4, width=1.5, pad=8, labelsize=12)
 
     plt.tight_layout()
-    save_path = paths.output("literature", "Begemann_combined.svg")
+    save_path = paths.output("01_文献分类", "begemann", "Fig02_Begemann_fs-qc.svg")
     save(fig, save_path, dpi=dpi)
     print(f"✓ 图已保存为 {save_path}")
 

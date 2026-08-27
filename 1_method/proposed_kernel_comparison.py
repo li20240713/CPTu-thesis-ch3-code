@@ -93,7 +93,7 @@ legend.get_frame().set_linewidth(1.5)
 
 fig.tight_layout()
 
-save_path = paths.output("Proposed_method", "1_Fig1_Kernel_Comparison_Continuous.svg")
+save_path = paths.output("02_本文卷积核", "Fig05_Proposed_kernel_comparison.svg")
 save(fig, save_path)
 print(f"✓ 图 1 已生成：{save_path}")
 plt.close(fig)

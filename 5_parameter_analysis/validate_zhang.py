@@ -177,7 +177,7 @@ legend2 = ax2.legend(loc='lower right', frameon=True, fancybox=False,
 legend2.get_frame().set_linewidth(1.5)
 
 plt.tight_layout()
-save(fig, paths.output("5_parameter_analysis", "validation", "zhang_lambda_combined.svg"), dpi=300)
+save(fig, paths.output("04_标定与验证", "Fig14_Zhang_validation.svg"), dpi=300)
 plt.close(fig)
 
 print("Zhang(2020) 验证图绘制完成。")

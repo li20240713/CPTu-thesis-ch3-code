@@ -57,7 +57,7 @@ def main():
 
     plt.tight_layout()
 
-    save_path = paths.output("2TL2025", "Comparison_Kernel.svg")
+    save_path = paths.output("00_历史版本/2TL2025", "Comparison_Kernel.svg")
     save(fig, save_path)
     print(f"✓ 对比图已保存至: {save_path}")
     plt.close()

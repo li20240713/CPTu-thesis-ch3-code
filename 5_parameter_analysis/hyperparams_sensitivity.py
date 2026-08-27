@@ -81,7 +81,7 @@ for ax, tag in ((axA, "(a)"), (axB, "(b)")):
             fontsize=13, fontweight="normal")
 
 plt.tight_layout()
-save(fig1, paths.output("5_parameter_analysis", "sensitivity", "hyperparams_1_lambda_rho.svg"), dpi=300)
+save(fig1, paths.output("03_参数敏感性", "Fig10_hyperparams_lambda_rho.svg"), dpi=300)
 plt.close(fig1)
 _restore()
 

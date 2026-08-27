@@ -1,17 +1,20 @@
 """
-hammer_2022_sensing_developing_distance.py — 感知距离 d_s 与发展距离 d_d 的来源示意图。
+hammer_2022_sensing_developing_distance.py — 感知距离 d_s 与发展距离 d_d 示意图（据 Hammer et al., 2022）。
+
+(1) 计算部分: compute_m / get_transition_points / sensing_developing
+(2) 绘图部分: plot_schematic_Hammer2022
+    用 matplotlib 精确复刻 sensing_developing_distance_Hammer2022.svg
+    （qc + m 两条曲线、三条竖向虚线标 m变号/层界面/m回零、
+     d_s/d_d 阴影带与括号标注、无数字刻度、顶部框线、仅"深度 z →"箭头）。
 
 参考: Hammer H.B., Nordal S., L'Heureux J.-S., Skrede H. (2022).
       Thin-layer detection from the cone resistance rate of change.
       Cone Penetration Testing 2022. DOI: 10.1201/9781003308829-61
+m 参数源自 Boulanger & DeJong (2018) 的"锥尖阻力变化率"。
 
-用一条合成的 CPTu 剖面 (上软下硬, 黏→砂) 展示:
-  - 锥尖阻力 qc(z)       在层界面附近的 S 形过渡;
-  - 锥尖阻力相对变化率 m(z) = (Δq/Δz_N) / q_avg,  Δz_N = Δz/d_c;
-  - 由 m 在界面之上 / 之下回落到 ~0 的位置, 引出感知距离 d_s 与发展距离 d_d。
-
-横轴取以锥径 d_c 归一化的深度 u = (z - z_int)/d_c, 使 d_s、d_d 直接以 d_c 倍数呈现。
-脚本仅用于方法解释/示意图, 数据为合成剖面。
+统一绘图风格与输出路径接入：methods.plot_style（set_style / save）+ paths.output。
+运行: python 4_literature/hammer_2022_sensing_developing_distance.py
+输出: 2Output/01_文献分类/Fig04_Hammer_sensing_developing_distance.svg
 """
 import sys
 import os
@@ -19,112 +22,161 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.font_manager import FontProperties
+from matplotlib.patches import Rectangle
 
 from methods.plot_style import set_style, save
 import paths
 
 set_style()
+plt.rcParams["axes.unicode_minus"] = False
 
-# ===================== 参数 =====================
-DC = 0.0357                 # 锥径 d_c (m)
-Z_INT = 10.0                # 层界面深度 (m), 仅作物理参考
-QC_LO, QC_HI = 5.0, 25.0    # 上软层 / 下硬层 特征锥尖阻力 (MPa)
-SIGMA_S, SIGMA_D = 0.35, 2.0  # 过渡半宽(以 d_c 计): 上侧陡->短感知, 下侧缓->长发展
 
-# ===================== 归一化深度网格 =====================
-u = np.arange(-15, 15.0001, 0.02)
-# 不对称 S 形过渡 (上软下硬, 黏→砂): 界面之上陡、之下缓
-G = np.where(u <= 0,
-             0.5 * (1.0 + np.tanh(u / SIGMA_S)),
-             0.5 * (1.0 + np.tanh(u / SIGMA_D)))
-qc = QC_LO + (QC_HI - QC_LO) * G
+# ========================= 计算部分 =========================
+def compute_m(z, q, d_c):
+    """逐相邻测点对计算 m。
 
-# ===================== m = (Δq/Δz_N) / q_avg, Δz_N = Δu = Δz/d_c =====================
-du = np.diff(u)
-dq = np.diff(qc)
-qavg = (qc[:-1] + qc[1:]) / 2.0
-m = (dq / du) / qavg
-u_mid = (u[:-1] + u[1:]) / 2.0
+        m_i = (dq/dzN) / q_avg
+            = 2*(q[i+1]-q[i]) / ((q[i+1]+q[i]) * (z[i+1]-z[i])/d_c)
+        dzN = (z[i+1]-z[i]) / d_c
+    """
+    z = np.asarray(z, dtype=float)
+    q = np.asarray(q, dtype=float)
+    if z.shape != q.shape or z.size < 2:
+        raise ValueError("z 与 q 须等长且点数 >= 2")
+    n = len(z) - 1
+    z_mid = np.zeros(n)
+    m = np.zeros(n)
+    for i in range(n):
+        dz = z[i + 1] - z[i]
+        dzN = dz / d_c
+        dq = q[i + 1] - q[i]
+        q_avg = 0.5 * (q[i + 1] + q[i])
+        m[i] = (dq / dzN) / q_avg
+        z_mid[i] = 0.5 * (z[i] + z[i + 1])
+    return z_mid, m
 
-# ===================== 由 m 回落到阈值处确定 d_s, d_d =====================
-# Hammer 操作定义: 取界面两侧各自的 m 局部峰值 (界面处最陡) 向外回落到 ~0,
-# 而不是取全局峰值 (不对称 m 时全局峰值偏在陡侧, 会使缓侧被误判为"已回零")。
-THR_FRAC = 0.05           # 取局部峰值 5% 作为"回到 ~0"的工程阈值
 
-# 左侧 (u<0): 感知起点
-left_ok = u_mid < 0
-il = int(np.argmax(np.where(left_ok, m, -np.inf)))
-m_s_peak = m[il]
-thr_s = THR_FRAC * m_s_peak
-k = il
-while k > 0 and m[k] > thr_s:
-    k -= 1
-u_s = (u_mid[0] if k == 0
-       else u_mid[k] + (thr_s - m[k]) * (u_mid[k + 1] - u_mid[k]) / (m[k + 1] - m[k]))
-d_s = abs(u_s)             # 感知距离, 以 d_c 倍数计
+def get_transition_points(z, q, d_c, z_int, tol=0.02):
+    """过渡带上下边缘深度 z_before(界面之上)、z_after(界面之下)。"""
+    z_mid, m = compute_m(z, q, d_c)
+    mask = np.abs(m) > tol
+    if not np.any(mask):
+        raise ValueError("未检测到 m 的非零过渡带, 请检查数据与 z_int")
+    idx = np.where(mask)[0]
+    runs = []
+    start = idx[0]
+    for k in range(1, len(idx)):
+        if idx[k] != idx[k - 1] + 1:
+            runs.append((start, idx[k - 1]))
+            start = idx[k]
+    runs.append((start, idx[-1]))
+    best = min(runs, key=lambda r: abs(0.5 * (z_mid[r[0]] + z_mid[r[1]]) - z_int))
+    return z_mid[best[0]], z_mid[best[1]]
 
-# 右侧 (u>0): 发展到位
-right_ok = u_mid > 0
-ir = int(np.argmax(np.where(right_ok, m, -np.inf)))
-m_d_peak = m[ir]
-thr_d = THR_FRAC * m_d_peak
-k = ir
-while k < len(m) - 1 and m[k] > thr_d:
-    k += 1
-u_d = (u_mid[-1] if k == len(m) - 1
-       else u_mid[k - 1] + (thr_d - m[k - 1]) * (u_mid[k] - u_mid[k - 1]) / (m[k] - m[k - 1]))
-d_d = u_d                  # 发展距离, 以 d_c 倍数计
 
-print(f"左侧 m 峰值 = {m_s_peak:.3f} @ u = {u_mid[il]:.2f}")
-print(f"右侧 m 峰值 = {m_d_peak:.3f} @ u = {u_mid[ir]:.2f}")
-print(f"感知距离 d_s ≈ {d_s:.2f} d_c  ({d_s * DC * 1000:.1f} mm)")
-print(f"发展距离 d_d ≈ {d_d:.2f} d_c  ({d_d * DC * 1000:.1f} mm)")
+def sensing_developing(z, q, d_c, z_int, tol=0.02):
+    """感知距离 d_s 与发展距离 d_d(以锥径 d_c 归一化)。"""
+    z_before, z_after = get_transition_points(z, q, d_c, z_int, tol=tol)
+    return (z_int - z_before) / d_c, (z_after - z_int) / d_c
 
-# ===================== 绘图 =====================
-fig, ax = plt.subplots(figsize=(7.2, 5.4), dpi=300)
 
-l_qc, = ax.plot(u, qc, color="#1C4D8D", linewidth=2.2)
-ax.set_xlabel(r"归一化深度 $u=(z-z_{\mathrm{int}})/d_c$", fontname="SimSun", labelpad=10)
-ax.set_ylabel(r"锥尖阻力 $q_c\;(\mathrm{MPa})$", fontname="SimSun", labelpad=10, color="#1C4D8D")
-ax.set_xlim(-5, 5)
-ax.set_ylim(0, 30)
-ax.set_xticks(np.arange(-5, 6, 5))
-ax.set_yticks(np.arange(0, 31, 5))
-ax.tick_params(axis="both", direction="out", width=1.5, labelsize=12, colors="black")
-for spine in ax.spines.values():
-    spine.set_linewidth(1.5)
+# ========================= 绘图部分 =========================
+def _cubic_bezier(p0, p1, p2, p3, n=80):
+    """三次贝塞尔采样, 返回 (x[], y[])。"""
+    t = np.linspace(0.0, 1.0, n)
+    mt = 1.0 - t
+    x = mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0]
+    y = mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1]
+    return x, y
 
-# 右轴: m
-ax2 = ax.twinx()
-l_m, = ax2.plot(u_mid, m, color="#C2185B", linewidth=2.2)
-ax2.set_ylabel(r"阻力变化率 $m$", fontname="SimSun", labelpad=10, color="#C2185B")
-ax2.tick_params(axis="y", colors="#C2185B", width=1.5, labelsize=12)
-ax2.set_ylim(0, np.max(m) * 1.18)
-ax2.set_yticks(np.linspace(0, np.max(m) * 1.18, 6))
 
-# 层界面 (点线)
-ax.axvline(0, color="black", linestyle=":", linewidth=1.3)
-ax.text(0.25, 28.0, "层界面 $z_{\mathrm{int}}$", fontname="SimSun", fontsize=11, color="black")
+def plot_schematic_Hammer2022(save_path=None):
+    """精确复刻 sensing_developing_distance_Hammer2022.svg (viewBox 680x480)。
 
-# d_s / d_d 竖向虚线
-ax.axvline(u_s, color="#444444", linestyle="--", linewidth=1.3)
-ax.axvline(u_d, color="#444444", linestyle="--", linewidth=1.3)
+    坐标系统与 SVG 一致(原点左上, y 向下)。无数字刻度, 仅"深度 z →"箭头。
+    """
+    fig, ax = plt.subplots(figsize=(6.8, 4.8), dpi=300)
+    ax.set_xlim(0, 680)
+    ax.set_ylim(480, 0)          # 倒置, 使 y 向下
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(False)
 
-# 标注 d_s、d_d
-ax.text(u_s / 2, 25.5, f"感知距离 $d_s$\n≈ {d_s:.1f} $d_c$", fontname="SimSun",
-        ha="center", va="top", fontsize=11)
-ax.text(u_d / 2, 25.5, f"发展距离 $d_d$\n≈ {d_d:.1f} $d_c$", fontname="SimSun",
-        ha="center", va="top", fontsize=11)
+    C_QC = "#BA7517"
+    C_M = "#185FA5"
+    C_AX = "#5F5E5A"
+    C_REF = "#444441"
+    C_TITLE = "#26215C"
 
-# 图例 (英文, 顶部)
-ax.legend([l_qc, l_m], [r"$q_c$", r"$m$"], loc="upper left",
-          frameon=True, fancybox=False, edgecolor="black",
-          prop=FontProperties(family="Times New Roman", size=11))
-ax.get_legend().get_frame().set_linewidth(1.5)
+    # ---- 过渡带阴影 ----
+    ax.add_patch(Rectangle((310, 80), 80, 310, facecolor="#FAC775", alpha=0.30, edgecolor="none"))
+    ax.add_patch(Rectangle((390, 80), 100, 310, facecolor="#B5D4F4", alpha=0.30, edgecolor="none"))
 
-fig.tight_layout()
-save_path = paths.output("literature", "hammer_2022_sensing_developing_distance.svg")
-save(fig, save_path, dpi=300)
-print(f"✓ 图已保存: {save_path}")
-plt.close(fig)
+    # ---- 外框 / 深度轴 ----
+    ax.plot([90, 90], [80, 390], color=C_AX, lw=1)
+    ax.plot([610, 610], [80, 390], color=C_AX, lw=1)
+    ax.annotate("", xy=(622, 390), xytext=(90, 390),
+                arrowprops=dict(arrowstyle="-|>", color=C_AX, lw=1.1))
+    ax.text(566, 408, "深度 z →", fontsize=12, color="#444441")
+
+    # ---- 顶部框线 ----
+    ax.plot([90, 610], [80, 80], color=C_AX, lw=1)
+
+    # ---- m = 0 基线 ----
+    ax.plot([90, 610], [235, 235], color="#888780", lw=0.6, ls=(0, (4, 4)))
+    ax.text(600, 229, "m = 0", fontsize=10, color=C_AX, ha="right")
+
+    # ---- qc 特征值水平虚线 ----
+    ax.plot([90, 310], [130, 130], color=C_QC, lw=0.8, ls=(0, (5, 4)))
+    ax.text(200, 122, "qc,char (上覆层)", fontsize=10, color="#854F0B", ha="center")
+    ax.plot([490, 610], [310, 310], color=C_QC, lw=0.8, ls=(0, (5, 4)))
+    ax.text(550, 324, "qc,char (下卧层)", fontsize=10, color="#854F0B", ha="center")
+
+    # ---- qc 曲线 ----
+    xq, yq = [90.0], [130.0]
+    x1, y1 = _cubic_bezier((310, 130), (345, 132), (360, 308), (390, 310))
+    x2, y2 = _cubic_bezier((390, 310), (420, 312), (455, 308), (490, 310))
+    xq += list(x1) + list(x2) + [610.0]
+    yq += list(y1) + list(y2) + [310.0]
+    ax.plot(xq, yq, color=C_QC, lw=2)
+
+    # ---- m 曲线 ----
+    xm, ym = [90.0], [235.0]
+    xm += [310.0]; ym += [235.0]
+    x3, y3 = _cubic_bezier((310, 235), (330, 235), (355, 355), (390, 355))
+    x4, y4 = _cubic_bezier((390, 355), (425, 355), (450, 235), (490, 235))
+    xm += list(x3) + list(x4) + [610.0]
+    ym += list(y3) + list(y4) + [235.0]
+    ax.plot(xm, ym, color=C_M, lw=2)
+
+    # ---- 三条竖向参考虚线 ----
+    for xx, lw in ((310, 1.0), (390, 1.3), (490, 1.0)):
+        ax.plot([xx, xx], [80, 390], color=C_REF, lw=lw, ls=(0, (6, 4)))
+    ax.text(310, 74, "m 变号", fontsize=10, color=C_REF, ha="center")
+    ax.text(390, 74, "层界面 Interface", fontsize=11, color=C_REF, ha="center")
+    ax.text(490, 74, "m 回零", fontsize=10, color=C_REF, ha="center")
+
+    # ---- ds / dd 括号与标注 ----
+    ax.plot([310, 390], [92, 92], color=C_QC, lw=1.2)
+    ax.plot([310, 310], [88, 96], color=C_QC, lw=1.2)
+    ax.plot([390, 390], [88, 96], color=C_QC, lw=1.2)
+    ax.text(350, 108, "ds 感知距离", fontsize=12, fontweight="500", color="#854F0B", ha="center")
+
+    ax.plot([390, 490], [402, 402], color=C_M, lw=1.2)
+    ax.plot([390, 390], [398, 406], color=C_M, lw=1.2)
+    ax.plot([490, 490], [398, 406], color=C_M, lw=1.2)
+    ax.text(440, 418, "dd 发展距离", fontsize=12, fontweight="500", color="#0C447C", ha="center")
+
+    # ---- (已按需求移除: 图例说明 / 图名 / 题注) ----
+
+    fig.subplots_adjust(left=0, right=1, top=1, bottom=0)
+    if save_path:
+        save(fig, save_path, dpi=300)
+        print(f"已保存图片: {save_path}")
+    return fig
+
+
+if __name__ == "__main__":
+    save_path = paths.output("01_文献分类", "Fig04_Hammer_sensing_developing_distance.svg")
+    plot_schematic_Hammer2022(save_path)

@@ -128,7 +128,7 @@ def main():
     ax3.text(0.03, 0.97, "(c)", transform=ax3.transAxes, va="top")
 
     plt.tight_layout()
-    save_path = paths.output("3Apply", "case1_qp_convolution.svg")
+    save_path = paths.output("05_工程应用", "Fig18_Case1_qp_convolution.svg")
     save(fig, save_path, dpi=300)
     print(f"✓ 图已保存：{save_path}")
     plt.close(fig)
