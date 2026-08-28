@@ -22,12 +22,12 @@ def main():
     # ==================== 图1：核函数 ====================
     z_prime = np.linspace(-15, 15, 800)
     rho_list = [1.0, 2.0, 4.0, 6.0, 8.0]
-    lam_val = 0
+    lam_val = None  # λ 由 ρ 推导（calculate_lambda_from_rho），不再独立扫描
 
     fig1, ax1 = plt.subplots(figsize=(6, 6))
     for i, rho in enumerate(rho_list):
         color = custom_colors[i % len(custom_colors)]
-        w = proposed_kernel(z_prime, rho=rho, lam=lam_val)
+        w = proposed_kernel(z_prime, rho=rho, lam=None)  # 每条 ρ 曲线自动取 λ=λ(ρ)
         ax1.plot(w, z_prime, color=color, linewidth=1.5, label=rf"$\rho={rho}$")
 
     apply_base_style(ax1,
