@@ -27,8 +27,10 @@ methods/plot_style.py — 统一绘图格式库
 from __future__ import annotations
 
 import os
+import warnings
 
 import matplotlib
+import matplotlib.font_manager as fm
 import matplotlib.pyplot as plt
 from matplotlib import rcParams
 
@@ -51,6 +53,23 @@ FONT_CN = "SimSun"
 # 默认画布尺寸（英寸），保证各图分格一致
 DEFAULT_FIGSIZE = (7.0, 5.0)
 
+# 检查关键字体是否存在（只警告一次，不阻断）
+_AVAILABLE_FONTS = {f.name for f in fm.fontManager.ttflist}
+
+def _check_fonts() -> None:
+    missing = []
+    if FONT_EN not in _AVAILABLE_FONTS:
+        missing.append(FONT_EN)
+    if FONT_CN not in _AVAILABLE_FONTS:
+        missing.append(FONT_CN)
+    if missing:
+        warnings.warn(
+            f"[plot_style] 找不到字体 {missing}；中文可能显示为方块。"
+            f"当前可用字体示例: {sorted(_AVAILABLE_FONTS & {'Arial','DejaVu Sans','SimSun','SimHei','Microsoft YaHei','Times New Roman'})}",
+            UserWarning,
+            stacklevel=2,
+        )
+
 # 线条/标记样式预设（按用户约定）
 FIT_STYLE = dict(        # 拟合曲线：虚线 + 空心星 ☆
     linestyle="--", linewidth=1.6,
@@ -72,6 +91,7 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 # ----------------------------------------------------------------------
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
+    _check_fonts()
     # 刻度数字/英文用 Times New Roman；中文用 SimSun（用户约定）。
     # 采用列表形式且 TNR 排在 SimSun 之前：未显式指定字体的文本（刻度数字、
     # 坐标数字）取列表首个能渲染该字形的字体，TNR 含完整拉丁字母与数字，故
@@ -92,6 +112,8 @@ def set_style() -> None:
     rcParams["savefig.dpi"] = 300           # 导出
     rcParams["savefig.format"] = "svg"
     rcParams["savefig.bbox"] = "tight"
+    # 文字转矢量路径导出：中/英文字符均嵌入为 outline，与查看端字体无关（根治 SVG 中文变豆腐块）
+    rcParams["svg.fonttype"] = "path"
     rcParams["axes.grid"] = False      # 统一关闭网格线（如需局部开启，调用 ax.grid(True)）
     rcParams["grid.alpha"] = 0.3
     rcParams["grid.linestyle"] = "--"
@@ -206,5 +228,28 @@ def save(fig, path: str, dpi: int = 300) -> None:
     parent = os.path.dirname(path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    fig.savefig(path, dpi=dpi, bbox_inches="tight", format="svg")
+    # 用 rc_context 强制 svg.fonttype='path'，避免外部代码/其他 import 覆盖 rcParams 导致豆腐块
+    with plt.rc_context({
+        "svg.fonttype": "path",
+        "font.family": [FONT_EN, FONT_CN],
+        "font.serif": [FONT_EN, FONT_CN],
+        # 注：mathtext.fontset 由各脚本自行决定（set_style 默认 stix；
+        # 若脚本改为 custom 以支持 \text{} 中文混排，此处不强制覆盖）。
+        "savefig.dpi": dpi,
+        "savefig.bbox": "tight",
+    }):
+        fig.savefig(path, dpi=dpi, bbox_inches="tight", format="svg")
+    # 校验：若 SVG 中仍出现 <text> 元素，说明 path 转换失效，立即告警
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            svg_src = f.read()
+        if "<text" in svg_src:
+            warnings.warn(
+                f"[plot_style] {path} 中仍包含 <text> 元素，"
+                f"SVG 中文可能在无 SimSun 的查看端显示为方块。请检查 svg.fonttype。",
+                UserWarning,
+                stacklevel=2,
+            )
+    except Exception:
+        pass
     print(f"[plot_style] 已保存: {path}")

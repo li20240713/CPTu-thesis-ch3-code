@@ -1,6 +1,14 @@
 """
-methods 包 — 共享算法库（卷积核 + 工具 + 绘图格式）。
-所有分析脚本统一从此处 import，禁止在脚本内重复定义核函数。
+methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘图格式）。
+所有分析脚本统一从此处 import，禁止在脚本内重复定义核函数或平均公式。
+
+两层结构
+--------
+1. 卷积核（锥径 d_c 尺度，用于薄层/过渡区）：
+   proposed / bd2018 / tl2025 / begemann
+2. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
+   koppejan / lcpc / de_border / de_beer
+   四个方法各占一个模块，由本文件统一导出与分发。
 """
 from .proposed import (
     calculate_z50,
@@ -19,10 +27,16 @@ from .tl2025 import (
     tl2025_inverse_filter,
 )
 from .begemann import begemann_filter
+from .koppejan import koppejan_qcavg, koppejan_profile
+from .lcpc import lcpc_qcavg, lcpc_profile
+from .de_border import de_border_qcavg, de_border_profile
+from .de_beer import de_beer_qb, de_beer_profile
 from .utils import (
     DC_STANDARD,
     smooth_data,
     smooth_series,
+    sort_xy,
+    nanmean_safe,
     get_weights,
     predict_qp,
 )
@@ -32,5 +46,55 @@ __all__ = [
     "bd2018_filter_weights", "bd2018_forward_filter", "bd2018_inverse_filter",
     "tl2025_filter_weights", "tl2025_forward_filter", "tl2025_inverse_filter",
     "begemann_filter", "DC_STANDARD", "smooth_data", "smooth_series",
-    "get_weights", "predict_qp",
+    "sort_xy", "nanmean_safe", "get_weights", "predict_qp",
+    "koppejan_qcavg", "koppejan_profile",
+    "lcpc_qcavg", "lcpc_profile",
+    "de_border_qcavg", "de_border_profile",
+    "de_beer_qb", "de_beer_profile",
+    "AVG_METHODS", "qcavg", "scan_qcavg",
 ]
+
+# --------------------------------------------------------------------
+# 桩端平均技术：统一分发与沿深度扫描
+# --------------------------------------------------------------------
+
+#: 参与 qp 预测对比的四个传统平均技术
+AVG_METHODS = ("koppejan", "lcpc", "de_border", "de_beer")
+
+
+def qcavg(method, depth, qc, z_tip, D, **kw):
+    """按方法名返回桩端代表值。
+
+    koppejan / lcpc / de_border 返回 q_c,avg（**需再乘 α**）；
+    de_beer 返回 q_b（**已含尺度折减，不再乘 α**）。
+    """
+    if method == "koppejan":
+        return koppejan_qcavg(depth, qc, z_tip, D, **kw)
+    if method == "lcpc":
+        return lcpc_qcavg(depth, qc, z_tip, D, **kw)
+    if method == "de_border":
+        return de_border_qcavg(depth, qc, z_tip, D, **kw)
+    if method == "de_beer":
+        return de_beer_qb(depth, qc, z_tip, D, **kw)
+    raise ValueError(f"unknown averaging method: {method}")
+
+
+def scan_qcavg(depth, qc, D, method, z_range=None, step=0.05, **kw):
+    """沿深度扫描 q_c,avg（或 de_beer 的 q_b），用于画剖面曲线。
+
+    z_range 默认取 [D, z_max − D]，避开端部窗口不完整处。
+    """
+    z, q = sort_xy(depth, qc)
+    lo, hi = (D, z.max() - D) if z_range is None else z_range
+    if not (hi > lo):
+        return np.array([]), np.array([])
+
+    if method == "de_beer":            # 一次算完整条曲线再切片（无需逐点扫描）
+        return de_beer_profile(z, q, D, z_range=(lo, hi), **kw)
+    if method == "koppejan":
+        return koppejan_profile(z, q, D, z_range=(lo, hi), step=step, **kw)
+    if method == "lcpc":
+        return lcpc_profile(z, q, D, z_range=(lo, hi), step=step, **kw)
+    if method == "de_border":
+        return de_border_profile(z, q, D, z_range=(lo, hi), step=step, **kw)
+    raise ValueError(f"unknown averaging method: {method}")

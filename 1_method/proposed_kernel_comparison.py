@@ -85,7 +85,7 @@ ax.set_xticks([0, 1])
 # 必须在 set_ylim 之后反转，否则 matplotlib 会把方向重置为正向
 ax.invert_yaxis()
 
-# 图例：英文标签走 Times New Roman，中文标签（本文方法）回落 SimSun
+# 图例：英文标签 Times New Roman，中文标签 SimSun
 font_en_legend = FontProperties(family=["Times New Roman", "SimSun"], size=11)
 legend = ax.legend(loc="lower right", frameon=True, fancybox=False,
                    edgecolor="black", prop=font_en_legend)

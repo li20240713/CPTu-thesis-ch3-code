@@ -6,8 +6,12 @@ from __future__ import annotations
 import numpy as np
 
 
-def bd2018_filter_weights(z_prime, rho, z50_ref=4.2, mz=3.0, m50=0.5, mq=2.0):
-    """B&D2018 卷积核（积分归一化 ∑w=1）。"""
+def bd2018_filter_weights(z_prime, rho, z50_ref=4.0, mz=3.0, m50=0.5, mq=2.0):
+    """B&D2018 卷积核（积分归一化 ∑w=1）。
+
+    注：z50_ref=4.0 为 B&D2018 论文正文基准值（p.30）；
+    开源实现 ngl_tools 取 4.2，两者略有差异，此处以论文为准。
+    """
     z_prime = np.asarray(z_prime, dtype=float)
 
     C1 = np.where(z_prime >= 0, 1.0,
@@ -32,7 +36,7 @@ def bd2018_filter_weights(z_prime, rho, z50_ref=4.2, mz=3.0, m50=0.5, mq=2.0):
     return wc_norm
 
 
-def bd2018_forward_filter(qt, depth, dc=0.0357, n_win=30, z50_ref=4.2):
+def bd2018_forward_filter(qt, depth, dc=0.0357, n_win=30, z50_ref=4.0):
     """正向滤波：由真实 qt 重卷积得到实测 qm。"""
     qt = np.asarray(qt, dtype=float)
     depth = np.asarray(depth, dtype=float)
@@ -55,7 +59,7 @@ def bd2018_forward_filter(qt, depth, dc=0.0357, n_win=30, z50_ref=4.2):
 
 
 def bd2018_inverse_filter(qm_measured, depth, dc=0.0357,
-                          max_iter=100, tol=6e-6, n_win=30, z50_ref=4.2):
+                          max_iter=100, tol=6e-6, n_win=30, z50_ref=4.0):
     """迭代反滤波：由实测 qm 还原真实 qt。"""
     qt_inv = np.asarray(qm_measured, dtype=float).copy()
     depth = np.asarray(depth, dtype=float)

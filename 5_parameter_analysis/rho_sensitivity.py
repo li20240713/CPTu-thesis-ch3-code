@@ -21,14 +21,18 @@ custom_colors = ["#1C4D8D", "#2B6CB0", "#088395", "#6B4C9A", "#9B5DE0"]
 def main():
     # ==================== 图1：核函数 ====================
     z_prime = np.linspace(-15, 15, 800)
-    rho_list = [1.0, 2.0, 4.0, 6.0, 8.0]
+    # 4 条曲线：弱层(ρ<1,λ<0) → 对称基准 → 强层过渡 → 饱和；线形绑定物理含义
+    rho_list = [0.5, 1.0, 2.0, 6.0]
+    linestyles = [":", "-", "--", "-."]   # 点线=弱层, 实线=对称基准, 虚线=强层, 点划线=饱和
     lam_val = None  # λ 由 ρ 推导（calculate_lambda_from_rho），不再独立扫描
 
     fig1, ax1 = plt.subplots(figsize=(6, 6))
     for i, rho in enumerate(rho_list):
         color = custom_colors[i % len(custom_colors)]
         w = proposed_kernel(z_prime, rho=rho, lam=None)  # 每条 ρ 曲线自动取 λ=λ(ρ)
-        ax1.plot(w, z_prime, color=color, linewidth=1.5, label=rf"$\rho={rho}$")
+        ax1.plot(w, z_prime, color=color, linewidth=1.8,
+                 linestyle=linestyles[i % len(linestyles)],
+                 label=rf"$\rho={rho}$")
 
     apply_base_style(ax1,
                      xlabel=r"归一化权重 $w(z)/w(z_{tip})$",

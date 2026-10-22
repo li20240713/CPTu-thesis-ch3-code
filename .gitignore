@@ -17,3 +17,9 @@ __pycache__/
 
 # ===== 可选：若不希望将原始 Excel 数据纳入 git，取消下行注释 =====
 # 0Data/
+
+# ===== 大体量第三方数据集（519 MB，4TU 公开，需另行下载）=====
+0Data/amaliahaven/
+
+# ===== 大体量文献 PDF（不进版本库，避免仓库膨胀）=====
+6_method_analysis/Master_thesis*.pdf

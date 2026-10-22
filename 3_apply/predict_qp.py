@@ -1,7 +1,7 @@
 """
 predict_qp.py — 桩端阻力 qp 预测与标定主程序（原 pre_qp.py）。
 
-平滑 → 三种核预测 → curve_fit 标定 α=k·Dⁿ。
+平滑 → 三种核预测（proposed 为纯卷积核 qp，未做 α 经验标定）。
 核函数与预测引擎来自 methods。
 """
 import sys
@@ -11,8 +11,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from scipy.interpolate import interp1d
-from scipy.optimize import curve_fit
 import logging
 
 from methods.plot_style import set_style, save
@@ -27,14 +25,14 @@ COLORS = ["#1C4D8D", "#088395", "#6B4C9A", "#7f7f7f"]  # 深蓝, 青色, 紫色,
 
 
 # ==================== 绘图主逻辑 ====================
-def run_visual_analysis(cases, qc_all, depth_all, k, n):
-    fig, axes = plt.subplots(2, 2, figsize=(10, 10), sharey=True)
+def run_visual_analysis(cases, qc_all, depth_all):
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5), sharey=True)
 
+    # 两个子图：左 = 65 mm，右 = 100 mm；每个子图在同一张图内合并
+    # Begemann、本文方法、B&D2018、T&L2025 四条预测曲线（不再分上下两行）。
     configs = [
-        (0, 0, 0, ["begemann", "proposed", "bd2018"]),
-        (0, 1, 1, ["begemann", "proposed", "bd2018"]),
-        (1, 0, 0, ["begemann", "proposed", "tl2018"]),
-        (1, 1, 1, ["begemann", "proposed", "tl2018"]),
+        (0, ["begemann", "proposed", "bd2018", "tl2018"]),
+        (1, ["begemann", "proposed", "bd2018", "tl2018"]),
     ]
 
     m_styles = {
@@ -47,9 +45,9 @@ def run_visual_analysis(cases, qc_all, depth_all, k, n):
     from matplotlib.font_manager import FontProperties
     font_cn_legend = FontProperties(family="SimSun", size=12)
 
-    for r, c, c_idx, m_list in configs:
-        ax = axes[r, c]
-        case = cases[c_idx]
+    for c, m_list in configs:
+        ax = axes[c]
+        case = cases[c]
         D = case["D"]
 
         m_z, m_qp = case["df_meas"]["depth_m"].values, case["df_meas"][case["col"]].values
@@ -57,14 +55,13 @@ def run_visual_analysis(cases, qc_all, depth_all, k, n):
 
         if D == 0.1:
             ax.scatter(m_qp[mask][::2], m_z[mask][::2], marker="^", facecolor="none",
-                       edgecolor="red", s=40, alpha=0.8, label=r"$\mathrm{D=100\ mm}$")
+                       edgecolor="red", s=40, alpha=0.8, label=r"实测 $q_p$")
         else:
             ax.scatter(m_qp[mask][::2], m_z[mask][::2], marker="o", facecolor="none",
-                       edgecolor="black", s=40, alpha=0.8, label=r"$\mathrm{D=65\ mm}$")
+                       edgecolor="black", s=40, alpha=0.8, label=r"实测 $q_p$")
 
         for mid in m_list:
             gz, gqp = predict_qp(qc_all, depth_all, D, mid)
-            alpha = k * (D ** n) if mid == "proposed" else 1.0
             ax.plot(gqp, gz, color=m_styles[mid]["color"], linestyle=m_styles[mid]["ls"],
                     linewidth=1.5, label=m_styles[mid]["label"])
 
@@ -82,6 +79,8 @@ def run_visual_analysis(cases, qc_all, depth_all, k, n):
         ax.set_xlabel(r"桩端阻力 $q_p\ \mathrm{(MPa)}$", fontname="SimSun", fontsize=12)
         if c == 0:
             ax.set_ylabel(r"深度 $z\ \mathrm{(m)}$", fontname="SimSun", fontsize=12)
+        # 子图标题标明桩径（直径数字走公式 TNR，mm 单位用 \mathrm 包裹避免中文进 mathtext）
+        ax.set_title(r"$\mathrm{D=" + f"{D*1000:.0f}" + r"\ mm}$", fontsize=12, loc="left", pad=6)
 
         ax.tick_params(axis="both", which="major", labelsize=12, pad=8,
                        direction="out", width=1.5, length=6)
@@ -105,9 +104,9 @@ def main():
     logger.info("开始论文风格预测分析...")
 
     try:
-        df_cpt = pd.read_excel(paths.data("qc_raw.xlsx"))
-        df_65 = pd.read_excel(paths.data("qp_65mm_raw.xlsx"))
-        df_100 = pd.read_excel(paths.data("qp_100mm_raw.xlsx"))
+        df_cpt = pd.read_excel(paths.data("T&L2025", "qc_raw.xlsx"))
+        df_65 = pd.read_excel(paths.data("T&L2025", "qp_65mm_raw.xlsx"))
+        df_100 = pd.read_excel(paths.data("T&L2025", "qp_100mm_raw.xlsx"))
     except FileNotFoundError as e:
         logger.error(f"未找到数据文件：{e}")
         return
@@ -120,23 +119,7 @@ def main():
         {"name": "100mm", "df_meas": df_100, "col": "qp_100mm_MPa", "D": 0.100},
     ]
 
-    logger.info("拟合本文方法的 alpha 参数...")
-    diameters, alphas = [], []
-    for case in cases:
-        gz, gqp = predict_qp(qc_all, depth_all, case["D"], "proposed")
-        f = interp1d(gz, gqp, bounds_error=False, fill_value=np.nan)
-        m_z, m_qp = case["df_meas"]["depth_m"].values, case["df_meas"][case["col"]].values
-        mask = (m_z >= 3.0) & (m_z <= 4.9)
-        pred = f(m_z[mask])
-        v = np.isfinite(pred)
-        alpha = np.dot(pred[v], m_qp[mask][v]) / np.dot(pred[v], pred[v])
-        diameters.append(case["D"])
-        alphas.append(alpha)
-
-    k, n = curve_fit(lambda D, k, n: k * (D ** n), diameters, alphas)[0]
-    logger.info(f"拟合结果: alpha = {k:.4f} * D^{n:.4f}")
-
-    run_visual_analysis(cases, qc_all, depth_all, k, n)
+    run_visual_analysis(cases, qc_all, depth_all)
 
 
 if __name__ == "__main__":

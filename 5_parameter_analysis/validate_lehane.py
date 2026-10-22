@@ -1,5 +1,5 @@
 """
-validate_lehane.py — 验证本文方法对 Lehane(1994) 砂土锥/桩端阻力数据的适用性。
+validate_lehane.py — 验证本文方法对 Lehane(1994) 黏土场地锥/桩端阻力数据的适用性。
 
 核函数与公式全部统一来自 methods.proposed / methods.utils，禁止在脚本内重复定义。
 输出：2Output/5_parameter_analysis/validation/lehane_qp_convolution_analysis.svg

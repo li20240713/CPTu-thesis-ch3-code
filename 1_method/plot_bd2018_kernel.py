@@ -15,19 +15,21 @@ import paths
 
 set_style()
 
+BLUE = "#1C4D8D"  # 核曲线统一蓝色（与全文配色一致）
+
 
 def main():
     z_prime = np.linspace(-10, 20, 2001)
     rhos = [0.01, 0.1, 1, 10, 100]
 
-    fig, ax = plt.subplots(figsize=(5, 6))
+    fig, ax = plt.subplots(figsize=(8, 8))
 
     for rho in rhos:
         wc = bd2018_filter_weights(z_prime, rho)
         # 按锥尖处归一化
         idx_tip = np.argmin(np.abs(z_prime))
         wc_plot = wc / wc[idx_tip]
-        ax.plot(wc_plot, z_prime, linewidth=1.5, color="#00796B")
+        ax.plot(wc_plot, z_prime, linewidth=1.5, color=BLUE)
 
     ax.set_xlabel(r"归一化权重 $w_c / w_{tip}$", fontsize=12, fontname="SimSun")
     ax.set_ylabel(r"归一化深度 $z'$", fontsize=12, fontname="SimSun")
@@ -44,7 +46,7 @@ def main():
 
     plt.tight_layout()
 
-    save_path = paths.output("00_历史版本/1BD2018", "1_Fig_BD2018_engineering_kernel.svg")
+    save_path = paths.output("00_卷积方法/1BD2018", "1_Fig_BD2018_engineering_kernel.svg")
     save(fig, save_path)
     print(f"BD2018 卷积核已保存至: {save_path}")
     plt.close()
