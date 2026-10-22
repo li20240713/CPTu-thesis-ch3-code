@@ -39,8 +39,10 @@ OUT_CSV = paths.generated("method_geometry", "chi_phi_table.csv")
 PHI_SHOW = np.linspace(20.0, 45.0, 501)
 PHI_MARK = (25.0, 30.0, 35.0, 40.0)
 PHI_BAND = (25.0, 40.0)          # 常用砂土内摩擦角范围（灰带）
-# 图例出现"中文 + $公式$"混排时必须显式给中文字体，否则非公式部分取 mathtext
-# 的默认字体（无 CJK 字形）而变豆腐块（与轴标签 fontname=SimSun 同理）。
+# 图例出现"中文 + $公式$"混排时必须显式给单一种中文字体（family 列表不行：
+# 混排标签的非公式段只取列表首个字体，无 CJK 则豆腐块；见 2026-10-22 实测）。
+# 注意：只对含 $...$ 的图例使用；纯文本图例走默认字体链（TNR 优先），
+# 拉丁字母/数字才是 Times New Roman。
 LEGEND_CN = FontProperties(family=ps.FONT_CN, size=10)
 
 
@@ -87,7 +89,7 @@ def main():
                         label="本文几何（Prandtl 对数螺旋）"),
                  Patch(fc="#EDEDED", ec="none", label="常用范围（25°–40°）")],
         loc="upper left", bbox_to_anchor=(0.02, 0.90),
-        frameon=True, fontsize=10, prop=LEGEND_CN)
+        frameon=True, fontsize=10)
     ps.label_panel(ax, "(a)")
 
     # ---------------- (b) 破坏区尺寸 ----------------
