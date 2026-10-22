@@ -3,7 +3,7 @@
 
 两个面板：
     (a) 尺度：χ = 0.87 / 1.00 / 1.40 三种破坏区尺度
-    (b) 非对称：κ = a_s/a_eff = 0.5 / 1.0 / 2.0（χ=1）
+    (b) 非对称：η = a_s/a_eff = 0.5 / 1.0 / 2.0（χ=1）
 
 横轴统一为 z/D（相对桩端的物理距离，正=桩端以下），纵轴为峰值归一化权重。
 输出 2Output/02_本文卷积核/Fig_Boussinesq_kernel.svg
@@ -49,11 +49,11 @@ def main():
 
     # ---------------- (b) 非对称 ----------------
     ax = axs[1]
-    for kappa, key in zip((2.0, 1.0, 0.5), ("amber", "navy", "teal")):
-        ax.plot(Z / D, P.proposed_kernel(Z, D, chi=1.0, kappa=kappa,
+    for eta, key in zip((2.0, 1.0, 0.5), ("amber", "navy", "teal")):
+        ax.plot(Z / D, P.proposed_kernel(Z, D, chi=1.0, eta=eta,
                                          normalize="tip"),
                 color=ps.PALETTE[key], lw=1.7,
-                label=rf"$\kappa$ = {kappa:.1f}")
+                label=rf"$\eta$ = {eta:.1f}")
     ax.axhline(0.5, color=ps.PALETTE["grey"], lw=0.8, ls=":", zorder=0)
     ax.set_ylim(0.0, 1.08)
     ax.set_xlim(-2.5, 2.5)
@@ -62,7 +62,7 @@ def main():
         xlabel=r"距桩端距离  $z/D$",
         ylabel=r"归一化权重  $w/w_0$")
     leg = ax.legend(loc="upper right", frameon=True, fontsize=12,
-                    title=r"上/下尺度比 $\kappa$", title_fontsize=12)
+                    title=r"上/下尺度比 $\eta$", title_fontsize=12)
     leg.get_title().set_fontname(ps.FONT_CN)
     ps.label_panel(ax, "(b)")
 
@@ -71,7 +71,7 @@ def main():
     plt.close(fig)
 
     # 数值摘要
-    up, dn = P.kernel_extent(D, chi=1.0, kappa=1.0)
+    up, dn = P.kernel_extent(D, chi=1.0, eta=1.0)
     zz = np.linspace(0, 2.5, 200001)
     ww = P.boussinesq_weight(zz, P.a_effective(D, 1.0))
     half = zz[np.argmin(np.abs(ww - 0.5))]

@@ -30,16 +30,18 @@ methods/proposed.py — 本文方法：Boussinesq 弹性加权桩端平均（单
 
 两个尺度参数
 ------------
-a_eff = χ·D/2    下侧特征尺度。χ=1 恰对应 Prandtl 机构 φ=30°（d_d ≈ 2.1D）；
-                 χ 的物理区间 [0.87, 1.40] 由滑移线 e^(π/2·tanφ) 给出：
-                 φ=25°→0.87、30°→1.00、35°→1.17、40°→1.40。
-a_s   = κ·a_eff  上侧特征尺度。**κ 无解析解**，须由实测标定（见下）。
+a_eff = χ·D/2    下侧特征尺度。χ(φ) = d_d(φ) / d_d(30°)，几何由
+                 `methods/prandtl.py` 计算（对数螺旋滑裂面的最大竖向深度）：
+                 φ=25°→0.85、30°→1.00、35°→1.20、40°→1.48，区间 [0.85, 1.48]。
+                 φ=30°（中密砂）锚定 d_d = 1.59D，故 ξ_max = d_d/a_eff ≈ 3.17。
+a_s   = η·a_eff  上侧特征尺度。**η 无解析解**，须由实测标定（见下）。
+                 符号取 η 而不用 κ：本仓库中 κ/β 已被 De Beer 法的螺旋角占用。
 
 为什么上侧只能经验化
 --------------------
 桩端以下（developing）是承载力机构，可用塑性力学定界；桩端以上（sensing）
 是桩土相对位移下的侧阻耦合（荷载传递问题），无对应解析解。二者**不是同一个
-物理过程**，故不存在统一力学解，κ 必须逐场地标定。
+物理过程**，故不存在统一力学解，η 必须逐场地标定。
 
 ⚠ 关于 Hammer (2022) 的 d_s / d_d：该文的 sensing/developing distance 刻画的是
 **锥尖**在薄层中的过渡效应，单位是锥径 d_c（砂 2–3 d_c；黏 sensing≈1 d_c、
@@ -51,27 +53,29 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import prandtl as _pr
+
 # numpy>=2.0 将 np.trapz 重命名为 np.trapezoid
 _trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
-# ---- 尺度参数（物理来源见模块 docstring）----
-CHI_DEFAULT = 1.0      # a_eff = χ·D/2；1.0 ↔ φ=30°
-KAPPA_DEFAULT = 1.0    # a_s = κ·a_eff；1.0 ↔ 上下对称（基线）
-XI_MAX = 4.2           # 截断：ξ_max·a_eff = 2.1·χ·D ≈ Prandtl 机构下边界
+# ---- 尺度参数（物理来源见模块 docstring，几何算在 prandtl.py）----
+CHI_DEFAULT = 1.0      # a_eff = χ·D/2；1.0 ↔ φ=30°（中密砂锚定）
+ETA_DEFAULT = 1.0      # a_s = η·a_eff；1.0 ↔ 上下对称（基线）
+XI_MAX = _pr.xi_max_from_phi(_pr.REF_PHI)   # 截断：= d_d(30°)/a_eff ≈ 3.17
 
 # ---- 折减系数（文献值，非拟合量）----
 ALPHA_NEN = 0.70       # NEN 9997-1 打入桩（不沿用其 15 MPa 截断）
 
-# χ 的物理区间：由 Prandtl 机构深度 d_d(φ)/2.1D 反算
-CHI_BOUNDS = (0.87, 1.40)
-PHI_TO_CHI = {25.0: 0.87, 30.0: 1.00, 35.0: 1.17, 40.0: 1.40}
+# χ 的物理区间：对应 φ ∈ [25°, 40°]
+CHI_BOUNDS = (_pr.chi_from_phi(25.0), _pr.chi_from_phi(40.0))
 
 
 def chi_from_phi(phi_deg):
-    """由内摩擦角线性插值给 χ（超出 25–40° 时夹断）。"""
-    phis = np.array(sorted(PHI_TO_CHI))
-    chis = np.array([PHI_TO_CHI[p] for p in phis])
-    return float(np.clip(np.interp(phi_deg, phis, chis), *CHI_BOUNDS))
+    """由内摩擦角给 χ = d_d(φ)/d_d(30°)，夹断于 CHI_BOUNDS（φ 25–40°）。
+
+    几何见 `methods/prandtl.py`；此处只做委托，不重复实现。
+    """
+    return float(np.clip(_pr.chi_from_phi(phi_deg), *CHI_BOUNDS))
 
 
 def a_effective(D, chi=CHI_DEFAULT):
@@ -98,7 +102,7 @@ def boussinesq_weight(z_rel, a):
     return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5
 
 
-def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
+def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, eta=ETA_DEFAULT,
                     xi_max=XI_MAX, normalize="integral"):
     """本文方法卷积权重 w(z)。
 
@@ -107,7 +111,7 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
     z_rel : 相对桩端的距离（**物理距离，单位 m**，正=桩端以下）。
     D     : 桩径（m）。方桩/H 桩用等效径 D_eq = sqrt(4A/π)。
     chi   : 破坏区尺度因子，见 chi_from_phi。
-    kappa : 上/下侧尺度比（正=对称）。
+    eta : 上/下侧尺度比（正=对称）。
     xi_max: 截断位置，ξ > xi_max 权重置 0（默认 4.2 → 2.1·χ·D）。
     normalize : 'integral'（∑w=1，卷积用）/'tip'（峰值=1，核形状图用）/
                 'none'（原始 w，现已自截断）
@@ -116,7 +120,7 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
     """
     z_rel = np.asarray(z_rel, dtype=float)
     a_d = a_effective(D, chi)
-    a = np.where(z_rel < 0.0, float(kappa) * a_d, a_d)
+    a = np.where(z_rel < 0.0, float(eta) * a_d, a_d)
     w = boussinesq_weight(z_rel, a)
     w = np.where(np.abs(z_rel) <= a * float(xi_max), w, 0.0)
 
@@ -131,13 +135,13 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
     raise ValueError(f"unknown normalize: {normalize}")
 
 
-def kernel_extent(D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT, xi_max=XI_MAX):
+def kernel_extent(D, chi=CHI_DEFAULT, eta=ETA_DEFAULT, xi_max=XI_MAX):
     """返回 (上侧范围, 下侧范围)，单位 m（正数）。"""
     a_d = a_effective(D, chi)
-    return float(kappa) * a_d * float(xi_max), a_d * float(xi_max)
+    return float(eta) * a_d * float(xi_max), a_d * float(xi_max)
 
 
-def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
+def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, eta=ETA_DEFAULT,
            xi_max=XI_MAX, min_points=5):
     """桩端加权平均代表值 q_c,avg。
 
@@ -153,7 +157,7 @@ def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
         return float("nan"), 0.0
 
     z_rel = z - float(z_tip)
-    w = proposed_kernel(z_rel, D, chi=chi, kappa=kappa, xi_max=xi_max,
+    w = proposed_kernel(z_rel, D, chi=chi, eta=eta, xi_max=xi_max,
                         normalize="none")
     sel = w > 0.0
     if int(np.count_nonzero(sel)) < min_points:
@@ -164,7 +168,7 @@ def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
         return float("nan"), 0.0
     num = float(_trapz(q[sel] * w[sel], z[sel]))
 
-    up_need, dn_need = kernel_extent(D, chi=chi, kappa=kappa, xi_max=xi_max)
+    up_need, dn_need = kernel_extent(D, chi=chi, eta=eta, xi_max=xi_max)
     total = up_need + dn_need
     have = max(0.0, min(z_tip, z.max()) - max(z_tip - up_need, z.min()))
     have += max(0.0, min(z_tip + dn_need, z.max()) - z_tip)
@@ -174,16 +178,16 @@ def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
 
 
 def predict_qp(depth, qc, z_tip, D, alpha=ALPHA_NEN,
-               chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT, xi_max=XI_MAX,
+               chi=CHI_DEFAULT, eta=ETA_DEFAULT, xi_max=XI_MAX,
                return_coverage=False):
     """单点预测：qp = α · q_c,avg。返回 qp（缺测时 nan）。"""
-    qa, cov = qc_avg(depth, qc, z_tip, D, chi=chi, kappa=kappa, xi_max=xi_max)
+    qa, cov = qc_avg(depth, qc, z_tip, D, chi=chi, eta=eta, xi_max=xi_max)
     qp = float(alpha) * qa
     return (qp, cov) if return_coverage else qp
 
 
 def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
-            kappa=KAPPA_DEFAULT, xi_max=XI_MAX, z_range=None, step=0.05,
+            eta=ETA_DEFAULT, xi_max=XI_MAX, z_range=None, step=0.05,
             min_coverage=0.8):
     """沿深度逐点扫描 qp(z)，用于与实测端阻曲线对比。
 
@@ -197,7 +201,7 @@ def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
     if z.size < 5:
         return np.array([]), np.array([])
 
-    up, dn = kernel_extent(D, chi=chi, kappa=kappa, xi_max=xi_max)
+    up, dn = kernel_extent(D, chi=chi, eta=eta, xi_max=xi_max)
     lo = z.min() + up if z_range is None else float(z_range[0])
     hi = z.max() - dn if z_range is None else float(z_range[1])
     if not (hi > lo):
@@ -206,6 +210,6 @@ def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
     zs = np.arange(lo, hi + 1e-9, step)
     out = np.full(zs.shape, np.nan)
     for i, zt in enumerate(zs):
-        qa, cov = qc_avg(z, q, zt, D, chi=chi, kappa=kappa, xi_max=xi_max)
+        qa, cov = qc_avg(z, q, zt, D, chi=chi, eta=eta, xi_max=xi_max)
         out[i] = float(alpha) * qa if cov >= min_coverage else np.nan
     return zs, out

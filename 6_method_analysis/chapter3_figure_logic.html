@@ -374,7 +374,7 @@ $$q_{c,\mathrm{avg}}(z_{\mathrm{tip}})=\frac{\int q_c(z)\,w(z-z_{\mathrm{tip}})\
 
 <h3 class="stage"><span class="badge" style="background:var(--navy)">1</span> 影响尺度 <span class="desc">由桩径 D 决定，不再用锥径 d_c</span></h3>
 <div class="math-block">
-$$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧}),\qquad a_s=\kappa\,a_{\mathrm{eff}}\ (\text{上侧})$$
+$$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧}),\qquad a_s=\eta\,a_{\mathrm{eff}}\ (\text{上侧})$$
 </div>
 
 <h3 class="stage"><span class="badge" style="background:var(--navy-2)">2</span> Boussinesq 权重 <span class="desc">圆盘均布载荷轴线应力严格解，指数 3/2 来自弹性力学</span></h3>
@@ -382,9 +382,9 @@ $$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧}),\qquad a_s=\kappa\,a_{\mat
 $$w(\xi)=1-\left[1+\xi^{-2}\right]^{-3/2}=1-\left(\frac{\xi^{2}}{1+\xi^{2}}\right)^{3/2},\qquad \xi=\frac{|z-z_{\mathrm{tip}}|}{a}$$
 </div>
 
-<h3 class="stage"><span class="badge" style="background:var(--teal)">3</span> 截断 <span class="desc">Prandtl 滑移线，φ=30° 给出 ξ_max=4.2</span></h3>
+<h3 class="stage"><span class="badge" style="background:var(--teal)">3</span> 截断 <span class="desc">Prandtl 机构，φ=30° 给出 ξ_max=3.17</span></h3>
 <div class="math-block">
-$$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
+$$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
 </div>
 
 <h3 class="stage"><span class="badge" style="background:var(--stage-4)">4</span> 加权平均与折减</h3>
@@ -392,9 +392,9 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
 
 <table>
   <tr><th>参数</th><th>含义</th><th>取值</th><th>来源</th></tr>
-  <tr><td class="center"><span class="mono">χ</span></td><td>破坏区尺度因子</td><td>基线 1.0，区间 [0.87, 1.40]</td><td>Prandtl 滑移线：χ=1 ↔ φ=30°；φ=25/35/40° → 0.87/1.17/1.40</td></tr>
-  <tr><td class="center"><span class="mono">κ</span></td><td>上/下侧尺度比</td><td>基线 1.0，待标定</td><td>上侧为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异</td></tr>
-  <tr><td class="center"><span class="mono">ξ_max</span></td><td>截断位置</td><td>固定 4.2</td><td>Prandtl 机构 φ=30°；钝感（ξ=4 处 w 仅 8.7%）</td></tr>
+  <tr><td class="center"><span class="mono">χ</span></td><td>破坏区尺度因子</td><td>基线 1.0，区间 [0.85, 1.48]</td><td>Prandtl 机构：χ = d_d(φ)/d_d(30°)，d_d(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48</td></tr>
+  <tr><td class="center"><span class="mono">η</span></td><td>上/下侧尺度比</td><td>基线 1.0，待标定</td><td>上侧为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异</td></tr>
+  <tr><td class="center"><span class="mono">ξ_max</span></td><td>截断位置</td><td>固定 3.17</td><td>= d_d(30°)/a_eff，对 φ 不变；钝感</td></tr>
   <tr><td class="center"><span class="mono">α</span></td><td>端阻折减</td><td>0.70</td><td>NEN 9997-1 打入桩</td></tr>
 </table>
 
@@ -412,8 +412,8 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
   <tr><td class="center">图 2</td><td><span class="mono">Fig02_Begemann_fs-qc.svg</span></td><td>01_文献分类/begemann</td><td><span class="mono">4_literature/begemann/begemann.py</span></td><td>Begemann (1969) fs–qc 图解法 + 折减系数</td></tr>
   <tr><td class="center">图 3</td><td><span class="mono">Fig03_UWA05_interface_friction.svg</span></td><td>01_文献分类/uwa05</td><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>UWA-05 砂土临界摩擦角 δf′–d50 关系</td></tr>
   <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
-  <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) κ 非对称</td></tr>
-  <tr><td class="center">图 6</td><td><span class="mono">Fig_Boussinesq_Zhang_validation.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>Zhang (2020) 基线验证 + χ/κ 扫描</td></tr>
+  <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
+  <tr><td class="center">图 6</td><td><span class="mono">Fig_Boussinesq_Zhang_validation.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>Zhang (2020) 基线验证 + χ/η 扫描</td></tr>
 </table>
 
 <p>不计入正式编号的中间底稿（<span class="mono">2Output/00_卷积方法/</span>）：B&amp;D2018 工程核与 Fig.5 复现、T&amp;L2025 对照核曲线。
@@ -426,7 +426,7 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
   <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 1</span><span class="fig-title">Unicone 土分类图</span><span class="fig-tag">4_literature/unicone</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">按 <span class="mono">qc</span>、<span class="mono">fs</span>、<span class="mono">u2</span> 与 <span class="mono">Rf</span> 划分土类，为"哪一层该用哪套参数"提供分类依据。</span></p>
-    <p class="kv"><span class="k">要点</span><span class="v">本文 χ、κ 按土类取值的分类基础来自此处。</span></p>
+    <p class="kv"><span class="k">要点</span><span class="v">本文 χ、η 按土类取值的分类基础来自此处。</span></p>
   </div>
 </div>
 
@@ -451,14 +451,14 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">锥尖在薄层中的 sensing（上）/developing（下）过渡距离示意。</span></p>
     <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称（2–3 d_c），黏上侧约 1 d_c、下侧 4–6 d_c。</span></p>
-    <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核。本文只借用"砂近对称、黏下侧更长"的定性机制，κ 数值须在桩尺度自行标定。</span></p>
+    <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核。本文只借用"砂近对称、黏下侧更长"的定性机制，η 数值须在桩尺度自行标定。</span></p>
   </div>
 </div>
 
 <div class="card">
   <div class="head"><span class="fig-no" style="background:var(--navy-2)">图 5</span><span class="fig-title">本文卷积核形状</span><span class="fig-tag">1_method/plot_boussinesq_kernel.py</span></div>
   <div class="body">
-    <p class="kv"><span class="k">功能</span><span class="v">(a) χ=0.87/1.00/1.40 的尺度效应；(b) κ=0.5/1.0/2.0 的上下非对称。</span></p>
+    <p class="kv"><span class="k">功能</span><span class="v">(a) χ=0.85/1.00/1.48 的尺度效应；(b) η=0.5/1.0/2.0 的上下非对称。</span></p>
     <p class="kv"><span class="k">读数</span><span class="v">χ=1、D=0.4 m 时 <span class="mono">a_eff = 0.200 m</span>，窗口 ±0.840 m（±2.10 D），半高宽 0.652 D，等效半宽 0.940 D。</span></p>
     <p class="kv"><span class="k">逻辑</span><span class="v">"核尺度由桩径而非锥径决定"的直接证据——旧核半高宽约 0.14 D，相差约 5 倍。</span></p>
   </div>
@@ -467,9 +467,9 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
 <div class="card">
   <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) 基线验证</span><span class="fig-tag">5_parameter_analysis/boussinesq_validation.py</span></div>
   <div class="body">
-    <p class="kv"><span class="k">功能</span><span class="v">(a) <span class="mono">qc</span> 剖面 + 本文 <span class="mono">qp(z)</span> 扫描 + 实测点；(b) χ 扫描；(c) κ 扫描。</span></p>
-    <p class="kv"><span class="k">基线</span><span class="v">χ=κ=1、α=0.70，59 点：<b>RMSE = 1.01 MPa，bias = −0.17 MPa，R² = 0.397</b>。</span></p>
-    <p class="kv"><span class="k">读数</span><span class="v">χ 从 0.87 到 1.40，RMSE 仅 1.02→0.99（不敏感）；κ 扫描最优撞上界 3.0（在补偿 α），故 κ 必须在 α 确定后标定。</span></p>
+    <p class="kv"><span class="k">功能</span><span class="v">(a) <span class="mono">qc</span> 剖面 + 本文 <span class="mono">qp(z)</span> 扫描 + 实测点；(b) χ 扫描；(c) η 扫描。</span></p>
+    <p class="kv"><span class="k">基线</span><span class="v">χ=η=1、α=0.70，59 点：<b>RMSE = 1.01 MPa，bias = −0.17 MPa，R² = 0.397</b>。</span></p>
+    <p class="kv"><span class="k">读数</span><span class="v">χ 从 0.85 到 1.48，RMSE 仅 1.02→1.00（不敏感）；η 扫描最优撞上界 3.0（在补偿 α），故 η 必须在 α 确定后标定。</span></p>
   </div>
 </div>
 
@@ -480,9 +480,9 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
   <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6 给误差</div>
   <div class="steps">
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">1</span><div class="txt"><div class="t">土分类与经验折减（图 1、2、3）</div><div class="d">说明 qc→qp 需要折减，以及折减系数的历史来源与机制依据</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——因此 κ 必须自行标定</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、κ 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线验证与参数敏感性（图 6）</div><div class="d">无参数基线给出误差，χ/κ 扫描说明 χ 可固定、κ 待 α 确定后标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——因此 η 必须自行标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、η 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线验证与参数敏感性（图 6）</div><div class="d">无参数基线给出误差，χ/η 扫描说明 χ 可固定、η 待 α 确定后标定</div></div></div>
   </div>
 </div>
 
@@ -511,7 +511,7 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
   <tr><th>待补项</th><th>需要的图</th><th>阻塞原因</th></tr>
   <tr><td>Amaliahaven 场地验证（P02/P09/P10）</td><td><span class="mono">qc</span> 剖面 + <span class="mono">α·qm</span> + 实测 <span class="mono">qp</span></td><td>旧图按未乘 α 的 <span class="mono">qm</span> 画，量纲错位；需按 <span class="mono">qp = α·q_c,avg</span> 重做</td></tr>
   <tr><td>六方法对比（koppejan / lcpc / de_beer / de_border / 本文 / T&amp;L2025）</td><td>分场地误差柱状图 + 1:1 散点</td><td>尚未落成正式脚本；各方法需配原文献 α，de_beer 不乘 α</td></tr>
-  <tr><td>κ 标定</td><td>κ–NRMSE 曲线（分土类）</td><td>需先定 α；κ 与 α 强耦合</td></tr>
+  <tr><td>η 标定</td><td>η–NRMSE 曲线（分土类）</td><td>需先定 α；η 与 α 强耦合</td></tr>
   <tr><td>T&amp;L2025 双桩径演示</td><td>65/100 mm 双桩径 <span class="mono">qp</span> 对比</td><td>数据无来源记录，暂不作论文依据</td></tr>
 </table>
 

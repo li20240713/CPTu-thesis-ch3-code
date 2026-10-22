@@ -61,12 +61,12 @@ def smooth_series(y, window=11, poly=2):
 
 
 def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
-                chi=None, kappa=None, xi_max=None):
+                chi=None, eta=None, xi_max=None):
     """按方法返回卷积权重（已按各自约定归一化）。
 
     proposed 走 `methods.proposed`（Boussinesq 弹性加权，桩径 D 尺度，物理距离）；
     其余 method 为文献对照（锥径 dc 尺度）。
-    chi / kappa / xi_max 仅对 proposed 生效。
+    chi / eta / xi_max 仅对 proposed 生效。
     """
     depth_win = np.asarray(depth_win, dtype=float)
     qc_win = np.asarray(qc_win, dtype=float)
@@ -86,8 +86,8 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
         kw = {}
         if chi is not None:
             kw["chi"] = chi
-        if kappa is not None:
-            kw["kappa"] = kappa
+        if eta is not None:
+            kw["eta"] = eta
         if xi_max is not None:
             kw["xi_max"] = xi_max
         # 新核吃物理距离 dist(m) 与桩径 D(m)，与 dc 无关

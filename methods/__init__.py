@@ -15,7 +15,7 @@ from .proposed import (
     ALPHA_NEN,
     CHI_BOUNDS,
     CHI_DEFAULT,
-    KAPPA_DEFAULT,
+    ETA_DEFAULT,
     XI_MAX,
     a_effective,
     boussinesq_weight,
@@ -25,6 +25,14 @@ from .proposed import (
     proposed_kernel,
     qc_avg,
     scan_qp,
+)
+from .prandtl import (
+    REF_PHI,
+    chi_from_phi as chi_from_phi_prandtl,
+    d_developing,
+    phi_from_chi,
+    spiral_geometry,
+    xi_max_from_phi,
 )
 from .bd2018 import (
     bd2018_filter_weights,
@@ -55,7 +63,10 @@ __all__ = [
     # 本文方法（Boussinesq）
     "proposed_kernel", "boussinesq_weight", "a_effective", "chi_from_phi",
     "kernel_extent", "qc_avg", "predict_qp_boussinesq", "scan_qp",
-    "CHI_DEFAULT", "KAPPA_DEFAULT", "XI_MAX", "CHI_BOUNDS", "ALPHA_NEN",
+    "CHI_DEFAULT", "ETA_DEFAULT", "XI_MAX", "CHI_BOUNDS", "ALPHA_NEN",
+    # Prandtl 机构几何（χ(φ) 的唯一真相源）
+    "REF_PHI", "chi_from_phi_prandtl", "d_developing", "phi_from_chi",
+    "spiral_geometry", "xi_max_from_phi",
     # 锥尺度滤波
     "bd2018_filter_weights", "bd2018_forward_filter", "bd2018_inverse_filter",
     "tl2025_filter_weights", "tl2025_forward_filter", "tl2025_inverse_filter",

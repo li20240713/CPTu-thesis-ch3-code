@@ -75,9 +75,9 @@ Code/
 
 | 步骤 | 表达式 |
 |---|---|
-| 影响尺度 | `a_eff = χ·D/2`（下侧）；`a_s = κ·a_eff`（上侧） |
+| 影响尺度 | `a_eff = χ·D/2`（下侧）；`a_s = η·a_eff`（上侧） |
 | Boussinesq 核 | `w(ξ) = 1 − [ξ²/(1+ξ²)]^1.5`，`ξ = \|z − z_tip\| / a`（该侧取 a_eff 或 a_s） |
-| 截断 | `\|z − z_tip\| ≤ ξ_max·a`，`ξ_max = 4.2`（Prandtl 机构下边界 ≈ 2.1·χ·D） |
+| 截断 | `\|z − z_tip\| ≤ ξ_max·a`，`ξ_max = 3.17`（= d_d(30°)/a_eff，对 φ 不变） |
 | 加权平均 | `q_c,avg = Σ w·qc / Σ w`（窗口内 trapz 积分） |
 | 折减 | `qp = α·q_c,avg`，`α = 0.70`（NEN 9997-1 打入桩） |
 
@@ -85,9 +85,9 @@ Code/
 
 | 参数 | 含义 | 取值 | 来源 |
 |---|---|---|---|
-| `χ` | 破坏区尺度因子，基线 1.0 | 区间 [0.87, 1.40] | Prandtl 滑移线：χ=1 ↔ φ=30°（d_d≈2.1D）；φ=25/35/40° → 0.87/1.17/1.40 |
-| `κ` | 上/下侧尺度比，基线 1.0 | 待标定 | 桩端上方为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，只可借用定性差异，数值须在桩尺度重新标定 |
-| `ξ_max` | 截断位置 | 固定 4.2 | Prandtl 机构 φ=30°；截断不敏感（ξ=4 处 w 仅 8.7%） |
+| `χ` | 破坏区尺度因子，基线 1.0 | 区间 [0.85, 1.48]（φ 25–40°） | Prandtl 机构几何（`methods/prandtl.py`）：χ = d_d(φ)/d_d(30°)，d_d(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48 |
+| `η` | 上/下侧尺度比，基线 1.0 | 待标定 | 桩端上方为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，只可借用定性差异，数值须在桩尺度重新标定 |
+| `ξ_max` | 截断位置 | 固定 3.17 | = d_d(30°)/a_eff，对 φ 不变；截断钝感 |
 | `α` | 端阻折减 | 0.70 | NEN 9997-1 |
 
 关键性质：核**不含 ρ**（w 与被卷积信号无关 ⇒ 层内线性算子）；k₂ 强度修正项已删除（归一化卷积中属双重计数）；与 B&D2018 的区别是**正向**使用（取代表值）而非反向（反卷积识别薄层）。
@@ -104,8 +104,9 @@ python 4_literature/begemann/begemann.py                     # 图 2
 python 4_literature/uwa05/uwa05.py                           # 图 3
 python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
-python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + κ 非对称）
-python 5_parameter_analysis/boussinesq_validation.py         # 图 6  Zhang 基线验证 + χ/κ 扫描
+python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
+python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
+python 5_parameter_analysis/boussinesq_validation.py         # 图 6  Zhang 基线验证 + χ/η 扫描
 
 python 3_apply/predict_qp.py                                 # T&L2025 双桩径演示（数据无出处，暂不入正式图）
 python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖面（口径待统一，暂不入正式图）
@@ -125,15 +126,15 @@ python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖�
 |---|---|---|
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
-| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、κ 非对称） | Fig_Boussinesq_kernel |
-| `04_标定与验证` | Zhang (2020) 基线验证 + χ/κ 扫描 | Fig_Boussinesq_Zhang_validation + 指标 CSV |
+| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
+| `04_标定与验证` | Zhang (2020) 基线验证 + χ/η 扫描 | Fig_Boussinesq_Zhang_validation + 指标 CSV |
 
 当前正式图件共 **6 张**（图 1 ~ 图 6）。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）
 
-尚未落地的图件（Amaliahaven 验证、六方法对比、κ 标定、T&L2025 双桩径）列在上述文档 §5「待补图件」。
+尚未落地的图件（Amaliahaven 验证、六方法对比、η 标定、T&L2025 双桩径）列在上述文档 §5「待补图件」。
 
 ---
 
