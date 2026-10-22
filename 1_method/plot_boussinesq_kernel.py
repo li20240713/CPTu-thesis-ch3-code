@@ -28,7 +28,7 @@ Z = np.linspace(-3.0, 3.0, 2401) * D   # 物理距离 (m)
 
 def main():
     ps.set_style()
-    fig, axs = ps.new_figure(8.0, 6.0, nrows=1, ncols=2)
+    fig, axs = ps.new_figure(10, 5.0, nrows=1, ncols=2)
 
     # ---------------- (a) 尺度 ----------------
     ax = axs[0]
@@ -61,12 +61,13 @@ def main():
         ax, invert_y=False, add_tip_label=False,
         xlabel=r"距桩端距离  $z/D$",
         ylabel=r"归一化权重  $w/w_0$")
-    leg = ax.legend(loc="upper right", frameon=True, fontsize=10,
-                    title=r"上/下尺度比 $\kappa$", title_fontsize=10)
+    leg = ax.legend(loc="upper right", frameon=True, fontsize=12,
+                    title=r"上/下尺度比 $\kappa$", title_fontsize=12)
     leg.get_title().set_fontname(ps.FONT_CN)
     ps.label_panel(ax, "(b)")
 
-    ps.save(fig, OUT, bbox=None)   # 严格 8×6 英寸（不裁剪）
+    fig.tight_layout()             # bbox=None 导出时保证标签不被裁剪
+    ps.save(fig, OUT, bbox=None)
     plt.close(fig)
 
     # 数值摘要

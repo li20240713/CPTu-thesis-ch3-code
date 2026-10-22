@@ -51,7 +51,7 @@ FONT_EN = "Times New Roman"
 FONT_CN = "SimSun"
 
 # 默认画布尺寸（英寸），保证各图分格一致
-DEFAULT_FIGSIZE = (7.0, 5.0)
+DEFAULT_FIGSIZE = (10, 5.0)
 
 # 检查关键字体是否存在（只警告一次，不阻断）
 _AVAILABLE_FONTS = {f.name for f in fm.fontManager.ttflist}
