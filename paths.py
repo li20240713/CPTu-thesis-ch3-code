@@ -9,6 +9,9 @@ import sys
 # Code/ 目录（本文件位于 Code/paths.py）
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "0Data")
+# 脚本**生成**的数据（几何参数表、评价指标等）统一放 0Data/generated/<主题>/，
+# 与"来源数据"（文献/场地原始数据）分开：前者可重跑复现，后者不可。
+GENERATED_DIR = os.path.join(DATA_DIR, "generated")
 OUTPUT_DIR = os.path.join(BASE_DIR, "2Output")
 
 
@@ -35,5 +38,19 @@ def data(*parts) -> str:
 def output(*parts) -> str:
     """拼接 2Output 下的路径（自动建目录）。"""
     p = os.path.join(OUTPUT_DIR, *parts)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    return p
+
+
+def generated(*parts) -> str:
+    """拼接 0Data/generated 下的路径（自动建目录）。
+
+    用于脚本运行过程中产出的**数据文件**（CSV/表格），与图件（放 2Output/）分开。
+    既有子目录：
+        method_geometry/  核与破坏机构几何参数表（χ–φ、核权重采样等）
+        validation/       标定与验证的评价指标（RMSE / bias / R² / MAPE）
+        application/      工程应用算例的逐桩结果
+    """
+    p = os.path.join(GENERATED_DIR, *parts)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     return p

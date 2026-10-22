@@ -17,9 +17,9 @@
     (b) Lehane 1994：qc + 本文预测 qp(z) + 实测 qb 中线
     (c) 全部数据集 预测–实测 1:1 散点
 
-输出 2Output/04_标定与验证/
-    Fig_dataset_comparison.svg
-    Dataset_comparison_metrics.csv
+输出
+    图  2Output/04_标定与验证/Fig_dataset_comparison.svg
+    数据 0Data/generated/validation/Dataset_comparison_metrics.csv
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
 
 OUT_DIR = os.path.join("2Output", "04_标定与验证")
 OUT_FIG = os.path.join(OUT_DIR, "Fig_dataset_comparison.svg")
-OUT_CSV = os.path.join(OUT_DIR, "Dataset_comparison_metrics.csv")
+OUT_CSV = paths.generated("validation", "Dataset_comparison_metrics.csv")
 
 ALPHA = P.ALPHA_NEN
 D_LEHANE = 0.102

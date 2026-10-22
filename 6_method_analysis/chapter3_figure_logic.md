@@ -125,7 +125,9 @@
 已落地（2026-10-22 补）：
 
 - **χ(φ) 关系图** `Fig_chi_phi.svg`（`1_method/plot_chi_phi.py`）：χ = d_d(φ)/d_d(30°)，
-  几何单一真相源 `methods/prandtl.py`；原硬编码四点表因重复计入楔形深 h 已废弃。
+  几何单一真相源 `methods/prandtl.py`。原硬编码四点表因重复计入楔形深 h 已废弃，
+  **图中不再画其对照线**（2026-10-22 删）；变量字母一律斜体（mathtext，中文走 SimSun）。
+  数据表 → `0Data/generated/method_geometry/chi_phi_table.csv`。
 - **多数据集对比** `Fig_dataset_comparison.svg`（`5_parameter_analysis/dataset_comparison.py`）：
   T&L2025 双桩径 / Lehane 1994 / Amaliahaven（P02/P09/P10）+ Zhang 2020 的 1:1 散点与指标表。
   Amaliahaven 三桩预测偏差 −1.8% / +6.8% / +3.6%；Lehane 受采样间距限制（插值后评估）偏低约 40%。
@@ -138,3 +140,7 @@
   `Fig05_Proposed_kernel_comparison`、`Fig07/Fig08/Fig10`（ρ 与超参敏感性）、
   `Fig09a/b/c`（λ 效应、深度敏感带、消融）、`Fig11~Fig14`（legacy 验证与 λ 标定）、
   `Fig15~Fig21`（旧口径工程应用）。对应脚本 11 个一并移出，存档 `.workbuddy/trash_20261022_legacy/`。
+- **2026-10-22（晚）**：① 脚本生成的数据文件统一迁入 `0Data/generated/<主题>/`
+  （method_geometry / validation / application，经 `paths.generated()`，与来源数据分开）；
+  ② `Fig_chi_phi.svg` 版式修订：变量字母改斜体、删除旧四点表对照线、
+  图例/公式避让面板标号 (a)(b)。

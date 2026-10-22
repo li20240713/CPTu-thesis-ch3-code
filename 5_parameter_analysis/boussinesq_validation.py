@@ -7,9 +7,9 @@
     (b) χ 扫描（η=1）：RMSE / R² / bias
     (c) η 扫描（χ=1）：RMSE / R² / bias
 
-输出 2Output/04_标定与验证/
-    Fig_Boussinesq_Zhang_validation.svg
-    Boussinesq_Zhang_metrics.csv
+输出
+    图  2Output/04_标定与验证/Fig_Boussinesq_Zhang_validation.svg
+    数据 0Data/generated/validation/Boussinesq_Zhang_metrics.csv
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from methods import proposed as P
 
 OUT_DIR = os.path.join("2Output", "04_标定与验证")
 OUT_FIG = os.path.join(OUT_DIR, "Fig_Boussinesq_Zhang_validation.svg")
-OUT_CSV = os.path.join(OUT_DIR, "Boussinesq_Zhang_metrics.csv")
+OUT_CSV = paths.generated("validation", "Boussinesq_Zhang_metrics.csv")
 D = 0.4
 ALPHA = P.ALPHA_NEN
 

@@ -5,12 +5,14 @@
 对数螺旋滑裂面的最大竖向深度。
 
 面板：
-    (a) χ(φ) 连续曲线（本文几何）与原硬编码四点表的对比
-    (b) 破坏区竖向深度 d_d/D 与水平延伸 L/D 随 φ 的变化
+    (a) χ(φ) 连续曲线（本文几何，Prandtl 对数螺旋），标注 φ = 25/30/35/40° 取值
+    (b) χ 的几何依据：破坏区竖向深度 d_d/D 与水平延伸 L/D 随 φ 的变化
 
-输出 2Output/02_本文卷积核/
-    Fig_chi_phi.svg
-    chi_phi_table.csv
+输出
+    图  2Output/02_本文卷积核/Fig_chi_phi.svg
+    数据 0Data/generated/method_geometry/chi_phi_table.csv
+
+字体约定：字母（变量符号）一律斜体，走 mathtext；中文非公式部分走 SimSun。
 """
 from __future__ import annotations
 
@@ -20,27 +22,30 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.font_manager import FontProperties
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import paths
 from methods import plot_style as ps
 from methods import prandtl as PR
 from methods import proposed as P
 
-OUT_DIR = os.path.join("2Output", "02_本文卷积核")
-OUT_FIG = os.path.join(OUT_DIR, "Fig_chi_phi.svg")
-OUT_CSV = os.path.join(OUT_DIR, "chi_phi_table.csv")
+OUT_FIG = paths.output("02_本文卷积核", "Fig_chi_phi.svg")
+OUT_CSV = paths.generated("method_geometry", "chi_phi_table.csv")
 
 PHI_SHOW = np.linspace(20.0, 45.0, 501)
 PHI_MARK = (25.0, 30.0, 35.0, 40.0)
-# 2026-10-22 之前硬编码在 proposed.py 的四点表（d_d 误算为 h + r₁sin(45°−φ/2)，
-# 把楔形深 h 重复计入），仅作为对照曲线保留
-OLD_TABLE = {25.0: 0.87, 30.0: 1.00, 35.0: 1.17, 40.0: 1.40}
+PHI_BAND = (25.0, 40.0)          # 常用砂土内摩擦角范围（灰带）
+# 图例出现"中文 + $公式$"混排时必须显式给中文字体，否则非公式部分取 mathtext
+# 的默认字体（无 CJK 字形）而变豆腐块（与轴标签 fontname=SimSun 同理）。
+LEGEND_CN = FontProperties(family=ps.FONT_CN, size=10)
 
 
 def main():
     ps.set_style()
-    os.makedirs(OUT_DIR, exist_ok=True)
     fig, axs = ps.new_figure(10.0, 5.0, nrows=1, ncols=2)
 
     chi = np.array([PR.chi_from_phi(p) for p in PHI_SHOW])
@@ -49,16 +54,17 @@ def main():
 
     # ---------------- (a) χ(φ) ----------------
     ax = axs[0]
-    ax.axvspan(25.0, 40.0, color="#EDEDED", lw=0, zorder=0)
-    ax.plot(PHI_SHOW, chi, "-", color=ps.PALETTE["navy"], lw=1.8,
-            label="本文几何（Prandtl 对数螺旋）")
-    old_phi = sorted(OLD_TABLE)
-    ax.plot(old_phi, [OLD_TABLE[p] for p in old_phi], "--s",
-            color=ps.PALETTE["red"], lw=1.3, ms=5, mfc="none", mew=1.3,
-            label="原散点表")
+    ax.axvspan(*PHI_BAND, color="#EDEDED", lw=0, zorder=0)
+    ax.plot(PHI_SHOW, chi, "-", color=ps.PALETTE["navy"], lw=1.8)
 
     ax.axhline(1.0, color=ps.PALETTE["grey"], lw=0.9, ls=":", zorder=0)
     ax.axvline(30.0, color=ps.PALETTE["grey"], lw=0.9, ls=":", zorder=0)
+    ax.text(0.985, 1.0, r"$\chi=1$", transform=ax.get_yaxis_transform(),
+            ha="right", va="bottom", fontsize=10, color=ps.PALETTE["grey"])
+    ax.text(30.0, 0.02, r"$\varphi=30^\circ$", transform=ax.get_xaxis_transform(),
+            ha="left", va="bottom", fontsize=10, color=ps.PALETTE["grey"],
+            rotation=90)
+
     for p in PHI_MARK:
         c = PR.chi_from_phi(p)
         ax.plot([p], [c], "o", color=ps.PALETTE["navy"], ms=5.5, zorder=5)
@@ -68,20 +74,28 @@ def main():
                     xytext=(dx, dy), fontsize=9, ha="center",
                     fontname=ps.FONT_EN, color=ps.PALETTE["navy"])
 
+    ax.text(0.97, 0.06, r"$\chi(\varphi)=d_d(\varphi)\,/\,d_d(30^\circ)$",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=11)
+
     ax.set_xlim(20.0, 45.0)
     ax.set_ylim(0.6, 2.0)
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
-        xlabel="内摩擦角  φ  (°)", ylabel="破坏区尺度因子  χ")
-    ax.legend(loc="upper left", frameon=True, fontsize=10)
+        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"破坏区尺度因子 $\chi$")
+    ax.legend(
+        handles=[Line2D([], [], color=ps.PALETTE["navy"], lw=1.8,
+                        label="本文几何（Prandtl 对数螺旋）"),
+                 Patch(fc="#EDEDED", ec="none", label="常用范围（25°–40°）")],
+        loc="upper left", bbox_to_anchor=(0.02, 0.90),
+        frameon=True, fontsize=10, prop=LEGEND_CN)
     ps.label_panel(ax, "(a)")
 
     # ---------------- (b) 破坏区尺寸 ----------------
     ax = axs[1]
     ax.plot(PHI_SHOW, d_d, "-", color=ps.PALETTE["navy"], lw=1.8,
-            label=r"$d_d/D$")
+            label=r"$d_d/D$（竖向深度）")
     ax.plot(PHI_SHOW, L_h, "--", color=ps.PALETTE["teal"], lw=1.6,
-            label=r"$L/D$")
+            label=r"$L/D$（水平延伸）")
     for p in PHI_MARK:
         g = PR.spiral_geometry(p)
         ax.plot([p], [g["d_max"]], "o", color=ps.PALETTE["navy"], ms=5.5)
@@ -95,8 +109,9 @@ def main():
     ax.set_ylim(0.0, 4.4)
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
-        xlabel="内摩擦角  φ  (°)", ylabel="破坏区尺寸  /  D")
-    ax.legend(loc="upper left", frameon=True, fontsize=10)
+        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"破坏区尺寸 / $D$")
+    ax.legend(loc="upper left", bbox_to_anchor=(0.02, 0.90),
+              frameon=True, fontsize=10, prop=LEGEND_CN)
     ps.label_panel(ax, "(b)")
 
     fig.tight_layout()
@@ -116,12 +131,11 @@ def main():
 
     print("[chi-phi] φ=30° 锚定：d_d = "
           f"{PR.d_developing(30.0):.3f}D，ξ_max = {PR.xi_max_from_phi(30.0):.3f}")
-    print(f"{'φ':>5} {'d_d/D':>7} {'χ(新)':>7} {'χ(旧表)':>8} {'偏差':>7}")
+    print(f"{'φ':>5} {'d_d/D':>7} {'L/D':>7} {'χ':>7}")
     for p in PHI_MARK:
-        new = PR.chi_from_phi(p)
-        old = OLD_TABLE.get(float(p), float("nan"))
-        print(f"{p:5.0f} {PR.d_developing(p):7.3f} {new:7.3f} {old:8.2f} "
-              f"{(old - new) / new * 100:+6.1f}%")
+        g = PR.spiral_geometry(p)
+        print(f"{p:5.0f} {g['d_max']:7.3f} {g['l_max']:7.3f} "
+              f"{PR.chi_from_phi(p):7.3f}")
     print(f"[chi-phi] 保存 → {OUT_FIG}\n[chi-phi] 保存 → {OUT_CSV}")
 
 

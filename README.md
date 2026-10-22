@@ -42,6 +42,7 @@ pip install numpy==1.26.4 pandas==1.4.2 matplotlib==3.9.4 scipy==1.11.3 openpyxl
 ```
 Code/
 ├─ 0Data/                    原始数据（qc 剖面、qp 实测、文献验证数据）
+│   └─ generated/            脚本生成的数据文件（几何参数表、验证指标 CSV，见其 README）
 ├─ 1_method/                 阶段②：核形状对比（正/反滤波函数在 methods/）
 ├─ 2Output/                  图件输出（按五阶段编号分目录，不入版本控制）
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
@@ -127,7 +128,7 @@ python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖�
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
-| `04_标定与验证` | Zhang (2020) 基线验证 + χ/η 扫描 | Fig_Boussinesq_Zhang_validation + 指标 CSV |
+| `04_标定与验证` | Zhang (2020) 基线验证 + χ/η 扫描 | Fig_Boussinesq_Zhang_validation（指标 CSV 移至 `0Data/generated/validation/`） |
 
 当前正式图件共 **6 张**（图 1 ~ 图 6）。完整对照、逐图功能与公式索引见：
 
