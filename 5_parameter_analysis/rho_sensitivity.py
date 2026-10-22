@@ -10,7 +10,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from methods.plot_style import set_style, apply_base_style, save, FONT_CN, FONT_EN
-from methods.proposed import proposed_kernel, calculate_z50, calculate_lambda_from_rho, ASYM_B
+from methods.proposed_legacy import proposed_kernel, calculate_z50, calculate_lambda_from_rho, ASYM_B
 import paths
 
 set_style()

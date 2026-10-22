@@ -21,8 +21,8 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import FormatStrFormatter
 
 from methods.plot_style import set_style, apply_base_style, save
-import methods.proposed as P
-from methods.proposed import calculate_lambda_from_rho
+import methods.proposed_legacy as P
+from methods.proposed_legacy import calculate_lambda_from_rho
 import paths
 
 set_style()

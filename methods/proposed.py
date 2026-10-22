@@ -1,122 +1,212 @@
 """
-methods/proposed.py — 本文方法（Proposed Method）卷积核，单一真相源。
+methods/proposed.py — 本文方法：Boussinesq 弹性加权桩端平均（单一真相源）。
 
-命名与 Hammer (2022) 对齐：上/下非对称半窗记为
-    d_s（sensing）   —— 桩尖以上，z' < 0
-    d_d（developing）—— 桩尖以下，z' ≥ 0
-本方法的 d_s / d_d 公式完全由 λ、ρ 驱动（与 Hammer 的 d_s/d_d 量级区间一致：
-砂≈对称、黏 d_d > d_s），但为本方法独立定义，非 Hammer 原公式。
+定位（2026-10-22 定）
+--------------------
+本文是 **qp 预测方法**，不承担薄层分辨。链条最短：
 
-非对称系数 λ 重定义为 λ = A·tanh(B·(ρ−1))，满足：
-    λ(1) = 0        —— 均匀土（ρ=1）核对称（修旧式 ρ=1 时 λ=4 的硬伤）
-    |λ| ≤ A         —— 天然有界，无需 LAM_FLOOR 限幅，几何核恒正无 NaN
-z50 仍逐点：每个窗口深度点用自己局部 ρ 定特征长度（对齐 B&D2018 的 z50_dyn）。
+    实测 qc --正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> qp
+
+与 B&D2018 的关系：B&D2018 用同一类核**反向**卷积得到 qc^t、用于识别薄层；
+本文**正向**用它取桩端代表值，方向与用途均不同。
+
+核的构造
+--------
+桩端视为置于半空间表面的刚性圆盘（半径 a，均布压力 q）。轴线上竖向应力
+有 Boussinesq 严格解：
+
+    σz/q = 1 − [1 + (a/z)^(-2)]^(-3/2)
+
+令 ξ = |z − z_tip| / a，该式从 1（桩端处）单调衰减至 0，形状本身即为权重：
+
+    w(ξ) = 1 − [ ξ² / (1 + ξ²) ]^(3/2)
+
+要点：
+* 指数 3/2 来自弹性解，**无自由拟合指数**（旧核的 3、2.5 已废弃）；
+* 强度修正项 k2 已删除——归一化卷积只认 w 的相对形状，逐点再乘一个
+  "强层加权"属于同一强度被计入两次（双重计数）；
+* 本核**不含 ρ**，w 不依赖被卷积信号 ⇒ 层内为线性算子（旧核的
+  逐点 ρ 驱动导致 w 依赖 qc 本身，非线性）。
+
+两个尺度参数
+------------
+a_eff = χ·D/2    下侧特征尺度。χ=1 恰对应 Prandtl 机构 φ=30°（d_d ≈ 2.1D）；
+                 χ 的物理区间 [0.87, 1.40] 由滑移线 e^(π/2·tanφ) 给出：
+                 φ=25°→0.87、30°→1.00、35°→1.17、40°→1.40。
+a_s   = κ·a_eff  上侧特征尺度。**κ 无解析解**，须由实测标定（见下）。
+
+为什么上侧只能经验化
+--------------------
+桩端以下（developing）是承载力机构，可用塑性力学定界；桩端以上（sensing）
+是桩土相对位移下的侧阻耦合（荷载传递问题），无对应解析解。二者**不是同一个
+物理过程**，故不存在统一力学解，κ 必须逐场地标定。
+
+⚠ 关于 Hammer (2022) 的 d_s / d_d：该文的 sensing/developing distance 刻画的是
+**锥尖**在薄层中的过渡效应，单位是锥径 d_c（砂 2–3 d_c；黏 sensing≈1 d_c、
+developing 4–6 d_c，即黏土 d_d 约为 d_s 的 6 倍）。它是**锥尺度、薄层识别**的
+量，**不可直接移植到桩径 D 尺度的桩端核**。可借用的只有定性机制差异
+（砂近对称、黏下侧明显更长），数值须在桩尺度上重新标定。
 """
 from __future__ import annotations
 
 import numpy as np
 
-RHO_MIN_CLIP, RHO_MAX_CLIP = 0.05, 20.0
+# numpy>=2.0 将 np.trapz 重命名为 np.trapezoid
+_trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
-# ---- 非对称系数 λ = A·tanh(B·(ρ−1)) 超参数 ----
-LAM_A = 1.3   # 幅度：|λ| ≤ A
-LAM_B = 1.0   # 陡度：ρ∈[0.5, 4] 平滑过渡（ρ=1 处 λ=0，无旧式断崖）
+# ---- 尺度参数（物理来源见模块 docstring）----
+CHI_DEFAULT = 1.0      # a_eff = χ·D/2；1.0 ↔ φ=30°
+KAPPA_DEFAULT = 1.0    # a_s = κ·a_eff；1.0 ↔ 上下对称（基线）
+XI_MAX = 4.2           # 截断：ξ_max·a_eff = 2.1·χ·D ≈ Prandtl 机构下边界
 
-# ---- 非对称半窗 d_s / d_d 幅度系数 ----
-# d_s = d0·(1 − b·λ)（上方），d_d = d0·(1 + b·λ)（下方）；λ=0 时 d_s=d_d=d0（对称）。
-# 取 b=0.5：A=1.3 时最大 b·λ≈0.65 < 1，半窗恒正、分母安全。
-ASYM_B = 0.5
+# ---- 折减系数（文献值，非拟合量）----
+ALPHA_NEN = 0.70       # NEN 9997-1 打入桩（不沿用其 15 MPa 截断）
 
-
-def calculate_z50(rho_interface):
-    """特征长度 z50（影响区尺度控制参数），支持标量或逐点数组。"""
-    rho = np.clip(np.asarray(rho_interface, dtype=float), RHO_MIN_CLIP, RHO_MAX_CLIP)
-    return 2.0 + 7.5 * rho / np.sqrt(35.0 + (rho - 4.0) ** 2)
+# χ 的物理区间：由 Prandtl 机构深度 d_d(φ)/2.1D 反算
+CHI_BOUNDS = (0.87, 1.40)
+PHI_TO_CHI = {25.0: 0.87, 30.0: 1.00, 35.0: 1.17, 40.0: 1.40}
 
 
-def calculate_k2(rho):
-    """强度修正项 k2：强层 ρ≥1 用 2/(1+ρ²)，弱层用 1+2|lnρ|。"""
-    rho = np.clip(np.asarray(rho, dtype=float), RHO_MIN_CLIP, RHO_MAX_CLIP)
-    k2 = np.zeros_like(rho)
-    strong = rho >= 1.0
-    weak = ~strong
-    k2[strong] = 2.0 / (1.0 + rho[strong] ** 2.0)
-    k2[weak] = 1.0 + 2.0 * np.abs(np.log(rho[weak]))
-    return k2
+def chi_from_phi(phi_deg):
+    """由内摩擦角线性插值给 χ（超出 25–40° 时夹断）。"""
+    phis = np.array(sorted(PHI_TO_CHI))
+    chis = np.array([PHI_TO_CHI[p] for p in phis])
+    return float(np.clip(np.interp(phi_deg, phis, chis), *CHI_BOUNDS))
 
 
-def calculate_lambda_from_rho(rho):
-    """非对称系数 λ = A·tanh(B·(ρ−1))，满足 λ(1)=0、|λ|≤A（天然有界）。"""
-    rho = np.clip(np.asarray(rho, dtype=float), RHO_MIN_CLIP, RHO_MAX_CLIP)
-    return LAM_A * np.tanh(LAM_B * (rho - 1.0))
+def a_effective(D, chi=CHI_DEFAULT):
+    """下侧（developing）特征尺度 a_eff = χ·D/2，单位 m。"""
+    D = float(D)
+    if D <= 0:
+        raise ValueError("D 必须为正（单位 m）")
+    return float(chi) * D / 2.0
 
 
-def _interface_rho(rho_safe, rule: str = "maxmin") -> float:
-    """代表强度比（仅保留历史签名兼容；当前核已逐点，不再依赖全局 ρ_int 汇总）。"""
-    if rule == "geomean":
-        return float(np.sqrt(np.min(rho_safe) * np.max(rho_safe)))
-    m = np.max(rho_safe)
-    return float(m if m > 1.0 else np.min(rho_safe))
+def boussinesq_weight(z_rel, a):
+    """Boussinesq 圆盘载荷轴线应力核（不含截断）。
 
+    z_rel : 相对桩端的距离（m，正=桩端以下）
+    a     : 该侧特征尺度（m）
 
-def proposed_kernel(z_prime, rho=1.0, lam=None, D=1.0,
-                    rho_interface_rule: str = "maxmin",
-                    normalize: str = "tip"):
+    返回 w ∈ (0, 1]，桩端处 w=1。
     """
-    本文方法卷积核 w(z')。
+    z_rel = np.asarray(z_rel, dtype=float)
+    a = np.asarray(a, dtype=float)
+    if np.any(a <= 0):
+        raise ValueError("a 必须为正")
+    xi2 = np.abs(z_rel) ** 2 / (a * a)          # ξ²，避免 1/ξ² 的除零
+    return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5
+
+
+def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
+                    xi_max=XI_MAX, normalize="integral"):
+    """本文方法卷积权重 w(z)。
 
     参数
     ----
-    z_prime : 归一化深度 (z - z_tip)/DC_STANDARD
-    rho     : 比强度 ρ = qc/qc_tip（逐点数组；λ、z50、d_s/d_d 均逐点推导）
-    lam     : 非对称系数；为 None 时由**逐点** ρ 经 calculate_lambda_from_rho 推导
-              （每个窗口深度点各取自己的局部 λ，满足 λ(1)=0）；也可显式传入标量/数组
-              （敏感性/对比图用，覆盖 ρ 推导值）
-    D       : 桩径（当前核函数内未按 D 缩放影响区，保留接口兼容）
-    rho_interface_rule : 仅保留签名兼容，当前核已逐点，不影响结果
-    normalize : 'tip'（锥尖=1，默认，用于核形状图）/
-                'integral'（∑w=1，用于卷积）/
-                'none'（原始 k1·k2，调用处自行归一化）
+    z_rel : 相对桩端的距离（**物理距离，单位 m**，正=桩端以下）。
+            注意：旧版（proposed_legacy）此参数是归一化深度 (z−z_tip)/d_c。
+    D     : 桩径（m）。方桩/H 桩用等效径 D_eq = sqrt(4A/π)。
+    chi   : 破坏区尺度因子，见 chi_from_phi。
+    kappa : 上/下侧尺度比（正=对称）。
+    xi_max: 截断位置，ξ > xi_max 权重置 0（默认 4.2 → 2.1·χ·D）。
+    normalize : 'integral'（∑w=1，卷积用）/'tip'（峰值=1，核形状图用）/
+                'none'（原始 w，现已自截断）
+
+    返回与 z_rel 同形的权重数组。
     """
-    z_prime = np.asarray(z_prime, dtype=float)
-    rho_safe = np.clip(np.asarray(rho, dtype=float), RHO_MIN_CLIP, RHO_MAX_CLIP)
-
-    # ---------- 非对称系数 λ：逐点 ----------
-    if lam is None:
-        lam = calculate_lambda_from_rho(rho_safe)   # 逐点 λ(1)=0、天然有界
-    else:
-        lam = np.asarray(lam, dtype=float)          # 显式传入（敏感/对比图）保持用户设定
-
-    # z50 逐点：每个窗口深度点用自己局部 ρ 定特征长度（对齐 B&D2018 的 z50_dyn）
-    z50 = calculate_z50(rho_safe)
-
-    # 基础半宽 d0（沿用 z50 物理尺度，绝对窗口留桩径/锥径量级）
-    d0 = (z50 + 5.0) / 3.5
-
-    # ---------- 上/下非对称半窗 d_s / d_d（命名对齐 Hammer，公式为本方法定义）----------
-    #   z' < 0（桩尖以上）→ d_s（sensing）
-    #   z' ≥ 0（桩尖以下）→ d_d（developing）
-    #   d_s = d0·(1 − b·λ)，d_d = d0·(1 + b·λ)；λ=0 时 d_s = d_d = d0（对称）
-    d_s = d0 * (1.0 - ASYM_B * lam)
-    d_d = d0 * (1.0 + ASYM_B * lam)
-    # 防止显式 lam 极端值（敏感性扫描）导致半窗非正；正常 ρ 推导下恒正
-    d_s = np.maximum(d_s, 1e-6)
-    d_d = np.maximum(d_d, 1e-6)
-
-    # ---------- 几何核 k1 + 强度修正 k2 ----------
-    # k1 = [1 / ((|z'|/d)³ + 1)]^2.5，d 按分支取 d_s(上方) / d_d(下方)
-    z_abs = np.abs(z_prime)
-    d = np.where(z_prime < 0, d_s, d_d)
-    term = (z_abs / d) ** 3 + 1.0
-    k1 = (1.0 / term) ** 2.5
-    k2 = calculate_k2(rho_safe)
-    w = k1 * k2
+    z_rel = np.asarray(z_rel, dtype=float)
+    a_d = a_effective(D, chi)
+    a = np.where(z_rel < 0.0, float(kappa) * a_d, a_d)
+    w = boussinesq_weight(z_rel, a)
+    w = np.where(np.abs(z_rel) <= a * float(xi_max), w, 0.0)
 
     if normalize == "none":
-        return np.maximum(w, 0.0)
+        return w
     if normalize == "integral":
-        s = np.sum(w)
-        return w / s if s > 1e-10 else w
-    # 默认 'tip'
-    idx = np.argmin(np.abs(z_prime))
-    return w / w[idx] if w[idx] > 1e-10 else w
+        s = float(np.sum(w))
+        return w / s if s > 1e-12 else w
+    if normalize == "tip":
+        # w(0) ≡ 1（解析值），无需按采样点查找峰值
+        return w
+    raise ValueError(f"unknown normalize: {normalize}")
+
+
+def kernel_extent(D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT, xi_max=XI_MAX):
+    """返回 (上侧范围, 下侧范围)，单位 m（正数）。"""
+    a_d = a_effective(D, chi)
+    return float(kappa) * a_d * float(xi_max), a_d * float(xi_max)
+
+
+def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
+           xi_max=XI_MAX, min_points=5):
+    """桩端加权平均代表值 q_c,avg。
+
+    返回 (q_c_avg, coverage)：
+        coverage = 窗口内实际数据覆盖长度 / 理论窗口长度 ∈ [0,1]；
+        < 0.8 表示窗口被 CPT 记录边界截断，结果需谨慎（调用方可标注）。
+    """
+    z = np.asarray(depth, dtype=float)
+    q = np.asarray(qc, dtype=float)
+    m = np.isfinite(z) & np.isfinite(q)
+    z, q = z[m], q[m]
+    if z.size < min_points:
+        return float("nan"), 0.0
+
+    z_rel = z - float(z_tip)
+    w = proposed_kernel(z_rel, D, chi=chi, kappa=kappa, xi_max=xi_max,
+                        normalize="none")
+    sel = w > 0.0
+    if int(np.count_nonzero(sel)) < min_points:
+        return float("nan"), 0.0
+
+    den = float(_trapz(w[sel], z[sel]))
+    if den <= 1e-12:
+        return float("nan"), 0.0
+    num = float(_trapz(q[sel] * w[sel], z[sel]))
+
+    up_need, dn_need = kernel_extent(D, chi=chi, kappa=kappa, xi_max=xi_max)
+    total = up_need + dn_need
+    have = max(0.0, min(z_tip, z.max()) - max(z_tip - up_need, z.min()))
+    have += max(0.0, min(z_tip + dn_need, z.max()) - z_tip)
+    coverage = float(np.clip(have / total, 0.0, 1.0)) if total > 0 else 0.0
+
+    return num / den, coverage
+
+
+def predict_qp(depth, qc, z_tip, D, alpha=ALPHA_NEN,
+               chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT, xi_max=XI_MAX,
+               return_coverage=False):
+    """单点预测：qp = α · q_c,avg。返回 qp（缺测时 nan）。"""
+    qa, cov = qc_avg(depth, qc, z_tip, D, chi=chi, kappa=kappa, xi_max=xi_max)
+    qp = float(alpha) * qa
+    return (qp, cov) if return_coverage else qp
+
+
+def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
+            kappa=KAPPA_DEFAULT, xi_max=XI_MAX, z_range=None, step=0.05,
+            min_coverage=0.8):
+    """沿深度逐点扫描 qp(z)，用于与实测端阻曲线对比。
+
+    z_range 默认 [z_min + 上侧范围, z_max − 下侧范围]（避开窗口不完整段）。
+    min_coverage : 低于此覆盖率的点置 nan（不画）。
+    """
+    z = np.asarray(depth, dtype=float)
+    q = np.asarray(qc, dtype=float)
+    m = np.isfinite(z) & np.isfinite(q)
+    z, q = z[m], q[m]
+    if z.size < 5:
+        return np.array([]), np.array([])
+
+    up, dn = kernel_extent(D, chi=chi, kappa=kappa, xi_max=xi_max)
+    lo = z.min() + up if z_range is None else float(z_range[0])
+    hi = z.max() - dn if z_range is None else float(z_range[1])
+    if not (hi > lo):
+        return np.array([]), np.array([])
+
+    zs = np.arange(lo, hi + 1e-9, step)
+    out = np.full(zs.shape, np.nan)
+    for i, zt in enumerate(zs):
+        qa, cov = qc_avg(z, q, zt, D, chi=chi, kappa=kappa, xi_max=xi_max)
+        out[i] = float(alpha) * qa if cov >= min_coverage else np.nan
+    return zs, out

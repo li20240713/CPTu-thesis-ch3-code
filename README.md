@@ -56,32 +56,41 @@ Code/
 
 | 模块 | 职责 |
 |---|---|
-| `proposed.py` | **本文方法**卷积核：ρ→λ→z₅₀→d₀→d_s/d_d→k₁→k₂→w 全链，含全部超参数常量 |
+| `proposed.py` | **本文方法**：Boussinesq 弹性加权桩端平均（桩径 D 尺度），`qc_avg` / `predict_qp` / `scan_qp` |
+| `proposed_legacy.py` | 旧 λ 驱动核（**已冻结**），仅供 `5_parameter_analysis/` 下 λ 分析脚本复现历史图件 |
 | `bd2018.py` | Boulanger & DeJong (2018) 核 + 正向/迭代反向滤波（对照基准） |
 | `tl2025.py` | Tian & Lehane (2025) 核 + 正向/迭代反向滤波（对照基准） |
 | `begemann.py` | Begemann (1969) 硬边界截断核（对照基准） |
-| `utils.py` | 数据平滑、`get_weights` 权重分配、`predict_qp` 预测引擎、`DC_STANDARD` |
+| `utils.py` | 数据平滑、`get_weights` 权重分配、`predict_qp` 多方法预测引擎、`DC_STANDARD` |
 | `plot_style.py` | 全局绘图格式（字体、刻度、线宽、图例、保存） |
 
 ---
 
-## 3. 核心方法（公式链）
+## 3. 核心方法（公式链，2026-10-22 重构）
 
-所有公式的**唯一实现**在 `methods/proposed.py`，推导与符号表见 `6_method_analysis/proposed_method_formulas.md`。
+所有公式的**唯一实现**在 `methods/proposed.py`。
+
+**定位**：本文是 qp 预测方法，不承担薄层分辨。链条为
+`实测 qc --正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> qp`。
 
 | 步骤 | 表达式 |
 |---|---|
-| 归一化深度 | `z' = (z − z_tip) / d_c`，`d_c = 0.0357 m`（1 个锥径） |
-| 比强度 | `ρ = qc(z) / qc_tip`，截断于 `[0.05, 20]` |
-| 非对称系数 | `λ = A · tanh(B(ρ − 1))`，`A = 1.3`、`B = 1.0` |
-| 特征长度 | `z50 = 2.0 + 7.5ρ / √(35 + (ρ − 4)²)` |
-| 基础半宽 | `d0 = (z50 + 5.0) / 3.5` |
-| 上/下半窗 | `d_s = d0(1 − bλ)`（桩尖以上）、`d_d = d0(1 + bλ)`（桩尖以下），`b = 0.5` |
-| 几何核 | `k₁ = [1 / ((|z'|/d)³ + 1)]^2.5`，`d` 按 `z'` 符号取 `d_s` 或 `d_d` |
-| 强度修正 | `k₂ = 2/(1+ρ²)`（ρ≥1，强层）；`k₂ = 1 + 2|lnρ|`（ρ<1，弱层） |
-| 卷积核 | `w = k₁ · k₂`，三种归一化：`tip` / `integral` / `none` |
+| 影响尺度 | `a_eff = χ·D/2`（下侧）；`a_s = κ·a_eff`（上侧） |
+| Boussinesq 核 | `w(ξ) = 1 − [ξ²/(1+ξ²)]^1.5`，`ξ = \|z − z_tip\| / a`（该侧取 a_eff 或 a_s） |
+| 截断 | `\|z − z_tip\| ≤ ξ_max·a`，`ξ_max = 4.2`（Prandtl 机构下边界 ≈ 2.1·χ·D） |
+| 加权平均 | `q_c,avg = Σ w·qc / Σ w`（窗口内 trapz 积分） |
+| 折减 | `qp = α·q_c,avg`，`α = 0.70`（NEN 9997-1 打入桩） |
 
-关键性质：`λ(1) = 0`（均匀土核对称）、`|λ| ≤ A`（天然有界，无 NaN）；`d_s`/`d_d` 的命名与 Hammer (2022) 的 sensing/developing distance 对齐，但公式为本方法独立定义。
+参数（全部有物理来源，无自由拟合指数）：
+
+| 参数 | 含义 | 取值 | 来源 |
+|---|---|---|---|
+| `χ` | 破坏区尺度因子，基线 1.0 | 区间 [0.87, 1.40] | Prandtl 滑移线：χ=1 ↔ φ=30°（d_d≈2.1D）；φ=25/35/40° → 0.87/1.17/1.40 |
+| `κ` | 上/下侧尺度比，基线 1.0 | 待标定 | 桩端上方为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，只可借用定性差异，数值须在桩尺度重新标定 |
+| `ξ_max` | 截断位置 | 固定 4.2 | Prandtl 机构 φ=30°；截断不敏感（ξ=4 处 w 仅 8.7%） |
+| `α` | 端阻折减 | 0.70 | NEN 9997-1 |
+
+关键性质：核**不含 ρ**（w 与被卷积信号无关 ⇒ 层内线性算子）；k₂ 强度修正项已删除（归一化卷积中属双重计数）；与 B&D2018 的区别是**正向**使用（取代表值）而非反向（反卷积识别薄层）。
 
 ---
 
@@ -96,6 +105,8 @@ python 4_literature/uwa05/uwa05.py                           # 图 3
 python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
 python 1_method/proposed_kernel_comparison.py                # 图 5  本文核 vs 三方案
+python 1_method/plot_boussinesq_kernel.py                    # 新核形状（Boussinesq，含 κ 面板）
+python 5_parameter_analysis/boussinesq_validation.py         # Boussinesq 基线验证（Zhang）
 
 python 5_parameter_analysis/rho_sensitivity.py               # 图 6、7
 python 5_parameter_analysis/hyperparams_sensitivity.py       # 图 8

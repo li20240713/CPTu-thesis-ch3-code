@@ -30,7 +30,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 from methods.plot_style import set_style, apply_base_style, label_panel, save, FONT_CN, FONT_EN
-import methods.proposed as P
+import methods.proposed_legacy as P
 import paths
 
 set_style()

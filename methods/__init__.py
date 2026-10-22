@@ -2,19 +2,29 @@
 methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘图格式）。
 所有分析脚本统一从此处 import，禁止在脚本内重复定义核函数或平均公式。
 
-两层结构
+三层结构
 --------
-1. 卷积核（锥径 d_c 尺度，用于薄层/过渡区）：
-   proposed / bd2018 / tl2025 / begemann
-2. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
+1. 本文方法（桩径 D 尺度，Boussinesq 弹性加权，2026-10-22 起）：
+   proposed —— `proposed_kernel` / `qc_avg` / `predict_qp_boussinesq` / `scan_qp`
+2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
+   bd2018 / tl2025 / begemann；proposed_legacy 为旧 λ 驱动核（已冻结）
+3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
    koppejan / lcpc / de_border / de_beer
-   四个方法各占一个模块，由本文件统一导出与分发。
 """
 from .proposed import (
-    calculate_z50,
-    calculate_k2,
-    calculate_lambda_from_rho,
+    ALPHA_NEN,
+    CHI_BOUNDS,
+    CHI_DEFAULT,
+    KAPPA_DEFAULT,
+    XI_MAX,
+    a_effective,
+    boussinesq_weight,
+    chi_from_phi,
+    kernel_extent,
+    predict_qp as predict_qp_boussinesq,
     proposed_kernel,
+    qc_avg,
+    scan_qp,
 )
 from .bd2018 import (
     bd2018_filter_weights,
@@ -42,10 +52,16 @@ from .utils import (
 )
 
 __all__ = [
-    "calculate_z50", "calculate_k2", "calculate_lambda_from_rho", "proposed_kernel",
+    # 本文方法（Boussinesq）
+    "proposed_kernel", "boussinesq_weight", "a_effective", "chi_from_phi",
+    "kernel_extent", "qc_avg", "predict_qp_boussinesq", "scan_qp",
+    "CHI_DEFAULT", "KAPPA_DEFAULT", "XI_MAX", "CHI_BOUNDS", "ALPHA_NEN",
+    # 锥尺度滤波
     "bd2018_filter_weights", "bd2018_forward_filter", "bd2018_inverse_filter",
     "tl2025_filter_weights", "tl2025_forward_filter", "tl2025_inverse_filter",
-    "begemann_filter", "DC_STANDARD", "smooth_data", "smooth_series",
+    "begemann_filter",
+    # 工具与多方法分发
+    "DC_STANDARD", "smooth_data", "smooth_series",
     "sort_xy", "nanmean_safe", "get_weights", "predict_qp",
     "koppejan_qcavg", "koppejan_profile",
     "lcpc_qcavg", "lcpc_profile",

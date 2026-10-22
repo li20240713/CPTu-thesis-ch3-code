@@ -13,7 +13,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from methods.plot_style import set_style, apply_base_style, save
-from methods.proposed import (
+from methods.proposed_legacy import (
     proposed_kernel,
     calculate_lambda_from_rho,
     calculate_z50,

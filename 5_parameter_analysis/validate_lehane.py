@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
 from methods.plot_style import set_style, apply_base_style, label_panel, save
-from methods.proposed import (
+from methods.proposed_legacy import (
     calculate_lambda_from_rho,
     proposed_kernel,
 )

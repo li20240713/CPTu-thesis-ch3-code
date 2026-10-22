@@ -20,7 +20,7 @@ import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
 from methods.plot_style import set_style, apply_base_style, save
-from methods.proposed import proposed_kernel
+from methods.proposed_legacy import proposed_kernel
 from methods.begemann import begemann_filter
 from methods.bd2018 import bd2018_filter_weights
 from methods.tl2025 import tl2025_filter_weights

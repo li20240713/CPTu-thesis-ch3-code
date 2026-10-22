@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
 from methods.plot_style import set_style, apply_base_style, save
-from methods.proposed import proposed_kernel
+from methods.proposed_legacy import proposed_kernel
 import paths
 
 # numpy>=2.0 将 np.trapz 重命名为 np.trapezoid，这里做向后兼容

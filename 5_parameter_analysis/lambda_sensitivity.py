@@ -27,7 +27,7 @@ import matplotlib.pyplot as plt
 
 from methods.plot_style import (set_style, apply_base_style, label_panel,
                                 save, PALETTE)
-import methods.proposed as P
+import methods.proposed_legacy as P
 from methods.utils import convolve_profile, DC_STANDARD
 import paths
 
