@@ -5,7 +5,7 @@
 在 Zhang (2020) 场地上与实测端阻逐点对比，并扫描 χ、κ 两个尺度参数的敏感性。
 
 面板：
-    (a) qc 剖面 + 本文 qp(z) 扫描曲线 + 旧核(legacy) 对照 + 实测点
+    (a) qc 剖面 + 本文 qp(z) 扫描曲线 + 实测点
     (b) χ 扫描（κ=1）：RMSE / R² / bias
     (c) κ 扫描（χ=1）：RMSE / R² / bias
 
@@ -27,7 +27,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import proposed as P
-from methods import proposed_legacy as L
 
 OUT_DIR = os.path.join("2Output", "04_标定与验证")
 OUT_FIG = os.path.join(OUT_DIR, "Fig_Boussinesq_Zhang_validation.svg")
@@ -47,23 +46,9 @@ def metrics(yt, yp):
     return rmse, bias, r2, yt.size
 
 
-def legacy_qp(z_tip, alpha=ALPHA, win=15.0):
-    """旧核（λ 驱动，锥径尺度窗口 15·D）对照。"""
-    m = (zq >= z_tip - win * D) & (zq <= z_tip + win * D)
-    zw, qw = zq[m], qc[m]
-    if zw.size < 5:
-        return np.nan
-    qtip = qc[np.argmin(np.abs(zq - z_tip))]
-    rho = qw / max(qtip, 1e-6)
-    w = L.proposed_kernel((zw - z_tip) / D, rho, normalize="integral")
-    s = float(np.sum(w))
-    return alpha * float(np.sum(qw * w) / s) if s > 0 else np.nan
-
-
 def main():
     ps.set_style()
     d = pd.read_excel(paths.data("2020_zhang", "data.xlsx"))
-    global zq, qc
     zq, qc = d[["depth_m_1", "qc_Mpa"]].dropna().values.T
     zm, qm = d[["depth_m_2", "qp_Mpa"]].dropna().values.T
 
@@ -72,11 +57,7 @@ def main():
     # ---------------- (a) 剖面对比 ----------------
     ax = axs[0]
     zs, qp = P.scan_qp(zq, qc, D, alpha=ALPHA, chi=1.0, kappa=1.0, step=0.05)
-    pred_old = np.array([legacy_qp(t) for t in np.linspace(zs.min(), zs.max(), 200)])
-    zold = np.linspace(zs.min(), zs.max(), 200)
     ax.plot(qc, zq, color=ps.PALETTE["grey"], lw=0.9, label="CPT $q_c$")
-    ax.plot(pred_old, zold, color=ps.PALETTE["grey"], ls="--", lw=1.3,
-            label="Legacy kernel ($\\times\\alpha$)")
     ax.plot(qp, zs, color=ps.PALETTE["navy"], lw=1.8,
             label=r"Boussinesq ($\chi$=1.0, $\kappa$=1.0, $\times\alpha$)")
     ax.plot(qm, zm, "o", mfc="none", mec=ps.PALETTE["red"], mew=1.4,
@@ -138,12 +119,10 @@ def main():
     # ---------------- 控制台摘要 ----------------
     base = metrics(qm, np.array([P.predict_qp(zq, qc, t, D, alpha=ALPHA)
                                  for t in zm]))
-    old = metrics(qm, np.array([legacy_qp(t) for t in zm]))
     best_chi = chis[int(np.argmin([x[0] for x in r_chi]))]
     best_kap = kappas[int(np.argmin([x[0] for x in r_kap]))]
     print(f"[Zhang] 实测 {zm.size} 点 | qp {qm.min():.2f}-{qm.max():.2f} MPa")
     print(f"  Boussinesq 基线 : RMSE={base[0]:.2f}  bias={base[1]:+.2f}  R2={base[2]:.3f}")
-    print(f"  legacy 15D 对照 : RMSE={old[0]:.2f}  bias={old[1]:+.2f}  R2={old[2]:.3f}")
     print(f"  χ 扫描最优 = {best_chi:.2f}（RMSE {min(x[0] for x in r_chi):.2f}）")
     print(f"  κ 扫描最优 = {best_kap:.2f}（RMSE {min(x[0] for x in r_kap):.2f}）")
     print(f"  保存 → {OUT_FIG}\n  保存 → {OUT_CSV}")

@@ -64,7 +64,7 @@ Fig B.12/B.15（桩体仪器布置示意）。
 1. **qb 点不需要数字化**——17 个值全部印在图例文字里（本表已抄录），直接建 CSV。
 2. **CPT 曲线数字化顺序**：优先 Kruithuisweg Fig B.10（3 条曲线、5 个 qb、尺度效应显著，
    与 `0Data/Lehane_1994` 结构同型，可直接套用现有验证脚本）；其次 Marshall County Fig B.17（分层土，
-   可替换/补充 `3_apply/case_layered_soil.py` 的界面案例）。
+   可作为层界面案例的独立数据源）。
 3. 横轴均为 qc (MPa)，纵轴深度 (m NAP，向下为正)；Pigeon River / Marshall 纵轴为相对地面。
    数字化后需换算到统一基准（注意 NAP 与地面基准的差别，各试验地面标高见 PDF p.67–80 的
    "Pile information"）。

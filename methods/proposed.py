@@ -105,7 +105,6 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, kappa=KAPPA_DEFAULT,
     参数
     ----
     z_rel : 相对桩端的距离（**物理距离，单位 m**，正=桩端以下）。
-            注意：旧版（proposed_legacy）此参数是归一化深度 (z−z_tip)/d_c。
     D     : 桩径（m）。方桩/H 桩用等效径 D_eq = sqrt(4A/π)。
     chi   : 破坏区尺度因子，见 chi_from_phi。
     kappa : 上/下侧尺度比（正=对称）。

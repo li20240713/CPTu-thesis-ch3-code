@@ -7,7 +7,7 @@ methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘�
 1. 本文方法（桩径 D 尺度，Boussinesq 弹性加权，2026-10-22 起）：
    proposed —— `proposed_kernel` / `qc_avg` / `predict_qp_boussinesq` / `scan_qp`
 2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
-   bd2018 / tl2025 / begemann；proposed_legacy 为旧 λ 驱动核（已冻结）
+   bd2018 / tl2025 / begemann
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
    koppejan / lcpc / de_border / de_beer
 """

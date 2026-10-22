@@ -61,17 +61,12 @@ def smooth_series(y, window=11, poly=2):
 
 
 def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
-                lam=None, lam_shift=0.0, chi=None, kappa=None, xi_max=None,
-                legacy_proposed=False):
+                chi=None, kappa=None, xi_max=None):
     """按方法返回卷积权重（已按各自约定归一化）。
 
-    proposed 分支有两种实现：
-      * 默认 → `proposed`（Boussinesq 弹性加权，桩径 D 尺度，物理距离）
-      * legacy_proposed=True → `proposed_legacy`（旧 λ 驱动核，锥径尺度），
-        仅供 `convolve_profile` 复现历史 λ 分析。
-
-    chi / kappa / xi_max 仅对 proposed（新核）生效；
-    lam / lam_shift 仅对 proposed_legacy 生效。
+    proposed 走 `methods.proposed`（Boussinesq 弹性加权，桩径 D 尺度，物理距离）；
+    其余 method 为文献对照（锥径 dc 尺度）。
+    chi / kappa / xi_max 仅对 proposed 生效。
     """
     depth_win = np.asarray(depth_win, dtype=float)
     qc_win = np.asarray(qc_win, dtype=float)
@@ -88,13 +83,6 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
     if method == "bd2018":
         return bd2018.bd2018_filter_weights(z_prime, rho)
     if method == "proposed":
-        if legacy_proposed:
-            from . import proposed_legacy as legacy
-            lam_eff = lam
-            if lam_eff is None and abs(lam_shift) > 0.0:
-                lam_eff = legacy.calculate_lambda_from_rho(rho) + lam_shift
-            return legacy.proposed_kernel(z_prime, rho, lam=lam_eff, D=D,
-                                          normalize="integral")
         kw = {}
         if chi is not None:
             kw["chi"] = chi
@@ -132,58 +120,3 @@ def predict_qp(qc, depths, D, method, z_range=(3.0, 4.9), dc=DC_STANDARD):
             preds.append(trapz(qc[mask] * w, depths[mask]) / denom
                          if denom > 1e-10 else qc_tip)
     return target_zs, np.array(preds)
-
-
-def convolve_profile(depth, qc, method="proposed", dc=DC_STANDARD,
-                     half_width_dc=15.0, lam=None, lam_shift=0.0,
-                     min_points=5, smooth=None, return_lam=False,
-                     legacy_proposed=True):
-    """沿深度逐点滑动卷积，返回代表值（qm）剖面。
-
-    ⚠ proposed 分支默认走 **legacy 核**（旧 λ 驱动、锥径尺度），因为本函数
-      当初是为 λ 敏感性/消融分析写的。新方法（Boussinesq，桩径尺度）请改用
-      `methods.proposed.scan_qp`。
-
-    窗口按「锥径尺度」half_width_dc·d_c 取（legacy 口径）。
-
-    参数
-    ----
-    half_width_dc : 单边窗口（单位 d_c），默认 15 d_c ≈ 0.54 m
-    lam, lam_shift : 见 get_weights（仅 proposed_legacy 生效）
-    smooth        : 非 None 时先对 qc 做 Savitzky-Golay 平滑（window, poly）
-    return_lam    : True 时额外返回每个深度点的代表 λ
-
-    返回 (z, qm) 或 (z, qm, lam_repr)
-    """
-    z, q = sort_xy(depth, qc)
-    if smooth is not None:
-        q = smooth_series(q, window=int(smooth[0]), poly=int(smooth[1]))
-
-    half = half_width_dc * dc
-    qm = np.full(z.shape, np.nan)
-    lam_repr = np.full(z.shape, np.nan)
-
-    for i, z_tip in enumerate(z):
-        mask = (z >= z_tip - half) & (z <= z_tip + half)
-        if int(np.count_nonzero(mask)) < min_points:
-            qm[i] = q[i]
-            continue
-        qc_tip = q[i]
-        rho = np.clip(q[mask] / max(qc_tip, 1e-6), 1e-4, None)
-        w = get_weights(z[mask], q[mask], z_tip, qc_tip, dc, method, dc=dc,
-                        lam=lam, lam_shift=lam_shift,
-                        legacy_proposed=legacy_proposed)
-        if not np.all(np.isfinite(w)):
-            qm[i] = qc_tip
-            continue
-        denom = trapz(w, x=z[mask])
-        qm[i] = (trapz(q[mask] * w, x=z[mask]) / denom
-                 if denom > 1e-10 else qc_tip)
-        if return_lam:
-            from . import proposed_legacy as legacy
-            base = legacy.calculate_lambda_from_rho(rho)
-            lam_repr[i] = float(np.mean(base)) + (lam_shift if lam is None else 0.0)
-
-    if return_lam:
-        return z, qm, lam_repr
-    return z, qm

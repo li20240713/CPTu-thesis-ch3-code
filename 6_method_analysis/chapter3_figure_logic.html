@@ -337,451 +337,192 @@ window.MathJax = {
     .card .head .fig-tag { margin-left: 0; }
   }
 </style>
-</head>
+
 <body>
 
 <header class="hero">
   <h1>第三章图件 · 编号 / 功能 / 逻辑关系 / 代码来源</h1>
-  <div class="sub">对第三章全部输出图进行<b>重新连续编号</b>，逐图说明功能、图间逻辑关系、<b>对应公式</b>与代码出处，作为论文图表排版的索引。</div>
+  <div class="sub">2026-10-22 方法重构版。旧 λ 驱动核体系已整体移出仓库（存档 <b>.workbuddy/trash_20261022_legacy/</b>），本页只登记<b>当前仓库真实存在</b>的图件。</div>
   <div class="meta">
-    <span class="chip">逻辑图序 图 1 ~ 图 15</span>
-    <span class="chip">消除 Fig06 / Fig09 跳号</span>
+    <span class="chip">逻辑图序 图 1 ~ 图 6</span>
+    <span class="chip">Boussinesq 桩径尺度核</span>
     <span class="chip">单一真相源 methods/</span>
-    <span class="chip">五阶段叙事链</span>
     <span class="chip">路径相对 Code/ 根</span>
   </div>
 </header>
 
 <nav class="toc">
   <div class="inner">
-    <a href="#scheme">① 本文卷积方案</a>
-    <a href="#overview">② 总览链</a>
-    <a href="#renumber">③ 编号总表</a>
-    <a href="#detail">④ 分阶段详述</a>
-    <a href="#logic">⑤ 逻辑小结</a>
-    <a href="#codeindex">⑥ 代码索引</a>
-    <a href="#legacy">⑦ 卷积方法底稿</a>
-    <a href="#appendix">⑧ 新旧对照</a>
+    <a href="#scheme">① 本文方法</a>
+    <a href="#renumber">② 编号总表</a>
+    <a href="#detail">③ 逐图说明</a>
+    <a href="#logic">④ 逻辑关系</a>
+    <a href="#codeindex">⑤ 代码索引</a>
+    <a href="#todo">⑥ 待补图件</a>
   </div>
 </nav>
 
 <div class="wrap">
 
-<!-- ============ 本文卷积方案 ============ -->
-<h2 class="sec" id="scheme">本文卷积方案详细说明 <span class="en">Proposed Convolution Scheme</span></h2>
-<p class="lead">本节给出全文核心——本文方法（Proposed）卷积核的完整定义与公式链，后续图 5 ~ 15 均以此为基础。公式唯一真相源为 <span class="mono">methods/proposed.py</span>，脚本内不重复定义。</p>
+<!-- ============ 本文方法 ============ -->
+<h2 class="sec" id="scheme">本文方法 <span class="en">Boussinesq Weighted Tip Averaging</span></h2>
+<p class="lead">全文核心：桩端阻力 = 桩端破坏区内 <span class="mono">qc</span> 按应力贡献加权平均后的代表值 × 折减系数。公式唯一真相源为 <span class="mono">methods/proposed.py</span>。</p>
 
-<h3 class="stage"><span class="badge" style="background:var(--navy)">1</span> 基本思想：$q_c$ 卷积得到 $q_p$</h3>
-<p>利用 CPT/CPTu 锥尖阻力 $q_c$ 曲线，通过<b>滑动卷积核 $w$</b> 得到桩端阻力 $q_p$，替代传统"取桩端上下某深度范围 $q_c$ 均值作代表值"的经验做法：</p>
 <div class="math-block">
-$$q_p(z_{\text{tip}}) = \frac{\displaystyle\int q_c(z)\, w(z-z_{\text{tip}})\,\mathrm{d}z}{\displaystyle\int w(z-z_{\text{tip}})\,\mathrm{d}z}$$
-</div>
-<p>其中 $z_{\text{tip}}$ 为桩尖（锥尖）当前深度，$w$ 为归一化卷积核（加权平均形式，与积分步长 $\Delta z$ 无关）。</p>
-
-<h3 class="stage"><span class="badge" style="background:var(--navy)">2</span> 归一化深度与比强度</h3>
-<ul>
-  <li><b>归一化深度</b>：$z' = (z - z_{\text{tip}})/d_c$，特征长度 $d_c = 0.0357\ \text{m}$（即 1 个锥径，与 Hammer 2022 的 $d_s/d_d$ 量级一致）。</li>
-  <li><b>比强度</b>（逐点）：$\rho = q_c / q_{c,\text{tip}}$，即窗口内每点锥尖阻力与当前桩尖锥尖阻力之比，是驱动核形状、影响范围与非对称性的核心量。</li>
-</ul>
-
-<h3 class="stage"><span class="badge" style="background:var(--navy)">3</span> 本文卷积核：$w = k_1 \cdot k_2$</h3>
-<p>本文核由<b>几何核 $k_1$</b> 与<b>强度修正项 $k_2$</b> 相乘构成，逐深度点计算：</p>
-<div class="math-block">$$w(z') = k_1(z')\cdot k_2(\rho)$$</div>
-<p>其内部七步公式链如下：</p>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">①</div><div class="fig-title">非对称系数 $\lambda$</div></div>
-  <div class="body">
-    <div class="math-block">$$\lambda = A\tanh\big[B(\rho-1)\big]$$</div>
-    <ul>
-      <li>满足 $\lambda(1)=0$（均匀土 $\rho=1$ 时核对称）与 $|\lambda|\le A$（天然有界，无需限幅，几何核恒正无 NaN）。</li>
-      <li>物理含义：$\lambda&gt;0$ 表示界面下方（发展侧）影响范围大于上方（感知侧），即"非对称"。</li>
-    </ul>
-  </div>
+$$q_{c,\mathrm{avg}}(z_{\mathrm{tip}})=\frac{\int q_c(z)\,w(z-z_{\mathrm{tip}})\,\mathrm{d}z}{\int w(z-z_{\mathrm{tip}})\,\mathrm{d}z},\qquad q_p=\alpha\,q_{c,\mathrm{avg}}$$
 </div>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">②</div><div class="fig-title">特征长度 $z_{50}$（影响区尺度控制）</div></div>
-  <div class="body"><div class="math-block">$$z_{50} = 2.0 + \frac{7.5\,\rho}{\sqrt{35 + (\rho-4)^2}}$$</div></div>
+<h3 class="stage"><span class="badge" style="background:var(--navy)">1</span> 影响尺度 <span class="desc">由桩径 D 决定，不再用锥径 d_c</span></h3>
+<div class="math-block">
+$$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧}),\qquad a_s=\kappa\,a_{\mathrm{eff}}\ (\text{上侧})$$
 </div>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">③</div><div class="fig-title">基础半宽 $d_0$</div></div>
-  <div class="body"><div class="math-block">$$d_0 = \frac{z_{50} + 5}{3.5}$$</div></div>
+<h3 class="stage"><span class="badge" style="background:var(--navy-2)">2</span> Boussinesq 权重 <span class="desc">圆盘均布载荷轴线应力严格解，指数 3/2 来自弹性力学</span></h3>
+<div class="math-block">
+$$w(\xi)=1-\left[1+\xi^{-2}\right]^{-3/2}=1-\left(\frac{\xi^{2}}{1+\xi^{2}}\right)^{3/2},\qquad \xi=\frac{|z-z_{\mathrm{tip}}|}{a}$$
 </div>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">④</div><div class="fig-title">上下非对称半窗 $d_s$（感知）/$d_d$（发展）</div></div>
-  <div class="body">
-    <div class="math-block">$$d_s = d_0\,(1 - b\lambda), \qquad d_d = d_0\,(1 + b\lambda)$$</div>
-    <ul>
-      <li>命名对齐 Hammer (2022)：$d_s$（sensing，桩尖以上 $z'&lt;0$）、$d_d$（developing，桩尖以下 $z'\ge0$）。</li>
-      <li>$\lambda=0$ 时 $d_s=d_d=d_0$（对称）；$b$ 为半窗幅度系数，$b=0.5$ 使 $A=1.3$ 时最大 $b\lambda\approx0.65&lt;1$，半窗恒正。</li>
-    </ul>
-  </div>
+<h3 class="stage"><span class="badge" style="background:var(--teal)">3</span> 截断 <span class="desc">Prandtl 滑移线，φ=30° 给出 ξ_max=4.2</span></h3>
+<div class="math-block">
+$$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=4.2$$
 </div>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">⑤</div><div class="fig-title">几何核 $k_1$</div></div>
-  <div class="body">
-    <div class="math-block">$$k_1 = \left[\frac{1}{(|\zeta|/d)^3 + 1}\right]^{2.5}, \qquad d = \begin{cases} d_s, & z'&lt;0 \\ d_d, & z'\ge0 \end{cases}$$</div>
-    <p>其中 $\zeta=z'$，$d$ 按分支取上方 $d_s$ / 下方 $d_d$，从而在界面两侧产生非对称衰减。</p>
-  </div>
-</div>
+<h3 class="stage"><span class="badge" style="background:var(--stage-4)">4</span> 加权平均与折减</h3>
+<p>窗口内按梯形积分求加权均值，再乘 <span class="mono">α</span> 得桩端阻力。核<b>不含 ρ</b>，w 与被卷积信号无关，故层内是线性算子。</p>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">⑥</div><div class="fig-title">强度修正项 $k_2$</div></div>
-  <div class="body">
-    <div class="math-block">$$k_2 = \begin{cases} \dfrac{2}{1+\rho^2}, & \rho \ge 1 \quad(\text{强层})\\[6pt] 1 + 2\,|\ln\rho|, & \rho &lt; 1 \quad(\text{弱层}) \end{cases}$$</div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--navy)">⑦</div><div class="fig-title">组合与归一化：$w = k_1 \cdot k_2$</div></div>
-  <div class="body">
-    <p>归一化分三种模式——</p>
-    <ul>
-      <li><span class="mono">tip</span>（锥尖=1，$w/w_{\text{tip}}$）：用于核形状对比图；</li>
-      <li><span class="mono">integral</span>（$\sum w = 1$）：用于卷积预测；</li>
-      <li><span class="mono">none</span>（原始 $k_1 k_2$）：调用处自行归一化。</li>
-    </ul>
-  </div>
-</div>
-
-<h3 class="stage"><span class="badge" style="background:var(--navy)">4</span> 超参数取值汇总</h3>
 <table>
-  <thead><tr><th>参数</th><th class="center">符号</th><th class="center">取值</th><th>含义</th></tr></thead>
-  <tbody>
-    <tr><td>幅度</td><td class="center">$A$ (LAM_A)</td><td class="center">1.3</td><td>非对称系数 $\lambda$ 的幅度上界 $|\lambda|\le A$</td></tr>
-    <tr><td>陡度</td><td class="center">$B$ (LAM_B)</td><td class="center">1.0</td><td>$\lambda=A\tanh[B(\rho-1)]$ 在 $\rho=1$ 附近的过渡陡度</td></tr>
-    <tr><td>半窗系数</td><td class="center">$b$ (ASYM_B)</td><td class="center">0.5</td><td>上下非对称半窗幅度 $d_s=d_0(1-b\lambda)$、$d_d=d_0(1+b\lambda)$</td></tr>
-    <tr><td>特征长度</td><td class="center">$d_c$ (DC_STANDARD)</td><td class="center">0.0357 m</td><td>归一化深度尺度（= 1 锥径）</td></tr>
-    <tr><td>比强度裁剪</td><td class="center">$\rho$</td><td class="center">$[0.05, 20]$</td><td>数值稳定性裁剪区间</td></tr>
-  </tbody>
+  <tr><th>参数</th><th>含义</th><th>取值</th><th>来源</th></tr>
+  <tr><td class="center"><span class="mono">χ</span></td><td>破坏区尺度因子</td><td>基线 1.0，区间 [0.87, 1.40]</td><td>Prandtl 滑移线：χ=1 ↔ φ=30°；φ=25/35/40° → 0.87/1.17/1.40</td></tr>
+  <tr><td class="center"><span class="mono">κ</span></td><td>上/下侧尺度比</td><td>基线 1.0，待标定</td><td>上侧为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异</td></tr>
+  <tr><td class="center"><span class="mono">ξ_max</span></td><td>截断位置</td><td>固定 4.2</td><td>Prandtl 机构 φ=30°；钝感（ξ=4 处 w 仅 8.7%）</td></tr>
+  <tr><td class="center"><span class="mono">α</span></td><td>端阻折减</td><td>0.70</td><td>NEN 9997-1 打入桩</td></tr>
 </table>
 
-<h3 class="stage"><span class="badge" style="background:var(--navy)">5</span> 与三种经典核的关系（对照基准）</h3>
-<table>
-  <thead><tr><th>方法</th><th>核形式</th><th>关键特征</th></tr></thead>
-  <tbody>
-    <tr><td>Begemann (1969)</td><td>硬边界截断盒</td><td>$z'\in[-8,\ 3.5]$ 内 $w=1$，非此即零</td></tr>
-    <tr><td>B&amp;D2018</td><td>$w = C_1 \cdot w_2$</td><td>$C_1$ 分段、$z_{50,\text{dyn}}$ 随 $\rho$ 动态，连续衰减</td></tr>
-    <tr><td>T&amp;L2025</td><td>$w = w_1 \cdot w_2$</td><td>$z_{50}=4e^{\rho/2}-2.5\rho^4$，连续衰减</td></tr>
-    <tr><td><b>本文方法</b></td><td>$w = k_1 \cdot k_2$</td><td>非对称半窗 $d_s\ne d_d$，由 $\lambda(\rho)$ 驱动</td></tr>
-  </tbody>
-</table>
-
-<!-- ============ 总览 ============ -->
-<h2 class="sec" id="overview">0. 总览：五阶段叙事链</h2>
-<p class="lead">研究主线：<b>利用 CPT/CPTu 锥尖阻力 $q_c$ 曲线，通过卷积核得到桩端阻力 $q_p$ 曲线</b>，替代传统"取桩端上下某深度范围 $q_c$ 均值作代表值"的经验做法。</p>
-
-<div class="flow">
-  <div class="root">研究问题：$q_c$ 卷积 → $q_p$</div>
-  <div class="steps">
-    <div class="step">
-      <div class="stage-no" style="background:var(--stage-1)">①</div>
-      <div class="txt"><div class="t">文献分类（图 1 ~ 4）</div><div class="d">老方案局限 + 卷积物理基础（Hammer 感知/发展距离）</div></div>
-    </div>
-    <div class="arrow">▼</div>
-    <div class="step">
-      <div class="stage-no" style="background:var(--stage-2)">②</div>
-      <div class="txt"><div class="t">本文卷积核（图 5）</div><div class="d">提出非对称卷积核 $w = k_1\cdot k_2$，与三种经典核同框对比</div></div>
-    </div>
-    <div class="arrow">▼</div>
-    <div class="step">
-      <div class="stage-no" style="background:var(--stage-3)">③</div>
-      <div class="txt"><div class="t">参数敏感性（图 6 ~ 8）</div><div class="d">$\rho$ / $A$ / $B$ 对核形状、影响范围、非对称性的响应</div></div>
-    </div>
-    <div class="arrow">▼</div>
-    <div class="step">
-      <div class="stage-no" style="background:var(--stage-4)">④</div>
-      <div class="txt"><div class="t">标定与验证（图 9 ~ 12）</div><div class="d">$\lambda$ 标定对照 Hammer 物理区间 + Lehane/Zhang 实测验证</div></div>
-    </div>
-    <div class="arrow">▼</div>
-    <div class="step">
-      <div class="stage-no" style="background:var(--stage-5)">⑤</div>
-      <div class="txt"><div class="t">工程应用（图 13 ~ 15）</div><div class="d">真实桩径预测 + 分层土界面案例 + 黏土案例</div></div>
-    </div>
-  </div>
+<div class="callout blue">
+  <b>与旧版的关键差异</b>：旧核以锥径 <span class="mono">d_c=0.0357 m</span> 为尺度、由 <span class="mono">ρ=qc/qc,tip</span> 逐点驱动，半高宽仅约 0.14 D；
+  新版以桩径 D 为尺度，半高宽约 0.65 D。尺度差约 5 倍——旧版靠 α=0.70 同时补偿"尺度取窄"和"材料折减"两件事，这是它在极密砂上系统性低估的根源。
 </div>
 
 <!-- ============ 编号总表 ============ -->
-<h2 class="sec" id="renumber">1. 重新编号对照总表</h2>
+<h2 class="sec" id="renumber">1. 图件编号总表（当前 6 张）</h2>
+
 <table>
-  <thead><tr><th class="center">新编号</th><th>原文件名</th><th class="center">所在目录</th><th>代码文件</th><th>一句话功能</th></tr></thead>
-  <tbody>
-    <tr><td class="center"><b>图 1</b></td><td class="mono">Fig01_Unicone_classification.svg</td><td class="center">01_文献分类</td><td class="mono">4_literature/unicone/unicone.py</td><td>Unicone 法土分类图（Eslami &amp; Fellenius 1997）</td></tr>
-    <tr><td class="center"><b>图 2</b></td><td class="mono">Fig02_Begemann_fs-qc.svg</td><td class="center">01_文献分类</td><td class="mono">4_literature/begemann/begemann.py</td><td>Begemann (1969) fs–qc 图解法 + 折减系数图</td></tr>
-    <tr><td class="center"><b>图 3</b></td><td class="mono">Fig03_UWA05_interface_friction.svg</td><td class="center">01_文献分类</td><td class="mono">4_literature/uwa05/uwa05.py</td><td>UWA-05 砂土桩-土临界摩擦角 δf′ 与 d50 关系</td></tr>
-    <tr><td class="center"><b>图 4</b></td><td class="mono">Fig04_Hammer_sensing_developing_distance.svg</td><td class="center">01_文献分类</td><td class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</td><td>Hammer (2022) 感知距离 ds / 发展距离 dd 示意图</td></tr>
-    <tr><td class="center"><b>图 5</b></td><td class="mono">Fig05_Proposed_kernel_comparison.svg</td><td class="center">02_本文卷积核</td><td class="mono">1_method/proposed_kernel_comparison.py</td><td>本文方法 vs Begemann/B&amp;D2018/T&amp;L2025 核形状对比</td></tr>
-    <tr><td class="center"><b>图 6</b></td><td class="mono">Fig07_rho_kernel.svg</td><td class="center">03_参数敏感性</td><td class="mono">5_parameter_analysis/rho_sensitivity.py</td><td>比强度 ρ 对核形状的影响</td></tr>
-    <tr><td class="center"><b>图 7</b></td><td class="mono">Fig08_rho_Z50.svg</td><td class="center">03_参数敏感性</td><td class="mono">5_parameter_analysis/rho_sensitivity.py</td><td>ρ 对感知/发展距离 ds/dd 的影响</td></tr>
-    <tr><td class="center"><b>图 8</b></td><td class="mono">Fig10_hyperparams_lambda_rho.svg</td><td class="center">03_参数敏感性</td><td class="mono">5_parameter_analysis/hyperparams_sensitivity.py</td><td>超参数 A/B 对非对称系数 λ(ρ) 的敏感性</td></tr>
-    <tr><td class="center"><b>图 9</b></td><td class="mono">Fig11_Lehane_validation.svg</td><td class="center">04_标定与验证</td><td class="mono">5_parameter_analysis/validate_lehane.py</td><td>Lehane (1994) 黏土场地 qc→qp 定量验证</td></tr>
-    <tr><td class="center"><b>图 10</b></td><td class="mono">Fig12_lambda_calibration_ratio.svg</td><td class="center">04_标定与验证</td><td class="mono">5_parameter_analysis/lambda_calibration.py</td><td>λ 标定：非对称比 dd/ds 对照 Hammer 区间</td></tr>
-    <tr><td class="center"><b>图 11</b></td><td class="mono">Fig13_lambda_calibration_distance.svg</td><td class="center">04_标定与验证</td><td class="mono">5_parameter_analysis/lambda_calibration.py</td><td>λ 标定：绝对 ds/dd 对照 Hammer 端元</td></tr>
-    <tr><td class="center"><b>图 12</b></td><td class="mono">Fig14_Zhang_validation.svg</td><td class="center">04_标定与验证</td><td class="mono">5_parameter_analysis/validate_zhang.py</td><td>Zhang (2020) 变 ρ 桩端阻力验证</td></tr>
-    <tr><td class="center"><b>图 13</b></td><td class="mono">Fig15_65mm_100mm_prediction.svg</td><td class="center">05_工程应用</td><td class="mono">3_apply/predict_qp.py</td><td>65 mm / 100 mm 桩径桩端阻力 qp 预测对比</td></tr>
-    <tr><td class="center"><b>图 14</b></td><td class="mono">Fig16_17_case_comparison.svg</td><td class="center">05_工程应用</td><td class="mono">3_apply/case_layered_soil.py</td><td>分层土界面案例对比（T&amp;L2025 / B&amp;D2018）</td></tr>
-    <tr><td class="center"><b>图 15</b></td><td class="mono">Fig18_Case1_qp_convolution.svg</td><td class="center">05_工程应用</td><td class="mono">3_apply/case_lehane.py</td><td>Lehane 黏土案例 qp 卷积（qt/u2、su、qc→qp）</td></tr>
-  </tbody>
+  <tr><th>图</th><th>文件</th><th>输出目录</th><th>代码</th><th>功能</th></tr>
+  <tr><td class="center">图 1</td><td><span class="mono">Fig01_Unicone_classification.svg</span></td><td>01_文献分类/unicone</td><td><span class="mono">4_literature/unicone/unicone.py</span></td><td>Unicone 法土分类图（Eslami &amp; Fellenius 1997）</td></tr>
+  <tr><td class="center">图 2</td><td><span class="mono">Fig02_Begemann_fs-qc.svg</span></td><td>01_文献分类/begemann</td><td><span class="mono">4_literature/begemann/begemann.py</span></td><td>Begemann (1969) fs–qc 图解法 + 折减系数</td></tr>
+  <tr><td class="center">图 3</td><td><span class="mono">Fig03_UWA05_interface_friction.svg</span></td><td>01_文献分类/uwa05</td><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>UWA-05 砂土临界摩擦角 δf′–d50 关系</td></tr>
+  <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
+  <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) κ 非对称</td></tr>
+  <tr><td class="center">图 6</td><td><span class="mono">Fig_Boussinesq_Zhang_validation.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>Zhang (2020) 基线验证 + χ/κ 扫描</td></tr>
 </table>
 
-<div class="callout">原编号跳号说明：原序列中 <b>Fig06</b>（未启用）与 <b>Fig09</b>（原 ρ–k2 图，已删除）为空洞，故本文档连续重排为 1 ~ 15。</div>
+<p>不计入正式编号的中间底稿（<span class="mono">2Output/00_卷积方法/</span>）：B&amp;D2018 工程核与 Fig.5 复现、T&amp;L2025 对照核曲线。
+它们是<b>对照基准</b>的调试曲线，不是本文方法。</p>
 
-<!-- ============ 分阶段详述 ============ -->
-<h2 class="sec" id="detail">2. 分阶段详述（功能 · 逻辑 · 代码 · 公式）</h2>
-
-<!-- 阶段① -->
-<h3 class="stage"><span class="badge" style="background:var(--stage-1)">阶段①</span><span class="desc">文献分类（图 1 ~ 4）—— 交代研究背景：传统"经验/均值法"的局限，以及卷积方法的物理来源，为提出本文卷积核做铺垫。</span></h3>
+<!-- ============ 逐图说明 ============ -->
+<h2 class="sec" id="detail">2. 逐图说明</h2>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-1)">图 1</div><div class="fig-title">Unicone 土分类图</div><div class="fig-tag">Eslami &amp; Fellenius (1997)</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 1</span><span class="fig-title">Unicone 土分类图</span><span class="fig-tag">4_literature/unicone</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">复现 Eslami &amp; Fellenius (1997) Unicone 分类图，以净锥尖阻力 $q_E$ 与侧摩阻力 $f_s$ 划分 5 个土类区（湿陷性-敏感性土 / 软黏土-软粉土 / 粉质黏土-硬黏土 / 粉砂-粉土 / 砂-砾石），是 CPT 资料的<b>经验分类法</b>代表。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">净锥尖阻力 $q_E = q_t - u_2$（孔压修正后的有效锥尖阻力）；分类系数 $C_{se}\in\{0.08,0.05,0.025,0.01,0.004\}$ 对应 Zone 1 ~ 5，桩基承载力 $f_p = q_E\cdot C_{se}$；代表性锥尖阻力取影响区（$L-4D \sim L+2D$）的几何平均 $q_{Eg}=\exp[\overline{\ln q_E}]$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">4_literature/unicone/unicone.py</span> → <span class="mono">plot_unicone_chart()</span>（<span class="mono">ZONE_COEFFICIENTS</span>、<span class="mono">curve_y3/y4/y5</span>、<span class="mono">get_zone()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">代表"老方案（经验法）"，与图 4 的"新卷积方案"形成对照。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">按 <span class="mono">qc</span>、<span class="mono">fs</span>、<span class="mono">u2</span> 与 <span class="mono">Rf</span> 划分土类，为"哪一层该用哪套参数"提供分类依据。</span></p>
+    <p class="kv"><span class="k">要点</span><span class="v">本文 χ、κ 按土类取值的分类基础来自此处。</span></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-1)">图 2</div><div class="fig-title">Begemann fs–qc 图解法</div><div class="fig-tag">Begemann (1969)</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 2</span><span class="fig-title">Begemann fs–qc 图解法</span><span class="fig-tag">4_literature/begemann</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">复现 Begemann (1969) 由 $f_s$–$q_c$ 关系图解求桩端阻力的折减系数法；左图为 fs–qc 图解法，右图为四种桩型（锥形木桩 / 45°桩尖预制混凝土桩 / 预制混凝土桩 / 开口钢管桩与工字钢桩）的折减系数曲线。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">图解法主关系 $q_c = k\cdot f_s$（$k$ 为斜率，代表不同土类/土性，图中主控线 $q_c=0.05 f_s$）；折减系数 $\eta$（%）随 $q_c$ 变化，用于桩端阻力估算 $q_p = \eta\cdot q_c$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">4_literature/begemann/begemann.py</span> → <span class="mono">parse_begemann_data()</span> + <span class="mono">plot_begemann_combined()</span>（读 <span class="mono">Begemann.xlsx</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">代表"经验图解法"，进一步说明传统做法的工程来源与局限。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">在 <span class="mono">fs–qc</span> 图上按桩型（打入/钻孔）取折减系数，是"用 qc 换算承载力"这一经验传统中最直接的一支。</span></p>
+    <p class="kv"><span class="k">要点</span><span class="v">说明折减系数 α 的历史来源；本文 α=0.70 取自 NEN 9997-1，同属这一传统。</span></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-1)">图 3</div><div class="fig-title">UWA-05 界面摩擦角</div><div class="fig-tag">UWA-05</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 3</span><span class="fig-title">UWA-05 界面摩擦角</span><span class="fig-tag">4_literature/uwa05</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">UWA-05 法中砂土桩-土临界摩擦角 $\delta_f'$ 随平均粒径 $d_{50}$ 的变化，汇总 Jardine et al. (1992)、Shell UK 数据库、CUR (2001) 三条经验曲线。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">经验关系 $\delta_f' = f(d_{50})$（对数横轴），三条曲线给出不同砂土 $d_{50}$ 下的临界界面摩擦角取值区间（约 $20°\sim40°$），用于桩侧摩阻力经验估算。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">4_literature/uwa05/uwa05.py</span> → <span class="mono">main()</span>（读 <span class="mono">UWA-05.xlsx</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">代表"经验/数据库法"，是传统做法中用于桩基承载力参数的又一经验依据。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">砂土桩-土界面摩擦角随 <span class="mono">d50</span> 与相对密实度变化。</span></p>
+    <p class="kv"><span class="k">要点</span><span class="v">为"桩端与锥尖破坏机制不同、需折减"提供机制侧证据。</span></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-1)">图 4</div><div class="fig-title">Hammer 感知/发展距离示意</div><div class="fig-tag">Hammer et al. (2022)</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 4</span><span class="fig-title">Hammer (2022) 感知/发展距离</span><span class="fig-tag">4_literature/hammer_2022</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">复刻 Hammer et al. (2022) 示意图，展示锥尖阻力 $q_c$ 与锥尖阻力变化率 $m$ 在层界面附近的过渡带，并标注<b>感知距离 $d_s$</b>（界面上方）与<b>发展距离 $d_d$</b>（界面下方）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">锥尖阻力变化率 $m_i = \dfrac{(q_{i+1}-q_i)/\Delta z_N}{q_{\text{avg}}}$，其中归一化步距 $\Delta z_N = (z_{i+1}-z_i)/d_c$、$q_{\text{avg}}=(q_{i+1}+q_i)/2$；过渡带由 $|m|&gt;$ 阈值界定，感知/发展距离 $d_s=(z_{\text{int}}-z_{\text{before}})/d_c$、$d_d=(z_{\text{after}}-z_{\text{int}})/d_c$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span> → <span class="mono">compute_m()</span>、<span class="mono">get_transition_points()</span>、<span class="mono">sensing_developing()</span> + <span class="mono">plot_schematic_Hammer2022()</span>。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v"><b>承上启下的关键图</b>——它既是"卷积方案"的物理基础，又是本文方法非对称性（$d_s/d_d$ 非对称）的直接物理来源，直接引出图 5 的本文卷积核。</div></div>
-  </div>
-</div>
-
-<!-- 阶段② -->
-<h3 class="stage"><span class="badge" style="background:var(--stage-2)">阶段②</span><span class="desc">本文卷积核（图 5）</span></h3>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-2)">图 5</div><div class="fig-title">本文卷积核对比</div><div class="fig-tag">Proposed Kernel</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">将本文方法非对称卷积核 $w=k_1\cdot k_2$（$\lambda=A\tanh[B(\rho-1)]$，取高比强度 $\rho=5$）与 Begemann(1969)、B&amp;D2018、T&amp;L2025 三种经典核按"锥尖归一"同框对比，凸显本文核在层界面处的<b>非对称</b>物理优势。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">本文核 $w=k_1 k_2$，$k_1=\big[1/(|z'|/d)^3+1\big]^{2.5}$（$d$ 取 $d_s/d_d$），$k_2$ 见本文方案详述；对照核——Begemann 截断盒 $z'\in[-8,3.5]$ 内 $w=1$；B&amp;D2018 $w=C_1w_2$；T&amp;L2025 $w=w_1w_2$（均见方案详述 §5）。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">1_method/proposed_kernel_comparison.py</span>（调用 <span class="mono">methods/proposed.py</span> 的 <span class="mono">proposed_kernel()</span>、<span class="mono">methods/begemann.py</span>、<span class="mono">methods/bd2018.py</span>、<span class="mono">methods/tl2025.py</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">是全文核心方法图，承接图 4 的非对称物理来源，向下为图 6 ~ 8 的敏感性分析、图 9 ~ 12 的标定验证提供方法对象。</div></div>
-  </div>
-</div>
-
-<!-- 阶段③ -->
-<h3 class="stage"><span class="badge" style="background:var(--stage-3)">阶段③</span><span class="desc">参数敏感性（图 6 ~ 8）—— 回答"核中每个量如何影响形状、影响范围与非对称性"，为超参数取值提供边界。</span></h3>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-3)">图 6</div><div class="fig-title">ρ 对核形状的影响</div><div class="fig-tag">ρ-sensitivity</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">扫描比强度 $\rho \in \{0.5, 1.0, 2.0, 6.0\}$，展示 $\rho$ 对归一化卷积核形状的影响（弱层 $\rho&lt;1$ 点线、对称基准实线、强层虚线、饱和点划线）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">核形状 $w(z')=k_1(z')k_2(\rho)$，其中 $\lambda=\lambda(\rho)=A\tanh[B(\rho-1)]$ 逐点由 $\rho$ 推导（$lam=None$）；$\rho$ 越大 $|\lambda|$ 越大、$d_d/d_s$ 越不对称。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/rho_sensitivity.py</span> → <span class="mono">main()</span> 图 1（调用 <span class="mono">proposed_kernel()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">承接图 5，聚焦核形状随 $\rho$ 的演化。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">锥尖在薄层中的 sensing（上）/developing（下）过渡距离示意。</span></p>
+    <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称（2–3 d_c），黏上侧约 1 d_c、下侧 4–6 d_c。</span></p>
+    <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核。本文只借用"砂近对称、黏下侧更长"的定性机制，κ 数值须在桩尺度自行标定。</span></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-3)">图 7</div><div class="fig-title">ρ 对感知/发展距离的影响</div><div class="fig-tag">ρ-sensitivity</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--navy-2)">图 5</span><span class="fig-title">本文卷积核形状</span><span class="fig-tag">1_method/plot_boussinesq_kernel.py</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">扫描 $\rho$，展示感知距离 $d_s$、发展距离 $d_d$（以桩径归一 $d/D$）随 $\rho$ 的变化，并附 $d_s/d_d$ 与 $\lambda$ 的公式说明框。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">$d_s = d_0(1-b\lambda)$，$d_d = d_0(1+b\lambda)$，$d_0 = (z_{50}+5)/3.5$，$z_{50}=2+7.5\rho/\sqrt{35+(\rho-4)^2}$，$\lambda=A\tanh[B(\rho-1)]$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/rho_sensitivity.py</span> → <span class="mono">main()</span> 图 2（<span class="mono">calculate_z50()</span>、<span class="mono">calculate_lambda_from_rho()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">把图 5 的"形状"落实到"影响范围（$d_s/d_d$）"这一可量纲量，为图 10/11 的标定做铺垫。文件名残留 "Z50" 为历史命名，实际内容是 $d_s/d_d$–$\rho$ 关系。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">(a) χ=0.87/1.00/1.40 的尺度效应；(b) κ=0.5/1.0/2.0 的上下非对称。</span></p>
+    <p class="kv"><span class="k">读数</span><span class="v">χ=1、D=0.4 m 时 <span class="mono">a_eff = 0.200 m</span>，窗口 ±0.840 m（±2.10 D），半高宽 0.652 D，等效半宽 0.940 D。</span></p>
+    <p class="kv"><span class="k">逻辑</span><span class="v">"核尺度由桩径而非锥径决定"的直接证据——旧核半高宽约 0.14 D，相差约 5 倍。</span></p>
   </div>
 </div>
 
 <div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-3)">图 8</div><div class="fig-title">超参数 A/B 对 λ(ρ) 的敏感性</div><div class="fig-tag">hyperparams</div></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) 基线验证</span><span class="fig-tag">5_parameter_analysis/boussinesq_validation.py</span></div>
   <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">扫描非对称系数 $\lambda=A\tanh[B(\rho-1)]$ 的幅度 $A\in\{0.5,1.0,1.3,2.0\}$ 与陡度 $B\in\{0.5,1.0,2.0\}$，展示两者对 $\lambda(\rho)$ 曲线形态的独立影响。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">$\lambda(\rho)=A\tanh[B(\rho-1)]$——$A$ 控制饱和上限（$\lambda\to A$），$B$ 控制 $\rho=1$ 附近的过渡陡度；$|\lambda|\le A$ 天然有界。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/hyperparams_sensitivity.py</span>（临时改写 <span class="mono">methods/proposed.py</span> 模块级常量 <span class="mono">LAM_A/LAM_B</span>，跑完 <span class="mono">_restore()</span> 还原）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">为图 9 ~ 11 中"$\lambda$ 标定"的超参数取值（$A=1.3$、$B=1.0$、$b=0.5$）提供依据。</div></div>
+    <p class="kv"><span class="k">功能</span><span class="v">(a) <span class="mono">qc</span> 剖面 + 本文 <span class="mono">qp(z)</span> 扫描 + 实测点；(b) χ 扫描；(c) κ 扫描。</span></p>
+    <p class="kv"><span class="k">基线</span><span class="v">χ=κ=1、α=0.70，59 点：<b>RMSE = 1.01 MPa，bias = −0.17 MPa，R² = 0.397</b>。</span></p>
+    <p class="kv"><span class="k">读数</span><span class="v">χ 从 0.87 到 1.40，RMSE 仅 1.02→0.99（不敏感）；κ 扫描最优撞上界 3.0（在补偿 α），故 κ 必须在 α 确定后标定。</span></p>
   </div>
 </div>
 
-<!-- 阶段④ -->
-<h3 class="stage"><span class="badge" style="background:var(--stage-4)">阶段④</span><span class="desc">标定与验证（图 9 ~ 12）—— 把方法落到真实实测数据，验证适用性并定量评估误差，同时用 Hammer 物理区间约束超参数。</span></h3>
+<!-- ============ 逻辑关系 ============ -->
+<h2 class="sec" id="logic">3. 图间逻辑关系</h2>
 
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-4)">图 9</div><div class="fig-title">Lehane (1994) 黏土场地验证</div><div class="fig-tag">validation</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">用本文方法对 Lehane (1994) 黏土场地现场 CPTu 数据做 $q_c\to q_p$ 卷积预测，三个子图依次为 (a) 总锥尖阻力 $q_t$ 与孔压 $u_2$、(b) 不排水抗剪强度 $s_u$（Nke 法，对照室内实验）、(c) 预测 $q_p$ 对照现场实验桩端阻力区间，并给出 NRMSE / R² / MAE / Bias / Coverage 定量误差指标。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">总锥尖阻力 $q_t = q_c + (1-a)u_2$（$a=0.632$）；不排水抗剪强度 $s_u = (q_t-u_2)/N_{ke}$，其中锥系数 $N_{ke}=(2/M+4/3)(1+\sqrt3\tan\delta_c)$（$M=1.17$、$\delta_c=28.5°$）；卷积 $q_p = \dfrac{\sum q_c w}{\sum w}$（$\lambda$ 逐点由 $\rho$ 推导）。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/validate_lehane.py</span>（读 <span class="mono">0Data/Lehane_1994/Lehane1994.xlsx</span>；卷积窗口 15× 锥径）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">首个"方法 vs 实测"验证图，与图 12 并列构成两条独立验证数据源。</div></div>
+<div class="flow">
+  <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6 给误差</div>
+  <div class="steps">
+    <div class="step"><span class="stage-no" style="background:var(--stage-1)">1</span><div class="txt"><div class="t">土分类与经验折减（图 1、2、3）</div><div class="d">说明 qc→qp 需要折减，以及折减系数的历史来源与机制依据</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——因此 κ 必须自行标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、κ 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线验证与参数敏感性（图 6）</div><div class="d">无参数基线给出误差，χ/κ 扫描说明 χ 可固定、κ 待 α 确定后标定</div></div></div>
   </div>
 </div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-4)">图 10</div><div class="fig-title">λ 标定：非对称比 dd/ds 对照 Hammer 区间</div><div class="fig-tag">calibration</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">绘制本文模型非对称比 $d_d/d_s=(1+bA\tanh[B(\rho-1)])/(1-bA\tanh[B(\rho-1)])$ 随 $\rho$ 的变化，叠加 Hammer(2022) §6.1 报道的砂→黏经验区间 $[1,6]$，展示非对称幅度 $S=bA$ 与陡度 $B$ 的敏感性（一致性检验，非定量拟合）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">$d_d/d_s = \dfrac{1+bA\tanh[B(\rho-1)]}{1-bA\tanh[B(\rho-1)]}$；该比值仅依赖乘积 $S=bA$ 与陡度 $B$（$A$、$b$ 各自不可辨，仅乘积可辨）；饱和上限 $d_d/d_s=(1+S)/(1-S)$，当前 $S=0.65\to$ 上限约 4.71。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/lambda_calibration.py</span> → 图 1（<span class="mono">ratio_model()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">承接图 7/8，把 $d_s/d_d$ 与 Hammer 物理区间对齐，完成 $\lambda$ 的物理标定。</div></div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-4)">图 11</div><div class="fig-title">λ 标定：绝对 ds/dd 对照 Hammer 端元</div><div class="fig-tag">calibration</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">在当前参数（$A=1.3,B=1.0,b=0.5$）下绘制绝对感知/发展距离 $d_s$、$d_d$（单位 $d_c$）随 $\rho$ 的变化，并叠加 Hammer 黏土端元参考（$d_s\approx1$、$d_d\in[2,6]$）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">$d_s = d_0(1-b\lambda)$、$d_d = d_0(1+b\lambda)$，$d_0=(z_{50}+5)/3.5$，$\lambda=A\tanh[B(\rho-1)]$；端元——砂（$\rho=1$）$d_s\approx d_d\approx2\sim5\,d_c$（对称），黏土界面（$\rho=3$）$d_s\approx1\,d_c$、$d_d\approx2\sim6\,d_c$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/lambda_calibration.py</span> → 图 2（<span class="mono">ds_dd()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">图 10 的姊妹图，一个看比值、一个看绝对距离，共同完成 $\lambda$ 标定的量化对照。</div></div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-4)">图 12</div><div class="fig-title">Zhang (2020) 变 ρ 桩端阻力验证</div><div class="fig-tag">validation</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">用本文方法对 Zhang (2020) 变比强度数据做 $q_c\to q_p$ 卷积，扫描 $\lambda\in\{-0.5,0,0.5,2\}$ 生成预测区间，左图为预测区间 vs 实测 $q_p$ 传感器，右图为实测 $q_c$ 与 $q_p$；并给出均值预测与"本文默认（$\lambda$ 由 $\rho$ 推导）"的 NRMSE / R² 等指标。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">卷积 $q_p(i)=\sum(q_c w)\cdot\Delta z$（积分归一化 $\int w\,\mathrm{d}z=1$）；$\lambda$ 固定扫描生成区间，本文默认 $lam=None$ 时 $\lambda=\lambda(\rho)$ 逐点推导。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">5_parameter_analysis/validate_zhang.py</span>（读 <span class="mono">0Data/2020_zhang/data.xlsx</span>；<span class="mono">compute_qp_variable_rho()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">与图 9 并列的第二验证数据源，验证 $\lambda$ 由 $\rho$ 逐点推导（$lam=None$）优于固定 $\lambda$ 扫描。</div></div>
-  </div>
-</div>
-
-<!-- 阶段⑤ -->
-<h3 class="stage"><span class="badge" style="background:var(--stage-5)">阶段⑤</span><span class="desc">工程应用（图 13 ~ 15）—— 把已验证的方法用于真实工程场景，演示其工程可用性与价值。</span></h3>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-5)">图 13</div><div class="fig-title">65mm / 100mm 桩径 qp 预测</div><div class="fig-tag">application</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">对 65 mm、100 mm 两种桩径的真实 CPTu 数据做 $q_p$ 预测，左右子图分别对比 Begemann、本文方法、B&amp;D2018、T&amp;L2025 四种方法的预测曲线与实测 $q_p$（深度 3.0 ~ 5.0 m 局部放大）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">预测 $q_p = \dfrac{\int q_c\, w\, \mathrm{d}z}{\int w\, \mathrm{d}z}$（加权平均，与步距无关）；四种方法分别用各自核 $w$（Begemann 截断 / 本文 $k_1k_2$ / B&amp;D2018 / T&amp;L2025）。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">3_apply/predict_qp.py</span> → <span class="mono">run_visual_analysis()</span>（读 <span class="mono">0Data/T&amp;L2025/qc_raw.xlsx</span>、<span class="mono">qp_65mm_raw.xlsx</span>、<span class="mono">qp_100mm_raw.xlsx</span>；调用 <span class="mono">methods/utils.py</span> 的 <span class="mono">smooth_data()</span> / <span class="mono">predict_qp()</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">承接图 5 的多方法对比，落到真实桩径预测，验证本文方法在工程中的表现。</div></div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-5)">图 14</div><div class="fig-title">分层土界面案例对比</div><div class="fig-tag">layered soil</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">用合成理想分层土（强层 $q_c=200$ kPa / 弱层 $q_c=100$ kPa，界面 $z'=0$），对比本文方法、T&amp;L2025、B&amp;D2018 三种卷积核与解析解在层界面处的卷积行为；(a) 与 T&amp;L2025 法对比，(b) 与 B&amp;D2018 法对比，并标注桩尖位置（$z'=0$）。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">解析解（tanh 过渡模型）——$r=q_{c,\min}/q_{c,\max}$、$\eta=0.96r^{0.64}$、$q_{c0}=q_{c,\max}\eta$、$a_S=0.7r^2+0.15$、$a_W=\min(a_S+0.4r,0.99)$；$z&lt;0$ 侧 $q_c=q_{c0}+\tanh(a_S|z|)(q_{c,\max}-q_{c0})$，$z\ge0$ 侧 $q_c=q_{c0}-\tanh(a_W z)(q_{c0}-q_{c,\min})$。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">3_apply/case_layered_soil.py</span>（<span class="mono">analytical_tanh()</span> 解析解；调用 <span class="mono">methods/proposed.py</span>、<span class="mono">methods/tl2025.py</span>、<span class="mono">methods/bd2018.py</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">介于"方法（图 5）"与"工程应用（图 13/15）"之间的桥梁——用受控合成数据剥离噪声，专门检验各方法在<b>层界面</b>处的非对称卷积效果。</div></div>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><div class="fig-no" style="background:var(--stage-5)">图 15</div><div class="fig-title">Lehane 黏土案例 qp 卷积</div><div class="fig-tag">clay case</div></div>
-  <div class="body">
-    <div class="kv"><div class="k">功能</div><div class="v">Lehane (1994) 黏土案例（原 Case1）的完整卷积演示，三个子图依次为 (a) $q_t$ 与 $u_2$、(b) 不排水抗剪强度 $s_u$、(c) 原始 $q_c$ 与预测 $q_p$ 对照现场试验桩端阻力区间。</div></div>
-    <div class="kv"><div class="k">公式</div><div class="v">与图 9 相同——$q_t=q_c+(1-a)u_2$、$s_u=(q_t-u_2)/N_{ke}$、卷积 $q_p=\dfrac{\sum q_c w}{\sum w}$（$\lambda$ 逐点由 $\rho$ 推导）。</div></div>
-    <div class="kv"><div class="k">代码</div><div class="v"><span class="mono">3_apply/case_lehane.py</span>（读 <span class="mono">0Data/Lehane_1994/Lehane1994.xlsx</span>）。</div></div>
-    <div class="kv"><div class="k">逻辑</div><div class="v">图 9（同源数据的定量验证版）的"工程案例演示版"，与图 13、图 14 共同构成工程应用小节。</div></div>
-  </div>
-</div>
-
-<!-- ============ 逻辑小结 ============ -->
-<h2 class="sec" id="logic">3. 图间逻辑关系小结</h2>
-<ol>
-  <li><b>老 → 新</b>：图 1/2/3（经验法）暴露"取均值代表值"缺物理依据 → 图 4（Hammer）给出卷积物理基础与非对称概念。</li>
-  <li><b>概念 → 方法</b>：图 4 的 $d_s/d_d$ 非对称 → 图 5 的本文非对称卷积核 $w=k_1\cdot k_2$。</li>
-  <li><b>方法 → 参数</b>：图 5 的核 → 图 6（ρ→形状）、图 7（ρ→影响范围）、图 8（A/B→λ）厘清参数物理含义与边界。</li>
-  <li><b>参数 → 标定验证</b>：图 6 ~ 8 的边界 → 图 10/11（对照 Hammer 区间定 λ）→ 图 9/12（真实数据定量验证）。</li>
-  <li><b>验证 → 应用</b>：图 9 ~ 12 证明可用性 → 图 13（真实桩径）、图 14（分层土界面）、图 15（黏土案例）落地工程。</li>
-</ol>
-<div class="callout blue"><b>数据/方法依赖（单一真相源）</b>：所有图统一调用 <span class="mono">methods/</span> 下的核函数与工具，不在脚本内重复定义公式——本文核 <span class="mono">proposed.py</span>，对照核 <span class="mono">begemann.py / bd2018.py / tl2025.py</span>，工具 <span class="mono">utils.py</span>（平滑/卷积），绘图格式 <span class="mono">plot_style.py</span>。</div>
 
 <!-- ============ 代码索引 ============ -->
 <h2 class="sec" id="codeindex">4. 代码索引（代码 → 图）</h2>
+
 <table>
-  <thead><tr><th>代码文件</th><th class="center">生成的图（新编号）</th></tr></thead>
-  <tbody>
-    <tr><td class="mono">4_literature/unicone/unicone.py</td><td class="center">图 1</td></tr>
-    <tr><td class="mono">4_literature/begemann/begemann.py</td><td class="center">图 2</td></tr>
-    <tr><td class="mono">4_literature/uwa05/uwa05.py</td><td class="center">图 3</td></tr>
-    <tr><td class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</td><td class="center">图 4</td></tr>
-    <tr><td class="mono">1_method/proposed_kernel_comparison.py</td><td class="center">图 5</td></tr>
-    <tr><td class="mono">5_parameter_analysis/rho_sensitivity.py</td><td class="center">图 6、图 7</td></tr>
-    <tr><td class="mono">5_parameter_analysis/hyperparams_sensitivity.py</td><td class="center">图 8</td></tr>
-    <tr><td class="mono">5_parameter_analysis/validate_lehane.py</td><td class="center">图 9</td></tr>
-    <tr><td class="mono">5_parameter_analysis/lambda_calibration.py</td><td class="center">图 10、图 11</td></tr>
-    <tr><td class="mono">5_parameter_analysis/validate_zhang.py</td><td class="center">图 12</td></tr>
-    <tr><td class="mono">3_apply/predict_qp.py</td><td class="center">图 13</td></tr>
-    <tr><td class="mono">3_apply/case_layered_soil.py</td><td class="center">图 14</td></tr>
-    <tr><td class="mono">3_apply/case_lehane.py</td><td class="center">图 15</td></tr>
-  </tbody>
+  <tr><th>脚本</th><th>产出</th></tr>
+  <tr><td><span class="mono">4_literature/unicone/unicone.py</span></td><td>图 1</td></tr>
+  <tr><td><span class="mono">4_literature/begemann/begemann.py</span></td><td>图 2</td></tr>
+  <tr><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>图 3</td></tr>
+  <tr><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>图 4</td></tr>
+  <tr><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>图 5</td></tr>
+  <tr><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>图 6 + <span class="mono">Boussinesq_Zhang_metrics.csv</span></td></tr>
+  <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
-<h3 class="stage"><span class="badge" style="background:var(--navy-2)">核心算法库</span><span class="desc">（被多图复用，非单独成图）</span></h3>
+<p>核心算法库（非单独成图）：<span class="mono">methods/proposed.py</span>（本文核与预测）、<span class="mono">methods/utils.py</span>（<span class="mono">get_weights</span> 多方法分发）、
+<span class="mono">methods/{bd2018,tl2025,begemann}.py</span>（对照滤波）、<span class="mono">methods/{koppejan,lcpc,de_border,de_beer}.py</span>（传统桩端平均技术）、
+<span class="mono">methods/plot_style.py</span>（绘图格式）。</p>
+
+<!-- ============ 待补 ============ -->
+<h2 class="sec" id="todo">5. 待补图件（新框架尚未落地）</h2>
+
 <table>
-  <thead><tr><th>模块</th><th>职责</th></tr></thead>
-  <tbody>
-    <tr><td class="mono">methods/proposed.py</td><td>本文方法卷积核（λ=A·tanh[B(ρ−1)]、z50、k2、ds/dd），单一真相源</td></tr>
-    <tr><td class="mono">methods/begemann.py</td><td>Begemann (1969) 核</td></tr>
-    <tr><td class="mono">methods/bd2018.py</td><td>Boulanger &amp; DeJong (2018) 核</td></tr>
-    <tr><td class="mono">methods/tl2025.py</td><td>Tian &amp; Lehane (2025) 核</td></tr>
-    <tr><td class="mono">methods/utils.py</td><td>数据平滑 <span class="mono">smooth_series/smooth_data</span>、预测引擎 <span class="mono">predict_qp</span></td></tr>
-    <tr><td class="mono">methods/plot_style.py</td><td>统一绘图格式（<span class="mono">set_style</span> / <span class="mono">save</span> / <span class="mono">apply_base_style</span> / <span class="mono">label_panel</span>）</td></tr>
-  </tbody>
+  <tr><th>待补项</th><th>需要的图</th><th>阻塞原因</th></tr>
+  <tr><td>Amaliahaven 场地验证（P02/P09/P10）</td><td><span class="mono">qc</span> 剖面 + <span class="mono">α·qm</span> + 实测 <span class="mono">qp</span></td><td>旧图按未乘 α 的 <span class="mono">qm</span> 画，量纲错位；需按 <span class="mono">qp = α·q_c,avg</span> 重做</td></tr>
+  <tr><td>六方法对比（koppejan / lcpc / de_beer / de_border / 本文 / T&amp;L2025）</td><td>分场地误差柱状图 + 1:1 散点</td><td>尚未落成正式脚本；各方法需配原文献 α，de_beer 不乘 α</td></tr>
+  <tr><td>κ 标定</td><td>κ–NRMSE 曲线（分土类）</td><td>需先定 α；κ 与 α 强耦合</td></tr>
+  <tr><td>T&amp;L2025 双桩径演示</td><td>65/100 mm 双桩径 <span class="mono">qp</span> 对比</td><td>数据无来源记录，暂不作论文依据</td></tr>
 </table>
 
-<!-- ============ 卷积方法底稿 ============ -->
-<h2 class="sec" id="legacy">5. 卷积方法底稿与辅助图（不计入正式编号）</h2>
-<table>
-  <thead><tr><th>文件</th><th>代码文件</th><th>说明</th></tr></thead>
-  <tbody>
-    <tr><td class="mono">00_卷积方法/1BD2018/1_Fig_BD2018_engineering_kernel.svg</td><td class="mono">1_method/plot_bd2018_kernel.py</td><td>B&amp;D2018 工程版卷积核（5 个 ρ 值），早期核示意</td></tr>
-    <tr><td class="mono">00_卷积方法/1BD2018/2_Fig_BD2018_reproduction.svg</td><td class="mono">1_method/reproduce_bd2018.py</td><td>复现 B&amp;D2018 原文 Fig.5：合成剖面（强层 5/10/20/60 d_c，qt=100）正演-反演闭环，1×3 叠绘</td></tr>
-    <tr><td class="mono">00_卷积方法/2TL2025/Comparison_Kernel.svg</td><td class="mono">1_method/plot_tl2025_kernel.py</td><td>T&amp;L2025 与 B&amp;D2018 核对比（ρ=1）</td></tr>
-    <tr><td class="mono">6_method_analysis/Chapter3_Figure_Logic.svg</td><td class="mono">（手工 SVG，无脚本）</td><td>五阶段叙事链示意图（旧版，图文件名已过时，建议按本文档更新）</td></tr>
-  </tbody>
-</table>
-<p class="lead">注：原 <span class="mono">1_method/run_bd2018_inverse.py</span>、<span class="mono">run_tl2025_inverse.py</span> 及其输出（<span class="mono">qc_inverse_plot.svg</span>、<span class="mono">qc_inverse_output.xlsx</span>）已于 2026-10-20 移除。原因是其唯一输入 <span class="mono">0Data/T&amp;L2025/qc_raw.xlsx</span> 无任何来源记录，不宜作为论文依据。正/反滤波函数本身仍保留在 <span class="mono">methods/bd2018.py</span> 与 <span class="mono">methods/tl2025.py</span> 中，可随时用于合成剖面的正演—反演闭环验证。</p>
+<div class="callout">
+  <b>变更记录 · 2026-10-22</b>：方法重构为 Boussinesq 弹性加权（桩径 D 尺度）。旧 λ 驱动核及其全部图件已移除：
+  <span class="mono">Fig05_Proposed_kernel_comparison</span>、<span class="mono">Fig07/Fig08/Fig10</span>（ρ 与超参敏感性）、
+  <span class="mono">Fig09a/b/c</span>（λ 效应、深度敏感带、消融）、<span class="mono">Fig11~Fig14</span>（legacy 验证与 λ 标定）、
+  <span class="mono">Fig15~Fig21</span>（旧口径工程应用）；对应脚本 11 个一并移出，存档 <span class="mono">.workbuddy/trash_20261022_legacy/</span>。
+</div>
 
-<!-- ============ 附录 ============ -->
-<h2 class="sec" id="appendix">6. 附录：旧编号 → 新编号对照</h2>
-<table>
-  <thead><tr><th class="center">旧 Fig</th><th class="center">新编号</th><th>变更说明</th></tr></thead>
-  <tbody>
-    <tr><td class="center">Fig01</td><td class="center">图 1</td><td>序号顺延</td></tr>
-    <tr><td class="center">Fig02</td><td class="center">图 2</td><td>序号顺延</td></tr>
-    <tr><td class="center">Fig03</td><td class="center">图 3</td><td>序号顺延</td></tr>
-    <tr><td class="center">Fig04</td><td class="center">图 4</td><td>序号顺延</td></tr>
-    <tr><td class="center">Fig05</td><td class="center">图 5</td><td>序号顺延</td></tr>
-    <tr><td class="center">Fig06</td><td class="center">—</td><td>原跳号，未启用</td></tr>
-    <tr><td class="center">Fig07</td><td class="center">图 6</td><td>前移 1 位</td></tr>
-    <tr><td class="center">Fig08</td><td class="center">图 7</td><td>前移 1 位</td></tr>
-    <tr><td class="center">Fig09</td><td class="center">—</td><td>原 ρ–k2 图已删除，跳号消除</td></tr>
-    <tr><td class="center">Fig10</td><td class="center">图 8</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig11</td><td class="center">图 9</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig12</td><td class="center">图 10</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig13</td><td class="center">图 11</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig14</td><td class="center">图 12</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig15</td><td class="center">图 13</td><td>前移 2 位</td></tr>
-    <tr><td class="center">Fig16_17</td><td class="center">图 14</td><td>合并图（原 Fig16+Fig17），前移 3 位</td></tr>
-    <tr><td class="center">Fig18</td><td class="center">图 15</td><td>前移 3 位</td></tr>
-  </tbody>
-</table>
-
-<footer>第三章图件索引 · 逻辑图序 图 1 ~ 15 · 公式单一真相源 methods/proposed.py · 生成于 2026-09-01</footer>
+<footer>第三章图件索引 · 2026-10-22 · 路径相对仓库根 Code/</footer>
 
 </div>
 </body>

@@ -2,7 +2,7 @@
 1_method/plot_boussinesq_kernel.py — 本文方法卷积核形状（Boussinesq 弹性加权）。
 
 两个面板：
-    (a) 尺度：旧核（ρ=1，锥径尺度，半高宽 0.14 D）与 Boussinesq 核（χ=0.87/1.00/1.40）
+    (a) 尺度：χ = 0.87 / 1.00 / 1.40 三种破坏区尺度
     (b) 非对称：κ = a_s/a_eff = 0.5 / 1.0 / 2.0（χ=1）
 
 横轴统一为 z/D（相对桩端的物理距离，正=桩端以下），纵轴为峰值归一化权重。
@@ -20,8 +20,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from methods import plot_style as ps
 from methods import proposed as P
-from methods import proposed_legacy as L
-from methods.utils import DC_STANDARD
 
 OUT = os.path.join("2Output", "02_本文卷积核", "Fig_Boussinesq_kernel.svg")
 D = 0.40                      # 作图用桩径 (m)
@@ -34,13 +32,10 @@ def main():
 
     # ---------------- (a) 尺度 ----------------
     ax = axs[0]
-    w_old = L.proposed_kernel(Z / DC_STANDARD, rho=1.0, normalize="tip")
-    ax.plot(Z / D, w_old, color=ps.PALETTE["grey"], ls="--", lw=1.5,
-            label=r"Legacy kernel ($\rho=1$)")
     for chi, key in zip((0.87, 1.00, 1.40), ("teal", "navy", "red")):
         ax.plot(Z / D, P.proposed_kernel(Z, D, chi=chi, normalize="tip"),
                 color=ps.PALETTE[key], lw=1.7,
-                label=rf"Boussinesq ($\chi$={chi:.2f})")
+                label=rf"$\chi$={chi:.2f}")
     ax.set_ylim(0.0, 1.08)
     ax.set_xlim(-2.5, 2.5)
     ps.apply_base_style(

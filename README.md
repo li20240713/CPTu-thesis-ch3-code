@@ -1,14 +1,15 @@
 # 第三章代码 · CPTu 锥尖阻力卷积预测桩端阻力
 
-本仓库是大论文**第三章**的配套代码，实现一套以 CPTu 实测锥尖阻力剖面 `qc(z)` 为输入、通过**非对称卷积核**预测打入桩桩端阻力 `qp` 的方法，并完成文献对照、参数敏感性、标定验证与工程应用的全部图件。
+本仓库是大论文**第三章**的配套代码，实现一套以 CPTu 实测锥尖阻力剖面 `qc(z)` 为输入、通过**Boussinesq 弹性加权平均**预测打入桩桩端阻力 `qp` 的方法，并完成文献对照、标定验证与工程应用的图件。
 
-方法的核心是把传统"在桩端上下取一段 `qc` 求平均"的经验做法，替换为带物理约束的连续加权平均：
+方法的核心是把传统"在桩端上下取一段 `qc` 求平均"的经验做法，替换为带力学依据的连续加权平均（2026-10-22 重构）：
 
 ```
-qp(z_tip) = ∫ qc(z) · w(z − z_tip) dz / ∫ w(z − z_tip) dz
+qp(z_tip) = α · ∫ qc(z)·w(z − z_tip) dz / ∫ w(z − z_tip) dz
 ```
 
-其中卷积核 `w` 的形状由**层间比强度** `ρ = qc / qc_tip` 逐点驱动——强层使影响区向下（发展侧）展宽，弱层使之上（感知侧）展宽，均匀土自动退化为对称核。
+其中权重 `w` 取 **Boussinesq 圆盘载荷轴线应力解**，尺度为**桩径 D**（不是锥径 d_c）；`α` 为文献折减系数。
+旧版"由层间强度比 ρ 逐点驱动核形状"的方案已整体移出仓库，存档 `.workbuddy/trash_20261022_legacy/`。
 
 ---
 
@@ -45,7 +46,7 @@ Code/
 ├─ 2Output/                  图件输出（按五阶段编号分目录，不入版本控制）
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
 ├─ 4_literature/             阶段①：文献方法复现（Unicone / Begemann / UWA-05 / Hammer 2022）
-├─ 5_parameter_analysis/     阶段③④：敏感性、标定与验证
+├─ 5_parameter_analysis/     阶段③④：标定与验证（当前仅 Boussinesq 基线验证）
 ├─ 6_method_analysis/        方法说明文档（公式汇总、逻辑关系、图件索引）
 ├─ methods/                  ★ 核心算法库，公式的唯一真相源
 ├─ paths.py                  统一管理 0Data / 2Output 路径，脚本内不写死相对路径
@@ -57,7 +58,6 @@ Code/
 | 模块 | 职责 |
 |---|---|
 | `proposed.py` | **本文方法**：Boussinesq 弹性加权桩端平均（桩径 D 尺度），`qc_avg` / `predict_qp` / `scan_qp` |
-| `proposed_legacy.py` | 旧 λ 驱动核（**已冻结**），仅供 `5_parameter_analysis/` 下 λ 分析脚本复现历史图件 |
 | `bd2018.py` | Boulanger & DeJong (2018) 核 + 正向/迭代反向滤波（对照基准） |
 | `tl2025.py` | Tian & Lehane (2025) 核 + 正向/迭代反向滤波（对照基准） |
 | `begemann.py` | Begemann (1969) 硬边界截断核（对照基准） |
@@ -104,43 +104,36 @@ python 4_literature/begemann/begemann.py                     # 图 2
 python 4_literature/uwa05/uwa05.py                           # 图 3
 python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
-python 1_method/proposed_kernel_comparison.py                # 图 5  本文核 vs 三方案
-python 1_method/plot_boussinesq_kernel.py                    # 新核形状（Boussinesq，含 κ 面板）
-python 5_parameter_analysis/boussinesq_validation.py         # Boussinesq 基线验证（Zhang）
+python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + κ 非对称）
+python 5_parameter_analysis/boussinesq_validation.py         # 图 6  Zhang 基线验证 + χ/κ 扫描
 
-python 5_parameter_analysis/rho_sensitivity.py               # 图 6、7
-python 5_parameter_analysis/hyperparams_sensitivity.py       # 图 8
-
-python 5_parameter_analysis/validate_lehane.py               # 图 9
-python 5_parameter_analysis/lambda_calibration.py            # 图 10、11
-python 5_parameter_analysis/validate_zhang.py                # 图 12
-
-python 3_apply/predict_qp.py                                 # 图 13
-python 3_apply/case_layered_soil.py                          # 图 14
-python 3_apply/case_lehane.py                                # 图 15
+python 3_apply/predict_qp.py                                 # T&L2025 双桩径演示（数据无出处，暂不入正式图）
+python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖面（口径待统一，暂不入正式图）
 ```
 
 `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py` 为对照核曲线的**中间调试脚本**，`reproduce_bd2018.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+
+> 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 
 ---
 
 ## 5. 输出与图件编号
 
-图件统一输出到 `2Output/`，按研究叙事分五个阶段建目录：
+图件统一输出到 `2Output/`，按研究叙事分阶段建目录（2026-10-22 清理后仅保留下列内容）：
 
 | 目录 | 内容 | 图件文件 |
 |---|---|---|
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
-| `02_本文卷积核` | 本文核与三种经典核的形状对比 | Fig05 |
-| `03_参数敏感性` | ρ 与超参数 A/B 对核形、`d_s/d_d` 的影响 | Fig07、Fig08、Fig10 |
-| `04_标定与验证` | Lehane(1994)、Zhang(2020) 实测验证 + λ 标定 | Fig11 ~ Fig14 |
-| `05_工程应用` | 双桩径 qp 预测、分层土界面案例 | Fig15、Fig16_17、Fig18 |
+| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、κ 非对称） | Fig_Boussinesq_kernel |
+| `04_标定与验证` | Zhang (2020) 基线验证 + χ/κ 扫描 | Fig_Boussinesq_Zhang_validation + 指标 CSV |
 
-注意：**磁盘文件名**为 `Fig01 ~ Fig18`（历史原因缺 `Fig06`、`Fig09`）；论文中的**逻辑图序**已重排为**图 1 ~ 图 15**。两者的完整对照、逐图功能与公式索引见：
+当前正式图件共 **6 张**（图 1 ~ 图 6）。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）
+
+尚未落地的图件（Amaliahaven 验证、六方法对比、κ 标定、T&L2025 双桩径）列在上述文档 §5「待补图件」。
 
 ---
 
@@ -148,10 +141,10 @@ python 3_apply/case_lehane.py                                # 图 15
 
 | 路径 | 内容 |
 |---|---|
-| `0Data/T&L2025/qc_raw.xlsx` | T&L2025 算例 CPTu 锥尖阻力剖面 `depth_m` / `qc_MPa`（**来源未记录**，仅供管线调试与图 13 演示，不作论文数据依据） |
+| `0Data/T&L2025/qc_raw.xlsx` | T&L2025 算例 CPTu 锥尖阻力剖面 `depth_m` / `qc_MPa`（**来源未记录**，仅供管线调试，不作论文数据依据） |
 | `0Data/T&L2025/qp_65mm_raw.xlsx`、`qp_100mm_raw.xlsx` | T&L2025 65 mm / 100 mm 双桩径桩端阻力实测 |
 | `0Data/Lehane_1994/Lehane1994.xlsx` | Lehane (1994) **黏土**场地 `qt`、`u2`、`su` 与实测 `qb` |
-| `0Data/2020_zhang/data.xlsx` | Zhang (2020) 变 `ρ` 桩端阻力算例 |
+| `0Data/2020_zhang/data.xlsx` | Zhang (2020) 桩端阻力算例：`qc` 剖面 + 59 点实测 `qp` |
 | `4_literature/begemann/Begemann.xlsx` | Begemann (1969) `fs–qc` 图解数据 |
 | `4_literature/uwa05/UWA-05.xlsx` | UWA-05 砂土 `δf′–d50` 关系数据 |
 ---
