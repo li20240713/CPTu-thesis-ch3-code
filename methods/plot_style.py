@@ -217,8 +217,11 @@ def ticks_025(ax, axis: str = "both", step: float = 10.0) -> None:
 # ----------------------------------------------------------------------
 # 5. 导出
 # ----------------------------------------------------------------------
-def save(fig, path: str, dpi: int = 300) -> None:
-    """导出 SVG（300 DPI，tight 边界）。自动创建父目录。"""
+def save(fig, path: str, dpi: int = 300, bbox: str | None = "tight") -> None:
+    """导出 SVG（300 DPI）。自动创建父目录。
+
+    bbox='tight' 按内容裁剪边界（默认，与历史行为一致）；
+    bbox=None 保留画布原始尺寸（如需严格 8×6 英寸输出时使用）。"""
     # 强制所有坐标轴刻度标签字体为 Times New Roman——不依赖字体回退链顺序，
     # 保证每张图（无论由哪个脚本生成）的刻度数字均为新罗马。
     fig.canvas.draw()
@@ -236,9 +239,9 @@ def save(fig, path: str, dpi: int = 300) -> None:
         # 注：mathtext.fontset 由各脚本自行决定（set_style 默认 stix；
         # 若脚本改为 custom 以支持 \text{} 中文混排，此处不强制覆盖）。
         "savefig.dpi": dpi,
-        "savefig.bbox": "tight",
+        "savefig.bbox": bbox,
     }):
-        fig.savefig(path, dpi=dpi, bbox_inches="tight", format="svg")
+        fig.savefig(path, dpi=dpi, bbox_inches=bbox, format="svg")
     # 校验：若 SVG 中仍出现 <text> 元素，说明 path 转换失效，立即告警
     try:
         with open(path, "r", encoding="utf-8") as f:

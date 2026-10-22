@@ -28,21 +28,23 @@ Z = np.linspace(-3.0, 3.0, 2401) * D   # 物理距离 (m)
 
 def main():
     ps.set_style()
-    fig, axs = ps.new_figure(7.4, 4.2, nrows=1, ncols=2)
+    fig, axs = ps.new_figure(8.0, 6.0, nrows=1, ncols=2)
 
     # ---------------- (a) 尺度 ----------------
     ax = axs[0]
     for chi, key in zip((0.87, 1.00, 1.40), ("teal", "navy", "red")):
         ax.plot(Z / D, P.proposed_kernel(Z, D, chi=chi, normalize="tip"),
                 color=ps.PALETTE[key], lw=1.7,
-                label=rf"$\chi$={chi:.2f}")
+                label=rf"$\chi$ = {chi:.2f}")
     ax.set_ylim(0.0, 1.08)
     ax.set_xlim(-2.5, 2.5)
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
-        xlabel=r"Distance from pile tip  $z/D$",
-        ylabel=r"Normalized weight  $w/w_0$")
-    ax.legend(loc="upper right", frameon=True, fontsize=9)
+        xlabel=r"距桩端距离  $z/D$",
+        ylabel=r"归一化权重  $w/w_0$")
+    leg = ax.legend(loc="upper right", frameon=True, fontsize=10,
+                    title=r"破坏区尺度因子 $\chi$", title_fontsize=10)
+    leg.get_title().set_fontname(ps.FONT_CN)
     ps.label_panel(ax, "(a)")
 
     # ---------------- (b) 非对称 ----------------
@@ -51,19 +53,20 @@ def main():
         ax.plot(Z / D, P.proposed_kernel(Z, D, chi=1.0, kappa=kappa,
                                          normalize="tip"),
                 color=ps.PALETTE[key], lw=1.7,
-                label=rf"$\kappa$={kappa:.1f}")
+                label=rf"$\kappa$ = {kappa:.1f}")
     ax.axhline(0.5, color=ps.PALETTE["grey"], lw=0.8, ls=":", zorder=0)
     ax.set_ylim(0.0, 1.08)
     ax.set_xlim(-2.5, 2.5)
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
-        xlabel=r"Distance from pile tip  $z/D$",
-        ylabel=r"Normalized weight  $w/w_0$")
-    ax.legend(loc="upper right", frameon=True, fontsize=9,
-              title=r"$a_s=\kappa\,a_{\rm eff}$", title_fontsize=9)
+        xlabel=r"距桩端距离  $z/D$",
+        ylabel=r"归一化权重  $w/w_0$")
+    leg = ax.legend(loc="upper right", frameon=True, fontsize=10,
+                    title=r"上/下尺度比 $\kappa$", title_fontsize=10)
+    leg.get_title().set_fontname(ps.FONT_CN)
     ps.label_panel(ax, "(b)")
 
-    ps.save(fig, OUT)
+    ps.save(fig, OUT, bbox=None)   # 严格 8×6 英寸（不裁剪）
     plt.close(fig)
 
     # 数值摘要
