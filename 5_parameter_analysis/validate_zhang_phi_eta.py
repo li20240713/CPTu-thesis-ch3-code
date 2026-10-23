@@ -67,7 +67,7 @@ ETA_BARS = [0.5, 1.0, 2.0]   # 图2(b) 柱状图的 η 档位
 ETA_SCAN = np.linspace(0.4, 3.0, 27)   # CSV 记录用的连续扫描
 STEP = 0.05
 
-FONT_CN = FontProperties(family="SimSun", size=10)
+FONT_CN = FontProperties(family="SimSun", size=12)
 
 
 def metrics(yt, yp):
@@ -105,7 +105,7 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
 
     # ---------------- (a) 实测 qc + 反演 φ′（双 x 轴） ----------------
     ax = axs[0]
-    ax.plot(qc, zq, color=ps.PALETTE["grey"], lw=0.9, label=r"实测 $q_c$")
+    ax.plot(qc, zq, color="#0288D1", lw=1.5, label=r"实测 $q_c$")
     ax.set_xlim(0, 9)
     ax.set_xlabel(r"锥尖阻力  $q_c$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
