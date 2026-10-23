@@ -192,6 +192,8 @@ def fig2_eta_sensitivity(zq, qc, zm, qm, chi_of_z):
     ax.set_xlabel(r"桩端阻力  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     style_profile_axes(ax)
+    # 与图 1(a) 一致：深度 0–14 m、0 在顶部
+    ax.set_ylim(14, 0)
     leg = ax.legend(loc="lower right", frameon=True, prop=FONT_CN)
     leg.get_frame().set_linewidth(1.0)
     ps.label_panel(ax, "(a)")
