@@ -92,20 +92,16 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
     _check_fonts()
-    # 刻度数字/英文用 Times New Roman；中文用 SimSun（用户约定）。
-    # 采用列表形式且 TNR 排在 SimSun 之前：未显式指定字体的文本（刻度数字、
-    # 坐标数字）取列表首个能渲染该字形的字体，TNR 含完整拉丁字母与数字，故
-    # 刻度数字默认走 TNR；中文因 TNR 无对应字形而回退到 SimSun。
-    # 中文文本（轴标签/图例/标注/标题）在各绘制处均显式指定 fontname=FONT_CN(=SimSun)，
-    # 不经回退链，避免整段只取首个字体导致的中文缺字(豆腐块)。
-    rcParams["font.family"] = [FONT_EN, FONT_CN]
-    rcParams["font.serif"] = [FONT_EN, FONT_CN]
-    # 数学公式也用 Times New Roman（2026-10-23 用户要求；stix 虽为 Times 风格
-    # 但与 TNR 字形有差异）。TNR 斜体含希腊字母，φ/χ/η 等实测无缺字。
-    rcParams["mathtext.fontset"] = "custom"
-    rcParams["mathtext.rm"] = FONT_EN
-    rcParams["mathtext.it"] = FONT_EN + ":italic"
-    rcParams["mathtext.bf"] = FONT_EN + ":bold"
+    # 全局字体配置（2026-10-23 用户给定模板）：中文宋体优先，英文 Times New Roman；
+    # 公式（$...$）用 STIX；关闭 unicode 负号转义避免负号显示为方块。
+    # 注意：SimSun 排首位意味着未显式指定字体的拉丁字母/数字也走宋体字形；
+    # 需要真 TNR 的元素在各绘制处显式 fontname=FONT_EN 覆盖（如刻度标签）。
+    rcParams["font.family"] = "sans-serif"
+    rcParams["font.sans-serif"] = [FONT_CN, FONT_EN]
+    # 关闭 unicode 负号转义，避免负号显示为方块
+    rcParams["axes.unicode_minus"] = False
+    # 公式（$...$ 内的内容）使用 STIX 字体
+    rcParams["mathtext.fontset"] = "stix"
     rcParams["font.size"] = 11
     rcParams["axes.titlesize"] = 12
     rcParams["axes.labelsize"] = 11
