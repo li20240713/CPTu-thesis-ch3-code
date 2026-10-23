@@ -22,6 +22,7 @@ from .proposed import (
     chi_from_phi,
     kernel_extent,
     predict_qp as predict_qp_boussinesq,
+    predict_qp_profile,
     proposed_kernel,
     qc_avg,
     scan_qp,
@@ -49,6 +50,18 @@ from .koppejan import koppejan_qcavg, koppejan_profile
 from .lcpc import lcpc_qcavg, lcpc_profile
 from .de_border import de_border_qcavg, de_border_profile
 from .de_beer import de_beer_qb, de_beer_profile
+from .phi_cpt import (
+    GAMMA_EFF_DRY,
+    GAMMA_EFF_SAT,
+    PA_KPA,
+    PHI_CLIP,
+    chi_interpolator,
+    chi_profile,
+    phi_clip_report,
+    phi_from_cpt,
+    phi_kulhawy_mayne,
+    sigma_v_eff,
+)
 from .utils import (
     DC_STANDARD,
     smooth_data,

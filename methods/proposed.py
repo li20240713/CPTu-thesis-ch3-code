@@ -188,9 +188,12 @@ def predict_qp(depth, qc, z_tip, D, alpha=ALPHA_NEN,
 
 def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
             eta=ETA_DEFAULT, xi_max=XI_MAX, z_range=None, step=0.05,
-            min_coverage=0.8):
+            min_coverage=0.8, chi_of_z=None):
     """沿深度逐点扫描 qp(z)，用于与实测端阻曲线对比。
 
+    chi_of_z : 可选，callable(z_tip) → χ。用于"χ 随土性变化"（如由 CPT 反演
+               φ′ 再取 χ(φ′)）的情形；χ 取桩端所在深度的值，层内仍为常数，
+               算子保持线性。给定时默认扫描范围按 χ 上界估算。
     z_range 默认 [z_min + 上侧范围, z_max − 下侧范围]（避开窗口不完整段）。
     min_coverage : 低于此覆盖率的点置 nan（不画）。
     """
@@ -201,7 +204,8 @@ def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
     if z.size < 5:
         return np.array([]), np.array([])
 
-    up, dn = kernel_extent(D, chi=chi, eta=eta, xi_max=xi_max)
+    chi_range = CHI_BOUNDS[1] if chi_of_z is not None else chi
+    up, dn = kernel_extent(D, chi=chi_range, eta=eta, xi_max=xi_max)
     lo = z.min() + up if z_range is None else float(z_range[0])
     hi = z.max() - dn if z_range is None else float(z_range[1])
     if not (hi > lo):
@@ -210,6 +214,22 @@ def scan_qp(depth, qc, D, alpha=ALPHA_NEN, chi=CHI_DEFAULT,
     zs = np.arange(lo, hi + 1e-9, step)
     out = np.full(zs.shape, np.nan)
     for i, zt in enumerate(zs):
-        qa, cov = qc_avg(z, q, zt, D, chi=chi, eta=eta, xi_max=xi_max)
+        c = float(chi_of_z(zt)) if chi_of_z is not None else chi
+        qa, cov = qc_avg(z, q, zt, D, chi=c, eta=eta, xi_max=xi_max)
         out[i] = float(alpha) * qa if cov >= min_coverage else np.nan
     return zs, out
+
+
+def predict_qp_profile(depth, qc, z_tips, D, alpha=ALPHA_NEN,
+                       chi=CHI_DEFAULT, eta=ETA_DEFAULT, xi_max=XI_MAX,
+                       chi_of_z=None):
+    """在给定桩端深度序列 z_tips 上逐点预测（χ 可随深度变化）。
+
+    用于与实测 qp 点做指标统计：每个 z_tip 独立做一次加权平均。
+    """
+    out = []
+    for zt in np.atleast_1d(np.asarray(z_tips, dtype=float)):
+        c = float(chi_of_z(zt)) if chi_of_z is not None else chi
+        out.append(predict_qp(depth, qc, zt, D, alpha=alpha, chi=c,
+                              eta=eta, xi_max=xi_max))
+    return np.array(out, dtype=float)
