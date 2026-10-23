@@ -110,9 +110,8 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     ax.set_xlabel(r"锥尖阻力  $q_c$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     style_profile_axes(ax)
-    # y 轴正向（用户指定：0 在底部）；须放在 style_profile_axes 之后，
-    # 否则其内部 invert_yaxis() 会再次反转
-    ax.set_ylim(0, 14)
+    # 深度范围固定 0–14 m，0 在顶部（用户确认：保持深度轴反向）
+    ax.set_ylim(14, 0)
 
     ax2 = ax.twiny()
     ax2.plot(phi, z_phi, "--", color=ps.PALETTE["teal"], lw=1.5,
