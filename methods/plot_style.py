@@ -92,12 +92,12 @@ HIST_STYLE = dict(       # 直方图：黑边 + rwidth=0.7
 def set_style() -> None:
     """应用全局 matplotlib 格式。每个脚本开头调用一次即可。"""
     _check_fonts()
-    # 全局字体配置（2026-10-23 用户给定模板）：中文宋体优先，英文 Times New Roman；
+    # 全局字体配置（2026-10-23 用户定）：英文 Times New Roman 优先，中文回退宋体；
     # 公式（$...$）用 STIX；关闭 unicode 负号转义避免负号显示为方块。
-    # 注意：SimSun 排首位意味着未显式指定字体的拉丁字母/数字也走宋体字形；
-    # 需要真 TNR 的元素在各绘制处显式 fontname=FONT_EN 覆盖（如刻度标签）。
+    # TNR 排首位：未显式指定字体的拉丁字母/数字走 TNR，中文因 TNR 无字形回退宋体；
+    # 中文文本（轴标签/图例）在各绘制处显式指定 fontname=FONT_CN(=SimSun)。
     rcParams["font.family"] = "sans-serif"
-    rcParams["font.sans-serif"] = [FONT_CN, FONT_EN]
+    rcParams["font.sans-serif"] = [FONT_EN, FONT_CN]
     # 关闭 unicode 负号转义，避免负号显示为方块
     rcParams["axes.unicode_minus"] = False
     # 公式（$...$ 内的内容）使用 STIX 字体
