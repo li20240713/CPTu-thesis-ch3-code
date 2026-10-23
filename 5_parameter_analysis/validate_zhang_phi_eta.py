@@ -107,10 +107,12 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     ax = axs[0]
     ax.plot(qc, zq, color="#0288D1", lw=1.5, label=r"实测 $q_c$")
     ax.set_xlim(0, 10)
-    ax.set_ylim(14, 0)   # 深度 0–14 m（写入顺序：左=顶、右=底，保持深度轴向下）
     ax.set_xlabel(r"锥尖阻力  $q_c$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     style_profile_axes(ax)
+    # y 轴正向（用户指定：0 在底部）；须放在 style_profile_axes 之后，
+    # 否则其内部 invert_yaxis() 会再次反转
+    ax.set_ylim(0, 14)
 
     ax2 = ax.twiny()
     ax2.plot(phi, z_phi, "--", color=ps.PALETTE["teal"], lw=1.5,
@@ -128,7 +130,7 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     h = ax.get_legend_handles_labels()
     h2 = ax2.get_legend_handles_labels()
     leg = ax.legend(h[0] + h2[0], h[1] + h2[1], loc="lower right",
-                    frameon=True)
+                    frameon=True, prop=FONT_CN)
     leg.get_frame().set_linewidth(1.0)
     ps.label_panel(ax, "(a)")
 
