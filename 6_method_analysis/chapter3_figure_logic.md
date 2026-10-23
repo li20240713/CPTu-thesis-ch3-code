@@ -138,9 +138,18 @@
   下侧发展距离 d_d/D（= ξ_max·a_eff，理论）与上侧感知距离 η·d_d/D（η=1 基线，
   η∈[0.5,1.5] 仅为待标定示意带）。
   数据表 → `0Data/generated/method_geometry/chi_phi_table.csv`。
-- **多数据集对比** `Fig_dataset_comparison.svg`（`5_parameter_analysis/dataset_comparison.py`）：
-  T&L2025 双桩径 / Lehane 1994 / Amaliahaven（P02/P09/P10）+ Zhang 2020 的 1:1 散点与指标表。
-  Amaliahaven 三桩预测偏差 −1.8% / +6.8% / +3.6%；Lehane 受采样间距限制（插值后评估）偏低约 40%。
+- **工程应用：多数据集对比（2026-10-23 拆为四张独立图，`3_apply/`）**：
+  - `Fig_TL2025_comparison.svg`（`TL2025_comparison.py`，2×2）：(a)(c) 65/100 mm
+    六方法预测曲线对比；(b)(d) 1:1 对数分布。六方法正式口径：
+    Koppejan α=0.70 / LCPC α=ICP-05（随桩径）/ de Boorder α=0.74 /
+    De Beer 不乘 α / T&L2025 α=0.70 / 本文 χ=η=1 基线 α=0.70。
+  - `Fig_Lehane_comparison.svg`（`Lehane_comparison.py`，1×2）：黏土场地，
+    本文方法为砂土机构外推（适用边界检验）。
+  - `Fig_Amaliahaven_comparison.svg`（`Amaliahaven_comparison.py`，1×2）：
+    三桩 1:1 + 分组柱状；偏差 −1.8% / +6.8% / +3.6%。
+  - `Fig_dataset_summary.svg`（`dataset_summary.py`，单幅）：全数据集
+    （T&L 双桩径 + Lehane + Zhang + Amaliahaven）1:1 汇总，本文方法。
+  指标 CSV → `0Data/generated/validation/`。
 
 ---
 

@@ -540,6 +540,14 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
   <span class="mono">boussinesq_validation.py</span> 废弃移出（存档 <span class="mono">.workbuddy/trash_20261023/</span>），
   由图 6（φ′ 反演与基线预测）与图 7（η 敏感性，<span class="mono">validate_zhang_phi_eta.py</span>）接替；
   指标 CSV 改为 <span class="mono">Zhang_phi_eta_metrics.csv</span>（R² 口径改 1−SS<sub>res</sub>/SS<sub>tot</sub>）。
+  ⑤ 多数据集对比拆为四张独立图并移入 <span class="mono">3_apply/</span>（原
+  <span class="mono">dataset_comparison.py</span> 及 <span class="mono">Fig_dataset_comparison.svg</span> 移出，
+  存档 <span class="mono">.workbuddy/trash_20261023/</span>）：<span class="mono">TL2025_comparison.py</span>
+  （2×2 六方法曲线对比 + 1:1 对数，10×10）、<span class="mono">Lehane_comparison.py</span>（1×2，10×5）、
+  <span class="mono">Amaliahaven_comparison.py</span>（1×2 三桩 1:1 + 柱状）、<span class="mono">dataset_summary.py</span>
+  （单幅全数据汇总）。六方法正式口径：Koppejan α=0.70 / LCPC α=ICP-05 / de Boorder α=0.74 /
+  De Beer 不乘 α / T&amp;L2025 α=0.70 / 本文 χ=η=1 基线 α=0.70；输出 <span class="mono">2Output/05_工程应用/</span>，
+  指标 CSV 分列于 <span class="mono">0Data/generated/validation/</span>。
 </div>
 
 <footer>第三章图件索引 · 2026-10-22 · 路径相对仓库根 Code/</footer>

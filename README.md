@@ -110,6 +110,10 @@ python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关
 python 5_parameter_analysis/validate_zhang_phi_eta.py         # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
 
 python 3_apply/predict_qp.py                                 # T&L2025 双桩径演示（数据无出处，暂不入正式图）
+python 3_apply/TL2025_comparison.py                          # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
+python 3_apply/Lehane_comparison.py                          # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
+python 3_apply/Amaliahaven_comparison.py                     # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
+python 3_apply/dataset_summary.py                            # 图 11 全数据集 1:1 汇总（本文方法）
 python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖面（口径待统一，暂不入正式图）
 ```
 
@@ -129,8 +133,9 @@ python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
 | `04_标定与验证` | Zhang (2020)：φ′ 反演基线预测 + η 敏感性 | Fig_Zhang_phi_inversion、Fig_Zhang_eta_sensitivity（指标 CSV 移至 `0Data/generated/validation/`） |
+| `05_工程应用` | 多数据集 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_TL2025_comparison、Fig_Lehane_comparison、Fig_Amaliahaven_comparison、Fig_dataset_summary、Fig15 |
 
-当前正式图件共 **7 张**（图 1 ~ 图 7，图 6/7 由 `validate_zhang_phi_eta.py` 产出）。完整对照、逐图功能与公式索引见：
+当前正式图件共 **11 张**（图 1 ~ 图 7 + 工程应用四张，编号暂定、整章重排时统一）。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）
