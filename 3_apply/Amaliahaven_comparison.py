@@ -49,7 +49,7 @@ OUT_CSV = paths.generated("validation", "Amaliahaven_metrics.csv")
 ALPHA_NEN = P.ALPHA_NEN
 PILE_AA = ("P02", "P09", "P10")
 TAIL_FRAC = 0.35
-FONT_CN = FontProperties(family="SimSun", size=12)
+FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 PILE_COLORS = {"P02": "#1C4D8D", "P09": "#088395", "P10": "#C0504D"}
 
 

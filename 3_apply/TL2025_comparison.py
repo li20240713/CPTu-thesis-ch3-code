@@ -55,7 +55,7 @@ ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
 Z_RANGE = (3.0, 4.9)          # 与 predict_qp.py（Fig15）一致的应用窗
 STEP = 0.05
-FONT_CN = FontProperties(family="SimSun", size=12)
+FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
 # 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker
 METHODS = [

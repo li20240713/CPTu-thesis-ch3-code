@@ -45,7 +45,7 @@ PHI_BAND = (25.0, 40.0)          # 常用砂土内摩擦角范围（灰带）
 # 混排标签的非公式段只取列表首个字体，无 CJK 则豆腐块；见 2026-10-22 实测）。
 # 注意：只对含 $...$ 的图例使用；纯文本图例走默认字体链（TNR 优先），
 # 拉丁字母/数字才是 Times New Roman。
-LEGEND_CN = FontProperties(family=ps.FONT_CN, size=10)
+LEGEND_CN = FontProperties(family=ps.FONT_CN, size=10, math_fontfamily="stix")
 
 
 def main():
@@ -86,12 +86,16 @@ def main():
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
         xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"破坏区尺度因子 $\chi$")
+    # ⚠ 含中文的 label 必须显式 prop=LEGEND_CN：svg.fonttype='path' 导出时
+    # 文字转路径只解析单一字体文件（findfont 取 TNR 优先链首项），无中文字形
+    # 即成方框（2026-10-23 实测）；拉丁/数字放入 $\mathrm{}$ 走 STIX 正体。
     ax.legend(
         handles=[Line2D([], [], color=ps.PALETTE["navy"], lw=1.8,
-                        label="本文几何（Prandtl 对数螺旋）"),
-                 Patch(fc="#EDEDED", ec="none", label="常用范围（25°–40°）")],
+                        label=r"本文几何（$\mathrm{Prandtl}$ 对数螺旋）"),
+                 Patch(fc="#EDEDED", ec="none",
+                       label=r"常用范围（$25^{\circ}$–$40^{\circ}$）")],
         loc="upper left", bbox_to_anchor=(0.02, 0.90),
-        frameon=True, fontsize=10)
+        frameon=True, prop=LEGEND_CN)
     ps.label_panel(ax, "(a)")
 
     # ---------------- (b) 上下作用范围 ----------------

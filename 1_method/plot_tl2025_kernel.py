@@ -50,7 +50,7 @@ def main():
 
     ax.tick_params(axis="both", which="major", labelsize=12, width=1.5)
 
-    font_cn_legend = FontProperties(family="SimSun", size=12)
+    font_cn_legend = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
     legend = ax.legend(loc="upper right", frameon=True, fancybox=False,
                        edgecolor="black", facecolor="white", prop=font_cn_legend)
     legend.get_frame().set_linewidth(1.2)

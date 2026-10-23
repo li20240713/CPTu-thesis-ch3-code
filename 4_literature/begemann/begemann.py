@@ -76,7 +76,7 @@ def plot_begemann_combined(curves, dpi=300):
         spine.set_linewidth(1.5)
     ax_right.tick_params(axis="both", which="major", labelsize=12, width=1.5, pad=8)
 
-    font_cn_legend = FontProperties(family="SimSun", size=10)
+    font_cn_legend = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
     legend = ax_right.legend(loc="upper left", frameon=True, fancybox=False,
                              edgecolor="black", facecolor="white", prop=font_cn_legend)
     legend.get_frame().set_linewidth(1.5)

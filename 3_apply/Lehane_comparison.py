@@ -54,7 +54,7 @@ ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
 D_LEHANE = 0.102
 STEP = 0.05
-FONT_CN = FontProperties(family="SimSun", size=12)
+FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
 METHODS = [
     ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.5, "s"),

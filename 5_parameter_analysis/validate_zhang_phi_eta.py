@@ -67,7 +67,7 @@ ETA_BARS = [0.5, 1.0, 2.0]   # 图2(b) 柱状图的 η 档位
 ETA_SCAN = np.linspace(0.4, 3.0, 27)   # CSV 记录用的连续扫描
 STEP = 0.05
 
-FONT_CN = FontProperties(family="SimSun", size=12)
+FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
 
 def metrics(yt, yp):

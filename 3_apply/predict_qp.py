@@ -43,7 +43,7 @@ def run_visual_analysis(cases, qc_all, depth_all):
     }
 
     from matplotlib.font_manager import FontProperties
-    font_cn_legend = FontProperties(family="SimSun", size=12)
+    font_cn_legend = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
     for c, m_list in configs:
         ax = axes[c]

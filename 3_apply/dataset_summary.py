@@ -47,7 +47,7 @@ D_ZHANG = 0.4
 Z_RANGE_TL = (3.0, 4.9)
 TAIL_FRAC = 0.35
 PILE_AA = ("P02", "P09", "P10")
-FONT_CN = FontProperties(family="SimSun", size=12)
+FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
 # 数据集样式：label, 颜色, marker
 DATASETS_STYLE = {
