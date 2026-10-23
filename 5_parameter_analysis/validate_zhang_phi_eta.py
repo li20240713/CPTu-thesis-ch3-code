@@ -101,7 +101,7 @@ def style_profile_axes(ax):
 
 def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     """图 1：(a) qc + 反演 φ′；(b) η=1 预测 vs 实测。"""
-    fig, axs = ps.new_figure(11.0, 4.7, nrows=1, ncols=2)
+    fig, axs = ps.new_figure(10.0, 5.0, nrows=1, ncols=2)
 
     # ---------------- (a) 实测 qc + 反演 φ′（双 x 轴） ----------------
     ax = axs[0]
