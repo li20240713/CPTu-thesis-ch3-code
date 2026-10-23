@@ -112,12 +112,11 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     style_profile_axes(ax)
 
     ax2 = ax.twiny()
-    ax2.plot(phi, z_phi, "-", color=ps.PALETTE["teal"], lw=1.6,
+    ax2.plot(phi, z_phi, "--", color=ps.PALETTE["teal"], lw=1.5,
              label=r"反演 $\varphi'$")
     ax2.set_xlim(20, 45)
     ax2.set_xlabel(r"反演内摩擦角  $\varphi'$  ($^{\circ}$)", fontsize=12,
-                   fontname=ps.FONT_CN, labelpad=10,
-                   color=ps.PALETTE["teal"])
+                   fontname=ps.FONT_CN, labelpad=10)
     ax2.tick_params(axis="x", colors=ps.PALETTE["teal"], labelsize=12,
                     direction="out", width=1.5, length=6)
     for s in ax2.spines.values():
