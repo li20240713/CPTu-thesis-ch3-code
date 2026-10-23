@@ -45,7 +45,8 @@
 | 图 3 | `Fig03_UWA05_interface_friction.svg` | `01_文献分类/uwa05` | `4_literature/uwa05/uwa05.py` | UWA-05 砂土临界摩擦角 δf′–d50 关系 |
 | 图 4 | `Fig04_Hammer_sensing_developing_distance.svg` | `01_文献分类/hammer_2022` | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | Hammer (2022) 感知/发展距离示意 |
 | 图 5 | `Fig_Boussinesq_kernel.svg` | `02_本文卷积核` | `1_method/plot_boussinesq_kernel.py` | 本文核形状：(a) χ 尺度 (b) η 非对称 |
-| 图 6 | `Fig_Boussinesq_Zhang_validation.svg` | `04_标定与验证` | `5_parameter_analysis/boussinesq_validation.py` | Zhang (2020) 基线验证 + χ/η 扫描 |
+| 图 6 | `Fig_Zhang_phi_inversion.svg` | `04_标定与验证` | `5_parameter_analysis/validate_zhang_phi_eta.py` | Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测 |
+| 图 7 | `Fig_Zhang_eta_sensitivity.svg` | `04_标定与验证` | `5_parameter_analysis/validate_zhang_phi_eta.py` | η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状 |
 
 不计入正式编号的中间底稿（`2Output/00_卷积方法/`）：
 `1_Fig_BD2018_engineering_kernel.svg`、`2_Fig_BD2018_reproduction.svg`（`1_method/plot_bd2018_kernel.py`、`reproduce_bd2018.py`）、
@@ -77,10 +78,15 @@
 - **读数**：χ=1、D=0.4 m 时 `a_eff = 0.200 m`、窗口 ±0.840 m（±2.10 D）、半高宽 0.652 D、等效半宽 0.940 D。
 - **逻辑**：这张图是"核尺度由桩径而非锥径决定"的直接证据——旧核半高宽约 0.14 D，相差约 5 倍。
 
-### 图 6 · Zhang (2020) 基线验证
-- **功能**：(a) `qc` 剖面 + 本文 `qp(z)` 扫描 + 实测点；(b) χ 扫描；(c) η 扫描。
-- **基线（χ=η=1、α=0.70，59 点）**：RMSE = 1.02 MPa，bias = −0.17 MPa，R² = 0.378。
-- **读数**：χ 从 0.85 到 1.48，RMSE 仅 1.02→1.00（不敏感）；η 扫描最优撞上界 3.0（在补偿 α），故 η 必须在 α 确定后标定。
+### 图 6 · Zhang (2020) φ′ 反演与基线预测
+- **功能**：(a) 实测 `qc` 剖面 + 反演 φ′(z)（双 x 轴，Kulhawy–Mayne 1990，夹断 [25°,40°]，深度窗平滑 0.30 m）；(b) η=1、χ 由反演 φ′ 的预测曲线 vs 实测点。
+- **基线（η=1、α=0.70，59 点）**：φ′ = 25.2–38.2°（γ′=17 kN/m³，均值 32.3°）→ χ = 0.86–1.37；RMSE = 1.014 MPa，bias = −0.200 MPa，R² = 0.368（1−SS_res/SS_tot）。
+- **读数**：预测曲线逐深度独立加权平均、非拟合；η=1 的无参数基线即可跟随实测起伏。
+
+### 图 7 · Zhang (2020) η 敏感性
+- **功能**：(a) η=1 预测线 + η∈[0.5,2] 预测包络条带 + 实测点；(b) η = 0.5/1/2 三档的 RMSE（左轴）与判定系数（右轴）柱状。
+- **指标**：η=0.5/1/2 → RMSE 1.071/1.014/0.926 MPa，R² 0.295/0.368/0.473。
+- **读数**：RMSE 随 η 单调下降、无内部极小——本数据集为同一根桩连续贯入记录（非独立样本），**无法在场地内部标定 η**；η 标定须用离散桩端数据集（Amaliahaven 三桩）。
 
 ---
 
@@ -88,12 +94,12 @@
 
 ```
 图1 土分类 ─┐
-图2 α 传统 ─┼─> 图5 本文核（χ、η 的定义与量级）─> 图6 基线验证（χ/η 敏感性）
+图2 α 传统 ─┼─> 图5 本文核（χ、η 的定义与量级）─> 图6–7 Zhang 验证（φ′ 反演 + η 敏感性）
 图3 机制 ───┤
 图4 锥尺度边界 ┘（说明为何不可直接搬用 d_s/d_d）
 ```
 
-一句话：**图 1–4 立"为什么这样折减、尺度该多大"，图 5 给核，图 6 给误差。**
+一句话：**图 1–4 立"为什么这样折减、尺度该多大"，图 5 给核，图 6–7 给误差与参数敏感性。**
 
 ---
 
@@ -106,7 +112,7 @@
 | `4_literature/uwa05/uwa05.py` | 图 3 |
 | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | 图 4 |
 | `1_method/plot_boussinesq_kernel.py` | 图 5 |
-| `5_parameter_analysis/boussinesq_validation.py` | 图 6 + `Boussinesq_Zhang_metrics.csv` |
+| `5_parameter_analysis/validate_zhang_phi_eta.py` | 图 6、图 7 + `Zhang_phi_eta_metrics.csv` |
 | `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py`、`reproduce_bd2018.py` | `00_卷积方法/` 中间底稿 |
 
 核心算法库（非单独成图）：`methods/proposed.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、

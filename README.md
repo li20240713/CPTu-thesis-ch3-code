@@ -107,7 +107,7 @@ python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # �
 
 python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
 python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
-python 5_parameter_analysis/boussinesq_validation.py         # 图 6  Zhang 基线验证 + χ/η 扫描
+python 5_parameter_analysis/validate_zhang_phi_eta.py         # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
 
 python 3_apply/predict_qp.py                                 # T&L2025 双桩径演示（数据无出处，暂不入正式图）
 python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖面（口径待统一，暂不入正式图）
@@ -128,9 +128,9 @@ python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖�
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
-| `04_标定与验证` | Zhang (2020) 基线验证 + χ/η 扫描 | Fig_Boussinesq_Zhang_validation（指标 CSV 移至 `0Data/generated/validation/`） |
+| `04_标定与验证` | Zhang (2020)：φ′ 反演基线预测 + η 敏感性 | Fig_Zhang_phi_inversion、Fig_Zhang_eta_sensitivity（指标 CSV 移至 `0Data/generated/validation/`） |
 
-当前正式图件共 **6 张**（图 1 ~ 图 6）。完整对照、逐图功能与公式索引见：
+当前正式图件共 **7 张**（图 1 ~ 图 7，图 6/7 由 `validate_zhang_phi_eta.py` 产出）。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）

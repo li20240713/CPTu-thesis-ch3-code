@@ -413,7 +413,8 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
   <tr><td class="center">图 3</td><td><span class="mono">Fig03_UWA05_interface_friction.svg</span></td><td>01_文献分类/uwa05</td><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>UWA-05 砂土临界摩擦角 δf′–d50 关系</td></tr>
   <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
   <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
-  <tr><td class="center">图 6</td><td><span class="mono">Fig_Boussinesq_Zhang_validation.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>Zhang (2020) 基线验证 + χ/η 扫描</td></tr>
+  <tr><td class="center">图 6</td><td><span class="mono">Fig_Zhang_phi_inversion.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测</td></tr>
+  <tr><td class="center">图 7</td><td><span class="mono">Fig_Zhang_eta_sensitivity.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状</td></tr>
 </table>
 
 <p>不计入正式编号的中间底稿（<span class="mono">2Output/00_卷积方法/</span>）：B&amp;D2018 工程核与 Fig.5 复现、T&amp;L2025 对照核曲线。
@@ -465,11 +466,20 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
 </div>
 
 <div class="card">
-  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) 基线验证</span><span class="fig-tag">5_parameter_analysis/boussinesq_validation.py</span></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) φ′ 反演与基线预测</span><span class="fig-tag">5_parameter_analysis/validate_zhang_phi_eta.py</span></div>
   <div class="body">
-    <p class="kv"><span class="k">功能</span><span class="v">(a) <span class="mono">qc</span> 剖面 + 本文 <span class="mono">qp(z)</span> 扫描 + 实测点；(b) χ 扫描；(c) η 扫描。</span></p>
-    <p class="kv"><span class="k">基线</span><span class="v">χ=η=1、α=0.70，59 点：<b>RMSE = 1.01 MPa，bias = −0.17 MPa，R² = 0.397</b>。</span></p>
-    <p class="kv"><span class="k">读数</span><span class="v">χ 从 0.85 到 1.48，RMSE 仅 1.02→1.00（不敏感）；η 扫描最优撞上界 3.0（在补偿 α），故 η 必须在 α 确定后标定。</span></p>
+    <p class="kv"><span class="k">功能</span><span class="v">(a) 实测 <span class="mono">qc</span> 剖面 + 反演 φ′(z)（双 x 轴，Kulhawy–Mayne 1990，夹断 [25°,40°]，深度窗平滑 0.30 m）；(b) η=1、χ 由反演 φ′ 的预测曲线 vs 实测点。</span></p>
+    <p class="kv"><span class="k">基线</span><span class="v">η=1、α=0.70，59 点：φ′ = 25.2–38.2°（γ′=17 kN/m³，均值 32.3°）→ χ = 0.86–1.37；<b>RMSE = 1.014 MPa，bias = −0.200 MPa，R² = 0.368</b>（1−SS<sub>res</sub>/SS<sub>tot</sub>）。</span></p>
+    <p class="kv"><span class="k">读数</span><span class="v">预测曲线逐深度独立加权平均、非拟合；η=1 的无参数基线即可跟随实测起伏。</span></p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 7</span><span class="fig-title">Zhang (2020) η 敏感性</span><span class="fig-tag">5_parameter_analysis/validate_zhang_phi_eta.py</span></div>
+  <div class="body">
+    <p class="kv"><span class="k">功能</span><span class="v">(a) η=1 预测线 + η∈[0.5,2] 预测包络条带 + 实测点；(b) η = 0.5/1/2 三档的 RMSE（左轴）与判定系数（右轴）柱状。</span></p>
+    <p class="kv"><span class="k">指标</span><span class="v">η=0.5/1/2 → RMSE 1.071/1.014/0.926 MPa，R² 0.295/0.368/0.473。</span></p>
+    <p class="kv"><span class="k">读数</span><span class="v">RMSE 随 η 单调下降、无内部极小——本数据集为同一根桩连续贯入记录（非独立样本），<b>无法在场地内部标定 η</b>；η 标定须用离散桩端数据集（Amaliahaven 三桩）。</span></p>
   </div>
 </div>
 
@@ -477,12 +487,12 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
 <h2 class="sec" id="logic">3. 图间逻辑关系</h2>
 
 <div class="flow">
-  <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6 给误差</div>
+  <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6–7 给误差与敏感性</div>
   <div class="steps">
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">1</span><div class="txt"><div class="t">土分类与经验折减（图 1、2、3）</div><div class="d">说明 qc→qp 需要折减，以及折减系数的历史来源与机制依据</div></div></div>
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——因此 η 必须自行标定</div></div></div>
     <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、η 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线验证与参数敏感性（图 6）</div><div class="d">无参数基线给出误差，χ/η 扫描说明 χ 可固定、η 待 α 确定后标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线预测与 η 敏感性（图 6–7）</div><div class="d">CPT 反演 φ′ → χ 的基线预测给出误差，η 扫描无内部极小 → 须用离散桩端数据集标定</div></div></div>
   </div>
 </div>
 
@@ -496,7 +506,7 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
   <tr><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>图 3</td></tr>
   <tr><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>图 4</td></tr>
   <tr><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>图 5</td></tr>
-  <tr><td><span class="mono">5_parameter_analysis/boussinesq_validation.py</span></td><td>图 6 + <span class="mono">Boussinesq_Zhang_metrics.csv</span></td></tr>
+  <tr><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>图 6、图 7 + <span class="mono">Zhang_phi_eta_metrics.csv</span></td></tr>
   <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
@@ -525,6 +535,11 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
   ② <span class="mono">Fig_chi_phi.svg</span> 版式修订：变量字母改斜体、删除旧四点表对照线、图例避让面板标号。
   ③ (b) 改版：删除横向延伸 L/D（核只沿深度加权），改画上/下作用范围（纵轴距桩端距离，
   向下为正；上侧 <span class="mono">η·d_d</span> 为待标定示意带 η∈[0.5,1.5]）。
+  ④ 接入 CPT 反演 φ′（<span class="mono">methods/phi_cpt.py</span>，Kulhawy–Mayne 1990）；原
+  <span class="mono">Fig_Boussinesq_Zhang_validation</span>（三合一基线+χ/η 扫描）整图与脚本
+  <span class="mono">boussinesq_validation.py</span> 废弃移出（存档 <span class="mono">.workbuddy/trash_20261023/</span>），
+  由图 6（φ′ 反演与基线预测）与图 7（η 敏感性，<span class="mono">validate_zhang_phi_eta.py</span>）接替；
+  指标 CSV 改为 <span class="mono">Zhang_phi_eta_metrics.csv</span>（R² 口径改 1−SS<sub>res</sub>/SS<sub>tot</sub>）。
 </div>
 
 <footer>第三章图件索引 · 2026-10-22 · 路径相对仓库根 Code/</footer>
