@@ -127,6 +127,10 @@
 - **χ(φ) 关系图** `Fig_chi_phi.svg`（`1_method/plot_chi_phi.py`）：χ = d_d(φ)/d_d(30°)，
   几何单一真相源 `methods/prandtl.py`。原硬编码四点表因重复计入楔形深 h 已废弃，
   **图中不再画其对照线**（2026-10-22 删）；变量字母一律斜体（mathtext，中文走 SimSun）。
+  (b) 2026-10-23 改版：不再画横向延伸 L/D（核只沿深度加权，横向尺寸与 1D 卷积无关），
+  改画**上/下作用范围**——纵轴为距桩端的距离（向下为正，0=桩端），
+  下侧发展距离 d_d/D（= ξ_max·a_eff，理论）与上侧感知距离 η·d_d/D（η=1 基线，
+  η∈[0.5,1.5] 仅为待标定示意带）。
   数据表 → `0Data/generated/method_geometry/chi_phi_table.csv`。
 - **多数据集对比** `Fig_dataset_comparison.svg`（`5_parameter_analysis/dataset_comparison.py`）：
   T&L2025 双桩径 / Lehane 1994 / Amaliahaven（P02/P09/P10）+ Zhang 2020 的 1:1 散点与指标表。

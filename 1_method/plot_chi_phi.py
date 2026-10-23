@@ -6,7 +6,9 @@
 
 面板：
     (a) χ(φ) 连续曲线（本文几何，Prandtl 对数螺旋），标注 φ = 25/30/35/40° 取值
-    (b) χ 的几何依据：破坏区竖向深度 d_d/D 与水平延伸 L/D 随 φ 的变化
+    (b) 核的上下作用范围：下侧发展距离 d_d/D 与上侧感知距离 η·d_d/D 随 φ 的变化。
+        纵轴为距桩端的距离（向下为正，0 = 桩端），故上侧落在负半轴。
+        ⚠ 横向（水平）延伸 L/D 不再画出：核只沿深度方向加权，与横向尺寸无关。
 
 输出
     图  2Output/02_本文卷积核/Fig_chi_phi.svg
@@ -92,26 +94,42 @@ def main():
         frameon=True, fontsize=10)
     ps.label_panel(ax, "(a)")
 
-    # ---------------- (b) 破坏区尺寸 ----------------
+    # ---------------- (b) 上下作用范围 ----------------
     ax = axs[1]
+    # 下侧（developing）：截断距离 ≡ d_d，由 Prandtl 机构唯一给出
+    # 上侧（sensing）：= η·d_d，η 无解析解，待实测标定；此处画 η=1 基线与
+    # η ∈ [0.5, 1.5] 的示意带（仅为可能取值范围，不是标定结果）
+    ax.fill_between(PHI_SHOW, -1.5 * d_d, -0.5 * d_d,
+                    color=ps.PALETTE["teal"], alpha=0.15, lw=0,
+                    label=r"上侧范围（$\eta=0.5\sim1.5$，待标定）")
     ax.plot(PHI_SHOW, d_d, "-", color=ps.PALETTE["navy"], lw=1.8,
-            label=r"$d_d/D$（竖向深度）")
-    ax.plot(PHI_SHOW, L_h, "--", color=ps.PALETTE["teal"], lw=1.6,
-            label=r"$L/D$（水平延伸）")
+            label=r"下侧发展距离  $d_d/D$")
+    ax.plot(PHI_SHOW, -d_d, "--", color=ps.PALETTE["teal"], lw=1.6,
+            label=r"上侧感知距离  $\eta d_d/D$（$\eta=1$）")
+    ax.axhline(0.0, color="black", lw=1.2, zorder=3)
     for p in PHI_MARK:
-        g = PR.spiral_geometry(p)
-        ax.plot([p], [g["d_max"]], "o", color=ps.PALETTE["navy"], ms=5.5)
+        ax.plot([p], [PR.d_developing(p)], "o", color=ps.PALETTE["navy"],
+                ms=5.5, zorder=5)
     ax.annotate(rf"$d_d={PR.d_developing(30.0):.2f}D$",
                 xy=(30.0, PR.d_developing(30.0)),
-                xytext=(20.8, 2.55), fontsize=10,
+                xytext=(20.6, 2.75), fontsize=10,
                 arrowprops=dict(arrowstyle="->", lw=0.9,
                                 color=ps.PALETTE["grey"]))
+    # 注：y 轴已反转（向下为正），故 transAxes 的"上"= 桩端以上
+    ax.text(0.40, 0.96, "桩端以上（感知距离）", transform=ax.transAxes,
+            fontsize=10, fontname=ps.FONT_CN, ha="center", va="top",
+            color=ps.PALETTE["teal"])
+    ax.text(0.40, 0.04, "桩端以下（发展距离）", transform=ax.transAxes,
+            fontsize=10, fontname=ps.FONT_CN, ha="center", va="bottom",
+            color=ps.PALETTE["navy"])
+    ax.text(0.02, 0.425, "桩端", transform=ax.transAxes, fontsize=10,
+            fontname=ps.FONT_CN, ha="left", va="bottom")
 
     ax.set_xlim(20.0, 45.0)
-    ax.set_ylim(0.0, 4.4)
+    ax.set_ylim(-4.6, 3.3)
     ps.apply_base_style(
-        ax, invert_y=False, add_tip_label=False,
-        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"破坏区尺寸 / $D$")
+        ax, invert_y=True, add_tip_label=False,
+        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"距桩端的距离 / $D$")
     ax.legend(loc="upper left", bbox_to_anchor=(0.02, 0.90),
               frameon=True, fontsize=10, prop=LEGEND_CN)
     ps.label_panel(ax, "(b)")
