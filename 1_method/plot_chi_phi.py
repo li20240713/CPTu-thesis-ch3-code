@@ -105,7 +105,7 @@ def main():
     ax.plot(PHI_SHOW, d_d, "-", color=ps.PALETTE["navy"], lw=1.8,
             label=r"下侧发展距离  $d_d/D$")
     ax.plot(PHI_SHOW, -d_d, "--", color=ps.PALETTE["teal"], lw=1.6,
-            label=r"上侧感知距离  $\eta d_d/D$（$\eta=1$）")
+            label=r"上侧感知距离  $\eta d_d/D$")
     ax.axhline(0.0, color="black", lw=1.2, zorder=3)
     for p in PHI_MARK:
         ax.plot([p], [PR.d_developing(p)], "o", color=ps.PALETTE["navy"],
@@ -129,7 +129,7 @@ def main():
     ax.set_ylim(-4.6, 3.3)
     ps.apply_base_style(
         ax, invert_y=True, add_tip_label=False,
-        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"距桩端的距离 / $D$")
+        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel="归一化距离")
     ax.legend(loc="upper left", bbox_to_anchor=(0.02, 0.90),
               frameon=True, fontsize=10, prop=LEGEND_CN)
     ps.label_panel(ax, "(b)")

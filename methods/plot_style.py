@@ -100,7 +100,12 @@ def set_style() -> None:
     # 不经回退链，避免整段只取首个字体导致的中文缺字(豆腐块)。
     rcParams["font.family"] = [FONT_EN, FONT_CN]
     rcParams["font.serif"] = [FONT_EN, FONT_CN]
-    rcParams["mathtext.fontset"] = "stix"   # 数学公式用 Times 风格
+    # 数学公式也用 Times New Roman（2026-10-23 用户要求；stix 虽为 Times 风格
+    # 但与 TNR 字形有差异）。TNR 斜体含希腊字母，φ/χ/η 等实测无缺字。
+    rcParams["mathtext.fontset"] = "custom"
+    rcParams["mathtext.rm"] = FONT_EN
+    rcParams["mathtext.it"] = FONT_EN + ":italic"
+    rcParams["mathtext.bf"] = FONT_EN + ":bold"
     rcParams["font.size"] = 11
     rcParams["axes.titlesize"] = 12
     rcParams["axes.labelsize"] = 11
