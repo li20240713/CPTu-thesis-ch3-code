@@ -374,17 +374,33 @@ $$q_{c,\mathrm{avg}}(z_{\mathrm{tip}})=\frac{\int q_c(z)\,w(z-z_{\mathrm{tip}})\
 
 <h3 class="stage"><span class="badge" style="background:var(--navy)">1</span> 影响尺度 <span class="desc">由桩径 D 决定，不再用锥径 d_c</span></h3>
 <div class="math-block">
-$$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧}),\qquad a_s=\eta\,a_{\mathrm{eff}}\ (\text{上侧})$$
+$$a_{\mathrm{eff}}=\chi\,\frac{D}{2}\ (\text{下侧，一级尺度}),\qquad a_{s}=\eta\,a_{\mathrm{eff}}\ (\text{上侧})$$
+</div>
+<p>一级尺度由 <b>Prandtl</b> 机构锚定：记滑裂面最大竖向深度为 <span class="mono">d_d^P(φ)</span>，则
+<span class="mono">a_eff(φ) ≡ d_d^P(φ)/ξ_max</span>，其中 <span class="mono">ξ_max ≡ 2·d_d^P(30°)/D = 3.17</span>
+由"φ=30°（中密砂）时 <span class="mono">a_eff = D/2</span>"这一锚定条件确定为常数。
+尺度因子 <span class="mono">χ(φ) = a_eff(φ)/a_eff(30°)</span>；因 a_eff 与 d_d^P 只差常数，
+<span class="mono">χ</span> 亦可写成深度比 <span class="mono">d_d^P(φ)/d_d^P(30°)</span>，二者恒等。</p>
+<p>由此派生两侧影响距离（字母对称，且就是窗口的两个端点）：</p>
+<div class="math-block">
+$$d_{d}=\xi_{\max}a_{\mathrm{eff}}=1.585\,\chi\,D\ (\text{下侧，发展距离}),\qquad d_{s}=\eta\,d_{d}\ (\text{上侧，感知距离})$$
 </div>
 
 <h3 class="stage"><span class="badge" style="background:var(--navy-2)">2</span> Boussinesq 权重 <span class="desc">圆盘均布载荷轴线应力严格解，指数 3/2 来自弹性力学</span></h3>
 <div class="math-block">
-$$w(\xi)=1-\left[1+\xi^{-2}\right]^{-3/2}=1-\left(\frac{\xi^{2}}{1+\xi^{2}}\right)^{3/2},\qquad \xi=\frac{|z-z_{\mathrm{tip}}|}{a}$$
+$$w(z-z_{\mathrm{tip}})=
+\begin{cases}
+1-\left[\dfrac{(z-z_{\mathrm{tip}})^{2}}{(z-z_{\mathrm{tip}})^{2}+(d_{d}/\xi_{\max})^{2}}\right]^{3/2}, & z\ge z_{\mathrm{tip}}\ (\text{下侧})\\[12pt]
+1-\left[\dfrac{(z_{\mathrm{tip}}-z)^{2}}{(z_{\mathrm{tip}}-z)^{2}+(d_{s}/\xi_{\max})^{2}}\right]^{3/2}, & z\lt z_{\mathrm{tip}}\ (\text{上侧})
+\end{cases}$$
 </div>
+<p>权重写成<b>分段形式</b>，不必再引入中间量 <span class="mono">ξ</span> 与 <span class="mono">a</span>：分母就是两侧距离除以 <span class="mono">ξ_max</span> 得到的圆盘半径 <span class="mono">a_eff = d_d/ξ_max = χ·D/2</span>、<span class="mono">a_s = d_s/ξ_max = η·χ·D/2</span>。⚠ <span class="mono">d_d</span> 与 <span class="mono">a_eff</span> 恒差 <span class="mono">ξ_max = 3.17</span> 倍，<b>不可互换</b>：<span class="mono">d_d</span> 回答"影响多深"，<span class="mono">a_eff</span> 回答"等效圆盘多大半径"。</p>
+<p><b>层级</b>：Prandtl 机构 → 一级尺度 <span class="mono">a_eff</span> → <span class="mono">χ = a_eff(φ)/a_eff(30°)</span> → 派生距离 <span class="mono">d_d = ξ_max·a_eff</span>、<span class="mono">d_s = η·d_d</span>。</p>
 
 <h3 class="stage"><span class="badge" style="background:var(--teal)">3</span> 截断 <span class="desc">Prandtl 机构，φ=30° 给出 ξ_max=3.17</span></h3>
 <div class="math-block">
-$$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
+$$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
+<p>窗口端点就是两个距离本身。<span class="mono">ξ_max = 3.17</span> 只作为"距离 / 圆盘半径"的换算比出现（<span class="mono">d_d = ξ_max·a_eff</span>），由锚定条件 <span class="mono">a_eff(30°) = D/2</span> 确定，与 φ 无关，不再单独决定截断。</p>
 </div>
 
 <h3 class="stage"><span class="badge" style="background:var(--stage-4)">4</span> 加权平均与折减</h3>
@@ -392,9 +408,9 @@ $$|z-z_{\mathrm{tip}}|\le \xi_{\max}\,a,\qquad \xi_{\max}=3.17$$
 
 <table>
   <tr><th>参数</th><th>含义</th><th>取值</th><th>来源</th></tr>
-  <tr><td class="center"><span class="mono">χ</span></td><td>破坏区尺度因子</td><td>基线 1.0，区间 [0.85, 1.48]</td><td>Prandtl 机构：χ = d_d(φ)/d_d(30°)，d_d(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48</td></tr>
+  <tr><td class="center"><span class="mono">χ</span></td><td>尺度因子</td><td>基线 1.0，区间 [0.85, 1.48]</td><td>Prandtl 机构：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48</td></tr>
   <tr><td class="center"><span class="mono">η</span></td><td>上/下侧尺度比</td><td>基线 1.0，待标定</td><td>上侧为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异</td></tr>
-  <tr><td class="center"><span class="mono">ξ_max</span></td><td>截断位置</td><td>固定 3.17</td><td>= d_d(30°)/a_eff，对 φ 不变；钝感</td></tr>
+  <tr><td class="center"><span class="mono">ξ_max</span></td><td>距离 / 半径之比</td><td>固定 3.17</td><td>由锚定 a_eff(30°)=D/2 确定：ξ_max ≡ 2·d_d^P(30°)/D = d_d/a_eff，与 φ 无关</td></tr>
   <tr><td class="center"><span class="mono">α</span></td><td>端阻折减</td><td>0.70</td><td>NEN 9997-1 打入桩</td></tr>
 </table>
 

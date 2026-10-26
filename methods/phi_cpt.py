@@ -93,7 +93,8 @@ def _moving_average(z, y, window):
     return np.array([np.mean(y[a:b]) for a, b in zip(lo, hi)])
 
 
-def phi_from_cpt(depth, qc_mpa, smooth_window=0.30, clip=True, **sigma_kw):
+def phi_from_cpt(depth, qc_mpa, smooth_window=0.30, clip=True,
+                 sigma_v=None, **sigma_kw):
     """由 qc 剖面反演 φ′(z)。
 
     参数
@@ -101,9 +102,14 @@ def phi_from_cpt(depth, qc_mpa, smooth_window=0.30, clip=True, **sigma_kw):
     depth, qc_mpa : CPT 深度（m）与锥尖阻力（MPa）。
     smooth_window : φ′ 的深度窗平滑宽度（m）。qc 逐点噪声会经 log 放大成 χ 的
                     抖动，进而让核窗口长度逐点跳变，故默认平滑 0.30 m。
-                    传 None 则不平滑。
+                    传 None 则不平滑。⚠ 单位须与 depth 一致：离心机数据用模型
+                    尺度（mm 级）时应相应改小，如 depth 为 z/B·B 时取 ~2B。
     clip          : 是否夹断于 PHI_CLIP。
+    sigma_v       : 直接给定 σ′ᵥ 数组（kPa）。用于数据自带 σ′ᵥ 的情形
+                    （如离心机 CPT 数据集给出逐点 σ′ᵥ）。给定时忽略 sigma_kw。
     **sigma_kw    : 传给 sigma_v_eff（gamma_eff / zw / gamma / gamma_sat）。
+                    离心机数据可传 `gamma_eff = γ′·N_g`（原型应力，kN/m³），
+                    depth 用模型尺度，二者相乘即得原型 σ′ᵥ。
 
     返回 (z, phi_raw, phi)：排序后的深度、未夹断 φ′、夹断（并平滑）后的 φ′。
     """
@@ -114,20 +120,31 @@ def phi_from_cpt(depth, qc_mpa, smooth_window=0.30, clip=True, **sigma_kw):
     idx = np.argsort(z)
     z, q = z[idx], q[idx]
 
-    sv = sigma_v_eff(z, **sigma_kw)
+    if sigma_v is not None:
+        sv = np.real(np.asarray(sigma_v, dtype=float)).ravel()
+        if sv.size != z.size:                     # 长度不齐时按最短截断
+            n = min(sv.size, z.size)
+            z, q, sv = z[:n], q[:n], sv[:n]
+        sv = np.where(np.isfinite(sv), sv, np.nan)
+        ok = np.isfinite(sv)
+        z, q, sv = z[ok], q[ok], sv[ok]
+        sv = np.clip(sv, SIGMA_FLOOR, None)
+    else:
+        sv = sigma_v_eff(z, **sigma_kw)
+
     phi_raw = phi_kulhawy_mayne(q * 1000.0, sv, clip=False)
     phi = np.clip(phi_raw, *PHI_CLIP) if clip else phi_raw.copy()
     phi = _moving_average(z, phi, smooth_window)
     return z, phi_raw, phi
 
 
-def chi_profile(depth, qc_mpa, smooth_window=0.30, **sigma_kw):
+def chi_profile(depth, qc_mpa, smooth_window=0.30, sigma_v=None, **sigma_kw):
     """由 qc 剖面给 χ(z)（已夹断于 CHI_BOUNDS）。
 
     返回 (z, phi, chi)。
     """
     z, _raw, phi = phi_from_cpt(depth, qc_mpa, smooth_window=smooth_window,
-                                **sigma_kw)
+                                sigma_v=sigma_v, **sigma_kw)
     chi = np.array([chi_from_phi(p) for p in phi])
     return z, phi, chi
 

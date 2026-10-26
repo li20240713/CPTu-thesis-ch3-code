@@ -39,14 +39,28 @@ d_d = 滑裂面（螺旋段）的最大竖向深度，用 dy/dθ = 0 解出
 末端的绝对深度是 r₁·sin(45° − φ/2)，不再是 h 加它。φ=30° 时正确值
 d_d = 1.585D，错误算法给 2.104D（偏大 33%）。
 
-锚定
-----
-χ 定义为相对 φ=30°（中密砂）的比值：
+尺度层级（2026-10-25 定：Prandtl → a_eff → χ → d_d / d_s）
+----------------------------------------------------------
+1. 本模块（Prandtl 机构）**唯一"直给"的几何量**是滑裂面最大竖向深度
+   d_d^P(φ)（破坏区深度），见 `d_developing`。
 
-    χ(φ) = d_d(φ) / d_d(30°)
+2. 锚定出等效影响尺度（Boussinesq 圆盘半径）——本文的**一级尺度量**：
 
-于是 χ(30°) = 1，a_eff(30°) = D/2，且 ξ_max = d_d/a_eff = 2·d_d(30°)/D
-为**与 φ 无关的常数**（≈3.17）——截断永远发生在同样的 a_eff 倍数处。
+       a_eff(φ) ≡ d_d^P(φ) / ξ_max,      ξ_max ≡ 2·d_d^P(30°)/B = 3.1706
+
+   ξ_max 由"φ=30°（中密砂）时 a_eff = B/2"这一锚定条件确定为**常数**，
+   故 a_eff(30°) = D/2。见 `a_eff_from_phi`。
+
+3. χ 定义为 a_eff 的归一化比：
+
+       χ(φ) = a_eff(φ) / a_eff(30°) = d_d^P(φ) / d_d^P(30°)
+
+   （用深度还是用半径归一结果相同，二者恒差常数 ξ_max。）于是 χ(30°) = 1，
+   且 ξ_max = d_d/a_eff 为**与 φ 无关的常数**——截断永远发生在同样的
+   a_eff 倍数处。
+
+4. 距离层级（派生）：下侧发展距离 d_d = ξ_max·a_eff = d_d^P（即破坏区深度
+   本身，也是窗口下界）；上侧感知距离 d_s = η·d_d（η 无解析解，须实测标定）。
 """
 from __future__ import annotations
 
@@ -107,18 +121,36 @@ def spiral_geometry(phi_deg, B=1.0, n=4001):
 
 
 def d_developing(phi_deg, B=1.0):
-    """下侧（developing）破坏深度 d_d，单位与 B 一致。"""
+    """Prandtl 机构直给的破坏区深度 d_d^P(φ)（滑裂面最大竖向深度）。
+
+    单位与 B 一致。这是本模块唯一的一级几何量；a_eff 由它除以 ξ_max 得到，
+    χ 由它的比值（≡ a_eff 的比值）得到。
+    """
     return spiral_geometry(phi_deg, B)["d_max"]
 
 
-def chi_from_phi(phi_deg, ref_phi=REF_PHI, phi_range=PHI_RANGE):
-    """χ(φ) = d_d(φ) / d_d(ref_phi)，在 phi_range 内线性插值、区间外夹断。
+# ---- 锚定常数：由 a_eff(30°) = B/2 确定的「距离 / 半径」之比 ----
+XI_MAX = 2.0 * d_developing(REF_PHI)      # ≈ 3.1706，与 φ 无关
 
-    χ = 1 对应 ref_phi（默认 30°），即 a_eff = D/2。
+
+def a_eff_from_phi(phi_deg, B=1.0):
+    """本文一级尺度量 a_eff(φ) = d_d^P(φ) / ξ_max（等效影响半径）。
+
+    锚定：a_eff(30°) = B/2（中密砂基准）。χ(φ) 即 a_eff(φ)/a_eff(30°)。
+    """
+    return d_developing(phi_deg, B) / XI_MAX
+
+
+def chi_from_phi(phi_deg, ref_phi=REF_PHI, phi_range=PHI_RANGE):
+    """χ(φ) = a_eff(φ)/a_eff(ref_phi) = d_d^P(φ)/d_d^P(ref_phi)。
+
+    两种写法等价（a_eff 与 d_d^P 恒差常数 ξ_max），实现按 a_eff 书写以体现
+    层级。在 phi_range 内线性插值、区间外夹断；χ = 1 对应 ref_phi（默认 30°），
+    即 a_eff = D/2。
     """
     grid = np.linspace(phi_range[0], phi_range[1], 251)
-    ref = d_developing(ref_phi)
-    chis = np.array([d_developing(p) / ref for p in grid])
+    ref = a_eff_from_phi(ref_phi)
+    chis = np.array([a_eff_from_phi(p) / ref for p in grid])
     return float(np.clip(np.interp(float(phi_deg), grid, chis),
                          chis[0], chis[-1]))
 
@@ -126,21 +158,28 @@ def chi_from_phi(phi_deg, ref_phi=REF_PHI, phi_range=PHI_RANGE):
 def phi_from_chi(chi, ref_phi=REF_PHI, phi_range=PHI_RANGE):
     """χ → φ 反查（用于给定 χ 时说明对应的内摩擦角）。"""
     grid = np.linspace(phi_range[0], phi_range[1], 251)
-    ref = d_developing(ref_phi)
-    chis = np.array([d_developing(p) / ref for p in grid])
+    ref = a_eff_from_phi(ref_phi)
+    chis = np.array([a_eff_from_phi(p) / ref for p in grid])
     return float(np.interp(float(chi), chis, grid))
 
 
-def xi_max_from_phi(phi_deg, ref_phi=REF_PHI):
-    """截断位置 ξ_max = d_d / a_eff。
+def xi_max_from_phi(phi_deg=None, ref_phi=REF_PHI):
+    """截断位置 ξ_max = d_d / a_eff（距离与等效半径之比）。
 
-    由 χ 的归一化定义，该值与 φ 无关（≡ 2·d_d(ref_phi)/D）。
+    由锚定定义该值**与 φ 无关**，恒为 2·d_d^P(ref_phi)/B ≈ 3.1706
+    （≡ d_d^P(30°)/(D/2)）。形参 phi_deg 仅为兼容旧调用保留，不参与计算。
+
+    ⚠ 旧实现误写为 2·d_d^P(ref)/χ(φ)，在 φ≠30° 时会给出 2.14–3.73 的错误值，
+    与"ξ_max 与 φ 无关"的声明自相矛盾，已修正。
     """
-    return float(2.0 * d_developing(ref_phi) / chi_from_phi(phi_deg, ref_phi))
+    return float(2.0 * d_developing(ref_phi))
 
 
 def chi_table(phi_deg_list, ref_phi=REF_PHI):
-    """批量给 (φ, χ, d_d/D) 表，便于写论文正文。"""
+    """批量给 (φ, χ, d_d^P/B, a_eff/B) 表，便于写论文正文。
+
+    ⚠ 旧版第三列误为 χ²（d_d 比值再乘 χ），已修正为 d_d^P/B。
+    """
     return [(float(p), chi_from_phi(p, ref_phi),
-             d_developing(p) / d_developing(ref_phi) * chi_from_phi(p, ref_phi))
+             d_developing(p), a_eff_from_phi(p))
             for p in phi_deg_list]

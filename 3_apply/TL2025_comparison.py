@@ -55,7 +55,11 @@ ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
 Z_RANGE = (3.0, 4.9)          # 与 predict_qp.py（Fig15）一致的应用窗
 STEP = 0.05
-FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
+FONT_CN = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
+
+LOG_LIM = (1.0, 100.0)          # 1:1 面板两轴统一范围（从 10^0=1 到 100）
+LOG_TICKS_X = [1.0, 10.0, 100.0]
+LOG_TICKS_Y = [1.0, 10.0, 100.0]
 
 # 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker
 METHODS = [
@@ -126,68 +130,73 @@ def load_tl2025():
 
 # ---------------------------------------------------------------- 绘图层
 def style_profile_axes(ax):
-    ax.set_ylabel(r"深度  $z$  ($\mathrm{m}$)", fontsize=12,
+    ax.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
 
 
-def panel_curves(ax, z, qc, zm, qm, D, marker):
-    """曲线对比面板：qc 灰线 + 六方法 + 实测点。"""
-    ax.plot(qc, z, color="#BFBFBF", lw=1.0, label=r"实测 $q_c$", zorder=1)
+def panel_curves(ax, z, qc, zm, qm, D, marker, tag):
+    """曲线对比面板：qc 蓝实线 + 六方法（线型+marker，与 1:1 面板对应）+ 实测点。"""
+    ax.plot(qc, z, color="blue", lw=1.0, label=r"实测 $q_c$", zorder=1)
     curves = method_curves(z, qc, D)
     for key, zz, qp in curves:
-        label, color, ls, lw, _ = STYLE[key]
+        label, color, ls, lw, mk = STYLE[key]
         m = np.isfinite(qp)
-        ax.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, label=label, zorder=3)
+        ax.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, marker=mk,
+                mfc="none", mec=color, mew=0.9, ms=4.5, markevery=2,
+                label=label, zorder=3)
     mask = (zm >= Z_RANGE[0]) & (zm <= Z_RANGE[1])
-    ax.plot(qm[mask], zm[mask], marker, mfc="none", mec="red", mew=1.4,
-            ms=5.5, label=r"实测 $q_p$", zorder=5, ls="none")
-    ax.set_xlim(0, 75)   # qc 峰值 71.5、实测 qp 峰 68.7（极密砂夹层）
-    ax.set_ylim(2.8, 5.6)   # qc 剖面实测深度范围 3.0–5.46 m
-    ax.set_xlabel(r"桩端阻力  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
+    ax.plot(qm[mask], zm[mask], marker, mfc="none", mec="red", mew=1.1,
+            ms=4.5, label=r"实测 $q_p$", zorder=5, ls="none")
+    ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     style_profile_axes(ax)
+    # y 轴已反转（深度向下增大），故 set_ylim 传 (下界, 上界) 的反向序
+    ax.set_ylim(5.5, 2.5)
+    ax.set_yticks(np.arange(2.5, 5.5 + 1e-9, 0.5))
+    ax.set_xlim(0, 80)
+    ax.set_xticks(np.arange(0, 80 + 1e-9, 20))
     leg = ax.legend(loc="upper right", frameon=True, prop=FONT_CN)
     leg.get_frame().set_linewidth(1.0)
+    ax.text(0.97, 0.04, tag, transform=ax.transAxes, fontsize=12,
+            ha="right", va="bottom", fontproperties=FONT_CN)
 
 
 def panel_one2one(ax, z, qc, zm, qm, D, tag, leg_loc="lower right"):
     """1:1 对数面板：六方法逐实测点预测–实测散点 + 1:1 线 + ±25% 带。"""
     curves = method_curves(z, qc, D)
     rows = []
-    lims = [np.inf, -np.inf]
     for key, zz, qp in curves:
         label, color, _, _, mk = STYLE[key]
         yp = np.interp(zm, zz, qp)
         m = np.isfinite(yp) & np.isfinite(qm) & (zm >= Z_RANGE[0]) & (zm <= Z_RANGE[1])
-        ax.plot(qm[m], yp[m], mk, mfc="none", mec=color, mew=1.2, ms=5,
-                label=label, ls="none", zorder=4)
+        ax.plot(qm[m], yp[m], mk, mfc="none", mec=color, mew=1.0, ms=4.0,
+                markevery=2, label=label, ls="none", zorder=4)
         mt = metrics(qm[m], yp[m])
         rows.append(dict(diameter=tag, method=label, **mt))
-        lims[0] = min(lims[0], float(np.min(qm[m])), float(np.min(yp[m])))
-        lims[1] = max(lims[1], float(np.max(qm[m])), float(np.max(yp[m])))
 
-    lo = 10 ** (np.floor(np.log10(lims[0] * 0.7) * 2) / 2)
-    hi = 10 ** (np.ceil(np.log10(lims[1] * 1.4) * 2) / 2)
-    ref = np.logspace(np.log10(lo), np.log10(hi), 60)
-    ax.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.15,
+    ref = np.logspace(np.log10(LOG_LIM[0]), np.log10(LOG_LIM[1]), 200)
+    ax.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.13,
                     lw=0, zorder=1)
-    ax.plot(ref, ref, "-", color="black", lw=1.0, zorder=2)
-    ax.plot(ref, ref * 1.25, "--", color="grey", lw=0.8, zorder=2)
-    ax.plot(ref, ref * 0.75, "--", color="grey", lw=0.8, zorder=2)
+    ax.plot(ref, ref, "-", color="black", lw=1.0, label=r"$\mathrm{1:1}$线", zorder=2)
+    ax.plot(ref, ref * 1.25, "--", color="grey", lw=0.8,
+            label=r"$\mathrm{\pm25\%}$误差带", zorder=2)
+    ax.plot(ref, ref * 0.75, "--", color="grey", lw=1.0, zorder=2)
 
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_xlim(lo, hi)
-    ax.set_ylim(lo, hi)
-    ax.set_xlabel(r"实测  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
+    ax.set_xlim(*LOG_LIM)
+    ax.set_ylim(*LOG_LIM)
+    ax.set_xticks(LOG_TICKS_X)
+    ax.set_yticks(LOG_TICKS_Y)
+    ax.set_xlabel(r"实测 $q_p$ ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
-    ax.set_ylabel(r"预测  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
+    ax.set_ylabel(r"预测 $q_p$ ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     ps.apply_base_style(ax, invert_y=False, add_tip_label=False)
-    ax.set_aspect("equal")
+    ax.set_aspect("equal", adjustable="box")
     leg = ax.legend(loc=leg_loc, frameon=True, prop=FONT_CN)
-    leg.get_frame().set_linewidth(1.0)
+    leg.get_frame().set_linewidth(2.0)
     return rows
 
 
@@ -199,15 +208,15 @@ def main():
     (ax_a, ax_b), (ax_c, ax_d) = axs
 
     panel_curves(ax_a, *cases[0][1:3], cases[0][3], cases[0][4],
-                 cases[0][5], "o")
+                 cases[0][5], "o", r"$\mathrm{65\,mm}$")
     ps.label_panel(ax_a, "(a)")
     rows = panel_one2one(ax_b, *cases[0][1:3], cases[0][3], cases[0][4],
-                         cases[0][5], "65mm", leg_loc="upper left")
+                         cases[0][5], "65mm", leg_loc="lower right")
     all_rows += rows
     ps.label_panel(ax_b, "(b)")
 
     panel_curves(ax_c, *cases[1][1:3], cases[1][3], cases[1][4],
-                 cases[1][5], "^")
+                 cases[1][5], "^", r"$\mathrm{100\,mm}$")
     ps.label_panel(ax_c, "(c)")
     rows = panel_one2one(ax_d, *cases[1][1:3], cases[1][3], cases[1][4],
                          cases[1][5], "100mm")

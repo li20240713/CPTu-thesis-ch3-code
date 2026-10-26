@@ -11,15 +11,20 @@
 口径
 ----
     本文方法：χ = η = 1 无参数基线，qp = α·qc,avg，α = 0.70（NEN 9997-1 打入桩）。
+    六方法：Koppejan / LCPC / de Boorder / De Beer / T&L2025 / 本文。
 
-面板（1×2，10×5 英寸）
-------------------------
-    (a) 三桩预测–实测 1:1 对数散点 + 1:1 线 + ±25% 带
-    (b) 三桩分组柱状：每桩实测/预测两柱并排 + 顶部标数值
+面板
+----
+    图 1（1×3，15×4.5）：(a)(b)(c) 三桩，六方法沿深度 qp 预测曲线 + 实测桩端值标注
+        坐标：x 15–40 MPa / 步长 5；y 深度 28–34 m / 步长 2（28 在上、34 在下）
+    图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×三桩
+        坐标：x、y 均 0–40 MPa / 步长 10，等比例（1:1 线呈 45°）
+        右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，n=3）
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_Amaliahaven_comparison.svg
+    图   2Output/05_工程应用/Fig_Amaliahaven_profiles.svg
+         2Output/05_工程应用/Fig_Amaliahaven_error.svg
     数据 0Data/generated/validation/Amaliahaven_metrics.csv
 """
 from __future__ import annotations
@@ -37,20 +42,83 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import proposed as P
+from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
+from methods.utils import predict_qp as scan_cone
 
 paths.add_data_path()
 from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
                               load_load_distrib, load_pile_details,
                               load_topside)
 
-OUT_FIG = paths.output("05_工程应用", "Fig_Amaliahaven_comparison.svg")
+OUT_FIG1 = paths.output("05_工程应用", "Fig_Amaliahaven_profiles.svg")
+OUT_FIG2 = paths.output("05_工程应用", "Fig_Amaliahaven_error.svg")
 OUT_CSV = paths.generated("validation", "Amaliahaven_metrics.csv")
 
 ALPHA_NEN = P.ALPHA_NEN
+ALPHA_KOPPEJAN = 0.70
+ALPHA_DEBORDER = 0.74
+ALPHA_TL2025 = 0.70
 PILE_AA = ("P02", "P09", "P10")
 TAIL_FRAC = 0.35
+WINDOW_HALF = 2.0          # 图 1 沿深度扫描窗：桩端 ±2.0 m
+STEP = 0.02
+# ---- 坐标轴固定范围（三桩统一，便于横向对比）----
+X_LIM = (15.0, 40.0)       # 图 1 x：qp 15–40 MPa，步长 5
+X_STEP = 5.0
+Y_LIM = (28.0, 34.0)       # 图 1 y：深度 28–34 m，步长 2（28 在上、34 在下）
+Y_STEP = 2.0
+ERR_LIM = (0.0, 40.0)      # 图 2 两轴：0–40 MPa，步长 10
+ERR_STEP = 10.0
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
+# inset 柱状图小字号（FontProperties 必须在创建时锁定 math_fontfamily="stix"）
+FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
+FONT_NUM = FontProperties(family="Times New Roman", size=8.0,
+                          math_fontfamily="stix")
 PILE_COLORS = {"P02": "#1C4D8D", "P09": "#088395", "P10": "#C0504D"}
+
+# 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker
+METHODS = [
+    ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.5, "s"),
+    ("lcpc",      r"$\mathrm{LCPC}$法",        "#E8A33D", "-.",  1.5, "^"),
+    ("de_border", r"$\mathrm{de\,Boorder}$法", "#6B4C9A", "--",  1.3, "D"),
+    ("de_beer",   r"$\mathrm{De\,Beer}$法",    "#7f7f7f", ":",   1.5, "v"),
+    ("tl2025",    r"$\mathrm{T&L2025}$法",    "#C0504D", "-.",  1.5, "*"),
+    ("proposed",  "本文方法",                  "#1C4D8D", "-",   1.8, "o"),
+]
+STYLE = {m[0]: m[1:] for m in METHODS}
+# inset 柱状图横轴简写（mathtext 内 \& 非法，用裸 &）
+SHORT_NAME = {
+    "koppejan":  r"$\mathrm{Koppejan}$",
+    "lcpc":      r"$\mathrm{LCPC}$",
+    "de_border": r"$\mathrm{de\,Boorder}$",
+    "de_beer":   r"$\mathrm{De\,Beer}$",
+    "tl2025":    r"$\mathrm{T&L2025}$",
+    "proposed":  r"本文",
+}
+
+
+def alpha_icp(D):
+    """ICP-05 尺度折减（LCPC 配套）：α = 1 − 0.5·log10(D / 36mm)。"""
+    return 1.0 - 0.5 * np.log10(D / 0.036)
+
+
+def method_curves(z, qc, D, z_range, step=STEP):
+    """六方法沿深度 qp 预测曲线，统一 qp = α·qc,avg（De Beer 已含折减）。"""
+    out = []
+    zz, qa = K.koppejan_profile(z, qc, D, z_range=z_range, step=step)
+    out.append(("koppejan", zz, ALPHA_KOPPEJAN * qa))
+    zz, qa = L.lcpc_profile(z, qc, D, z_range=z_range, step=step)
+    out.append(("lcpc", zz, alpha_icp(D) * qa))
+    zz, qa = B.de_border_profile(z, qc, D, z_range=z_range, step=step)
+    out.append(("de_border", zz, ALPHA_DEBORDER * qa))
+    zz, qb = DB.de_beer_profile(z, qc, D, z_range=z_range)
+    out.append(("de_beer", zz, qb))
+    zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
+    out.append(("tl2025", zz, ALPHA_TL2025 * qa))
+    zz, qp = P.scan_qp(z, qc, D, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
+                       z_range=z_range, step=step)
+    out.append(("proposed", zz, qp))
+    return out
 
 
 def tip_qp_amaliahaven(pile, D_eq):
@@ -84,7 +152,7 @@ def tip_qp_amaliahaven(pile, D_eq):
 
 
 def load_amaliahaven():
-    """三桩：实测 qp、桩端深度、本文方法预测 qp。"""
+    """三桩：实测 qp、桩端深度、CPT 剖面、六方法预测曲线 + 桩端处预测值。"""
     det = load_pile_details().set_index("pile")
     recs = []
     for p in PILE_AA:
@@ -95,96 +163,159 @@ def load_amaliahaven():
             print(f"{p}: 无桩位 CPT，跳过")
             continue
         fin = np.isfinite(g["depth"]) & np.isfinite(g["qc"])
+        z, qc = g["depth"][fin], g["qc"][fin]
         z_tip = g["z_surface"] - float(r["pile_depth"])
+        measured = tip_qp_amaliahaven(p, D)
+
+        z_range = (z_tip - WINDOW_HALF, z_tip + WINDOW_HALF)
+        curves = method_curves(z, qc, D, z_range)
+        # 桩端处各方法预测值（曲线在 z_tip 处插值）
+        preds = {}
+        for key, zz, qp in curves:
+            preds[key] = float(np.interp(z_tip, zz, qp))
         recs.append({
-            "pile": p, "D": D, "z_tip": z_tip,
-            "measured": tip_qp_amaliahaven(p, D),
-            "predicted": float(P.predict_qp(g["depth"][fin], g["qc"][fin],
-                                            z_tip, D, alpha=ALPHA_NEN,
-                                            chi=1.0, eta=1.0)),
+            "pile": p, "D": D, "z_tip": z_tip, "measured": measured,
+            "z": z, "qc": qc, "curves": curves, "preds": preds,
         })
     return recs
 
 
+# ---------------------------------------------------------------- 图 1
+def plot_profiles(recs):
+    fig, axs = ps.new_figure(15, 4.5, nrows=1, ncols=3)
+    for ax, r in zip(axs, recs):
+        p = r["pile"]
+        # 六方法沿深度预测曲线
+        for key, zz, qp in r["curves"]:
+            label, color, ls, lw, _ = STYLE[key]
+            m = np.isfinite(qp)
+            ax.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, label=label,
+                    zorder=3)
+        # 实测桩端值：桩端深度处标一个红点 + 横虚线 + 数值
+        ax.plot([r["measured"]], [r["z_tip"]], "o", mfc="none", mec="red",
+                mew=1.6, ms=8, zorder=6, label=r"实测 $q_p$")
+        ax.axhline(r["z_tip"], color="red", lw=0.8, ls="--", alpha=0.5,
+                   zorder=2)
+        ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
+                      fontname=ps.FONT_CN, labelpad=7)
+        if ax is axs[0]:
+            ax.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
+                          fontname=ps.FONT_CN, labelpad=7)
+        ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
+        # ⚠ 坐标限必须放在 apply_base_style 之后：其内部的 invert_yaxis()
+        #    会覆盖先前设置的 ylim。set_ylim(35, 30) 在已反转轴上 = 30 在上。
+        ax.set_xlim(*X_LIM)
+        ax.set_xticks(np.arange(X_LIM[0], X_LIM[1] + 1e-9, X_STEP))
+        ax.set_ylim(Y_LIM[1], Y_LIM[0])
+        ax.set_yticks(np.arange(Y_LIM[0], Y_LIM[1] + 1e-9, Y_STEP))
+        # 实测值标注（右上角）
+        ax.text(0.97, 0.96,
+                rf"实测 $q_p={r['measured']:.1f}$ $\mathrm{{MPa}}$",
+                transform=ax.transAxes, ha="right", va="top", fontsize=10,
+                color="red", fontproperties=FONT_CN)
+        leg = ax.legend(loc="lower left", frameon=True, prop=FONT_CN,
+                        fontsize=8.5)
+        leg.get_frame().set_linewidth(1.0)
+    for ax, r, tag in zip(axs, recs, ["(a) P02", "(b) P09", "(c) P10"]):
+        ps.label_panel(ax, tag)
+    fig.tight_layout(pad=1.0, w_pad=1.4)
+    ps.save(fig, OUT_FIG1, dpi=300, bbox=None)
+    print(f"已保存 {OUT_FIG1}")
+
+
+def rmse_by_method(recs):
+    """六方法 RMSE（三桩等权，n=3）。"""
+    return {k: float(np.sqrt(np.mean([(r["preds"][k] - r["measured"]) ** 2
+                                      for r in recs]))) for k in STYLE}
+
+
+# ---------------------------------------------------------------- 图 2
+def plot_error(recs):
+    fig, ax = ps.new_figure(8.0, 7.0, nrows=1, ncols=1)
+
+    # 六方法 × 三桩散点：x = 预测，y = 实测
+    for key, (label, color, _, _, mk) in STYLE.items():
+        xs = [r["preds"][key] for r in recs]
+        ys = [r["measured"] for r in recs]
+        xs = np.asarray(xs, float)
+        ys = np.asarray(ys, float)
+        m = np.isfinite(xs) & np.isfinite(ys)
+        ax.plot(xs[m], ys[m], mk, mfc="none", mec=color, mew=1.2, ms=7,
+                label=label, ls="none", zorder=4)
+
+    lo, hi = ERR_LIM
+    ref = np.linspace(lo, hi, 100)
+    ax.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.15,
+                    lw=0, zorder=1)
+    ax.plot(ref, ref, "-", color="black", lw=1.0, zorder=2,
+            label=r"$\mathrm{1:1}$线")
+    ax.plot(ref, ref * 1.25, "--", color="grey", lw=0.8, zorder=2,
+            label=r"$\mathrm{\pm 25\%}$误差带")
+    ax.plot(ref, ref * 0.75, "--", color="grey", lw=0.8, zorder=2)
+
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(lo, hi)
+    ax.set_xticks(np.arange(lo, hi + 1e-9, ERR_STEP))
+    ax.set_yticks(np.arange(lo, hi + 1e-9, ERR_STEP))
+    ax.set_aspect("equal", adjustable="box")
+    ax.set_xlabel(r"预测 $q_p$ ($\mathrm{MPa}$)", fontsize=12,
+                  fontname=ps.FONT_CN, labelpad=10)
+    ax.set_ylabel(r"实测 $q_p$ ($\mathrm{MPa}$)", fontsize=12,
+                  fontname=ps.FONT_CN, labelpad=10)
+    ps.apply_base_style(ax, invert_y=False, add_tip_label=False)
+    leg = ax.legend(loc="upper left", frameon=True, prop=FONT_CN, fontsize=9)
+    leg.get_frame().set_linewidth(1.0)
+
+    # ---- 右下角 inset：六方法 RMSE 柱状图 ----
+    # 该区（x 约 22–39、y 约 2–14 MPa）在 ±25% 误差带下方，无散点，为空白区
+    rmse = rmse_by_method(recs)
+    keys = list(STYLE)
+    vals = [rmse[k] for k in keys]
+    axin = ax.inset_axes([0.54, 0.085, 0.44, 0.30])
+    axin.bar(np.arange(len(keys)), vals, width=0.62,
+             color=[STYLE[k][1] for k in keys],
+             edgecolor="black", linewidth=0.6, zorder=3)
+    for i, v in enumerate(vals):
+        axin.text(i, v + max(vals) * 0.03, f"{v:.2f}", ha="center",
+                  va="bottom", fontproperties=FONT_NUM, zorder=4)
+    axin.set_xticks(np.arange(len(keys)))
+    axin.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
+                         ha="right", fontproperties=FONT_TICK)
+    axin.set_ylim(0, max(vals) * 1.30)
+    axin.set_ylabel(r"$\mathrm{RMSE\ (MPa)}$", fontsize=9.5)
+    axin.tick_params(axis="both", labelsize=8.5)
+    axin.grid(axis="y", ls=":", color="grey", lw=0.5, alpha=0.7, zorder=0)
+    for sp in axin.spines.values():
+        sp.set_linewidth(0.8)
+    fig.tight_layout()
+    ps.save(fig, OUT_FIG2, dpi=300, bbox=None)
+    print(f"已保存 {OUT_FIG2}")
+
+
 def main():
     recs = load_amaliahaven()
+    plot_profiles(recs)
+    plot_error(recs)
 
-    fig, (ax_a, ax_b) = ps.new_figure(10, 5, nrows=1, ncols=2)
-
-    # ---------------- (a) 1:1 对数 ----------------
-    qm = np.array([r["measured"] for r in recs])
-    qp = np.array([r["predicted"] for r in recs])
-    lo = 10.0
-    hi = 100.0
-    ref = np.logspace(1.0, 2.0, 40)
-    ax_a.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.15,
-                      lw=0, zorder=1)
-    ax_a.plot(ref, ref, "-", color="black", lw=1.0, zorder=2)
-    ax_a.plot(ref, ref * 1.25, "--", color="grey", lw=0.8, zorder=2)
-    ax_a.plot(ref, ref * 0.75, "--", color="grey", lw=0.8, zorder=2)
-    # 三点几乎重叠，标注按桩错开避免互相覆盖
-    ANNO_OFF = {"P02": (8, -16), "P09": (8, 10), "P10": (8, -34)}
+    rows = []
     for r in recs:
-        c = PILE_COLORS[r["pile"]]
-        ax_a.plot(r["measured"], r["predicted"], "o", mfc="none", mec=c,
-                  mew=1.6, ms=8, label=rf"$\mathrm{{{r['pile']}}}$", zorder=5)
-        off = (r["predicted"] / r["measured"] - 1.0) * 100.0
-        ax_a.annotate(rf"${off:+.1f}\%$",
-                      xy=(r["measured"], r["predicted"]),
-                      xytext=ANNO_OFF[r["pile"]], textcoords="offset points",
-                      fontsize=10, color=c)
-    ax_a.set_xscale("log")
-    ax_a.set_yscale("log")
-    ax_a.set_xlim(lo, hi)
-    ax_a.set_ylim(lo, hi)
-    ax_a.set_aspect("equal")
-    ax_a.set_xlabel(r"实测  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
-    ax_a.set_ylabel(r"预测  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
-    ps.apply_base_style(ax_a, invert_y=False, add_tip_label=False)
-    leg = ax_a.legend(loc="upper left", frameon=True, prop=FONT_CN)
-    leg.get_frame().set_linewidth(1.0)
-    ps.label_panel(ax_a, "(a)")
-
-    # ---------------- (b) 分组柱状 ----------------
-    x = np.arange(len(recs))
-    w = 0.35
-    bars_m = ax_b.bar(x - w / 2, qm, w, color="none", edgecolor="#1C4D8D",
-                      linewidth=1.5, label=r"实测 $q_p$", zorder=3)
-    bars_p = ax_b.bar(x + w / 2, qp, w, color="#088395", alpha=0.85,
-                      label=r"预测 $q_p$", zorder=3)
-    for b, v in zip(bars_m, qm):
-        ax_b.text(b.get_x() + b.get_width() / 2, v + 0.4, f"{v:.1f}",
-                  ha="center", va="bottom", fontsize=10)
-    for b, v in zip(bars_p, qp):
-        ax_b.text(b.get_x() + b.get_width() / 2, v + 0.4, f"{v:.1f}",
-                  ha="center", va="bottom", fontsize=10)
-    ax_b.set_xticks(x)
-    ax_b.set_xticklabels([rf"$\mathrm{{{r['pile']}}}$" for r in recs],
-                         fontsize=12)
-    ax_b.set_ylabel(r"桩端阻力  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
-    ax_b.set_xlabel("桩编号", fontsize=12, fontname=ps.FONT_CN, labelpad=10)
-    ax_b.set_ylim(0, 44)
-    ps.apply_base_style(ax_b, invert_y=False, add_tip_label=False)
-    leg = ax_b.legend(loc="upper left", frameon=True, prop=FONT_CN)
-    leg.get_frame().set_linewidth(1.0)
-    ps.label_panel(ax_b, "(b)")
-
-    fig.tight_layout()
-    ps.save(fig, OUT_FIG, dpi=300, bbox=None)
-    print(f"已保存 {OUT_FIG}")
-
-    rows = [dict(pile=r["pile"], D=r["D"], z_tip=r["z_tip"],
-                 measured=r["measured"], predicted=r["predicted"],
-                 ratio=r["predicted"] / r["measured"]) for r in recs]
+        for key, (label, *_rest) in STYLE.items():
+            pr = r["preds"][key]
+            rows.append(dict(pile=r["pile"], method=key, D=r["D"],
+                             z_tip=r["z_tip"], measured=r["measured"],
+                             predicted=pr,
+                             ratio=pr / r["measured"] if pr == pr else np.nan))
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
     print(f"已保存 {OUT_CSV}")
-    for r in rows:
-        print(f"  {r['pile']}  D={r['D']:.3f} m  z_tip={r['z_tip']:.2f} m  "
-              f"实测={r['measured']:.1f}  预测={r['predicted']:.1f}  "
-              f"偏差={(r['ratio'] - 1) * 100:+.1f}%")
+    print("\n  六方法 RMSE（三桩，n=3，MPa）：")
+    for k, v in sorted(rmse_by_method(recs).items(), key=lambda kv: kv[1]):
+        print(f"    {k:<10s} {v:5.2f}")
+    for r in recs:
+        print(f"\n  {r['pile']}  实测={r['measured']:.1f} MPa  (z_tip={r['z_tip']:.2f} m)")
+        for key, (label, *_rest) in STYLE.items():
+            pr = r["preds"][key]
+            off = (pr / r["measured"] - 1.0) * 100.0
+            print(f"    {key:<10s} 预测={pr:5.1f}  偏差={off:+5.1f}%")
 
 
 if __name__ == "__main__":

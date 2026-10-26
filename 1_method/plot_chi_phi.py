@@ -1,8 +1,10 @@
 """
 1_method/plot_chi_phi.py — 破坏区尺度因子 χ 随内摩擦角 φ 的关系。
 
-几何来源见 `methods/prandtl.py`：χ(φ) = d_d(φ) / d_d(30°)，d_d 为 Prandtl
-对数螺旋滑裂面的最大竖向深度。
+几何来源见 `methods/prandtl.py`：χ(φ) = a_eff(φ) / a_eff(30°)，
+a_eff(φ) ≡ d_d^P(φ)/ξ_max 为 Prandtl 对数螺旋滑裂面最大竖向深度 d_d^P 除以
+锚定常数 ξ_max = 3.1706（由 a_eff(30°) = D/2 确定）。因二者只差常数，
+χ 亦可写成深度比 d_d^P(φ)/d_d^P(30°)，数值恒等。
 
 面板：
     (a) χ(φ) 连续曲线（本文几何，Prandtl 对数螺旋），标注 φ = 25/30/35/40° 取值
@@ -78,23 +80,22 @@ def main():
                     xytext=(dx, dy), fontsize=9, ha="center",
                     fontname=ps.FONT_EN, color=ps.PALETTE["navy"])
 
-    ax.text(0.97, 0.06, r"$\chi(\varphi)=d_d(\varphi)\,/\,d_d(30^\circ)$",
+    ax.text(0.97, 0.06,
+            r"$\chi(\varphi)=a_{\mathrm{eff}}(\varphi)\,/\,"
+            r"a_{\mathrm{eff}}(30^\circ)$",
             transform=ax.transAxes, ha="right", va="bottom", fontsize=11)
 
     ax.set_xlim(20.0, 45.0)
     ax.set_ylim(0.6, 2.0)
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
-        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"破坏区尺度因子 $\chi$")
-    # ⚠ 含中文的 label 必须显式 prop=LEGEND_CN：svg.fonttype='path' 导出时
-    # 文字转路径只解析单一字体文件（findfont 取 TNR 优先链首项），无中文字形
-    # 即成方框（2026-10-23 实测）；拉丁/数字放入 $\mathrm{}$ 走 STIX 正体。
+        xlabel=r"内摩擦角 $\varphi$ (°)", ylabel=r"尺度因子 $\chi$")
     ax.legend(
         handles=[Line2D([], [], color=ps.PALETTE["navy"], lw=1.8,
                         label=r"本文几何（$\mathrm{Prandtl}$ 对数螺旋）"),
                  Patch(fc="#EDEDED", ec="none",
                        label=r"常用范围（$25^{\circ}$–$40^{\circ}$）")],
-        loc="upper left", bbox_to_anchor=(0.02, 0.90),
+        loc="upper right", bbox_to_anchor=(0.99, 0.99),
         frameon=True, prop=LEGEND_CN)
     ps.label_panel(ax, "(a)")
 
@@ -120,7 +121,7 @@ def main():
                 arrowprops=dict(arrowstyle="->", lw=0.9,
                                 color=ps.PALETTE["grey"]))
     # 注：y 轴已反转（向下为正），故 transAxes 的"上"= 桩端以上
-    ax.text(0.40, 0.96, "桩端以上（感知距离）", transform=ax.transAxes,
+    ax.text(0.40, 0.7, "桩端以上（感知距离）", transform=ax.transAxes,
             fontsize=10, fontname=ps.FONT_CN, ha="center", va="top",
             color=ps.PALETTE["teal"])
     ax.text(0.40, 0.04, "桩端以下（发展距离）", transform=ax.transAxes,
@@ -130,11 +131,11 @@ def main():
             fontname=ps.FONT_CN, ha="left", va="bottom")
 
     ax.set_xlim(20.0, 45.0)
-    ax.set_ylim(-4.6, 3.3)
+    ax.set_ylim(-5.0, 4)
     ps.apply_base_style(
         ax, invert_y=True, add_tip_label=False,
         xlabel=r"内摩擦角 $\varphi$ (°)", ylabel="归一化距离")
-    ax.legend(loc="upper left", bbox_to_anchor=(0.02, 0.90),
+    ax.legend(loc="upper right", bbox_to_anchor=(0.98, 0.99),
               frameon=True, fontsize=10, prop=LEGEND_CN)
     ps.label_panel(ax, "(b)")
 

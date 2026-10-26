@@ -54,7 +54,7 @@ ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
 D_LEHANE = 0.102
 STEP = 0.05
-FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
+FONT_CN = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
 
 METHODS = [
     ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.5, "s"),
@@ -132,21 +132,34 @@ def main():
     fig, (ax_a, ax_b) = ps.new_figure(10, 5, nrows=1, ncols=2)
 
     # ---------------- (a) 曲线对比 ----------------
-    ax_a.plot(qc, z, color="#BFBFBF", lw=1.0, label=r"实测 $q_c$", zorder=1)
+    ax_a.plot(qc, z, color="#BFBFBF", lw=0.9, label=r"实测 $q_c$", zorder=1)
     for key, zz, qp in method_curves(z, qc, D, z_range):
         label, color, ls, lw, _ = STYLE[key]
         m = np.isfinite(qp)
         ax_a.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, label=label,
                   zorder=3)
-    ax_a.plot(qm, zm, "o", mfc="none", mec="red", mew=1.4, ms=5.5,
-              label=r"实测 $q_b$", zorder=5, ls="none")
+    ax_a.plot(qm, zm, linestyle="none", marker="o", markersize=4.5,
+              markerfacecolor="none", markeredgecolor="red",
+              markeredgewidth=1.1, label=r"实测 $q_b$", zorder=5)
     ax_a.set_xlim(0, 1.8)   # qc 峰值 1.6（浅层硬壳），主体 0–0.6 MPa
-    ax_a.set_xlabel(r"桩端阻力  $q_b$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
-    ax_a.set_ylabel(r"深度  $z$  ($\mathrm{m}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
+    ax_a.set_xlabel(r"桩端阻力 $q_b$ ($\mathrm{MPa}$)", fontsize=10,
+                    fontname=ps.FONT_CN, labelpad=7)
+    ax_a.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=10,
+                    fontname=ps.FONT_CN, labelpad=7)
     ps.apply_base_style(ax_a, invert_y=True, add_tip_label=False)
-    leg = ax_a.legend(loc="lower right", frameon=True, prop=FONT_CN)
+    # 刻度字号统一到 10（apply_base_style 内部为 12，与轴标签 10 不齐）
+    ax_a.tick_params(axis="both", which="major", labelsize=10)
+
+    # 桩径标注（本场地实测 qb 集中在左下，桩径框置于左上网格空白处，避开 (a) 标签与 qc 峰）
+    ax_a.text(0.30, 0.97, f"桩径 $D={D * 1000:.0f}$ mm",
+              transform=ax_a.transAxes, fontsize=10, fontproperties=FONT_CN,
+              ha="left", va="top",
+              bbox=dict(boxstyle="round,pad=0.25", facecolor="white",
+                        edgecolor="0.65", linewidth=0.7, alpha=0.95))
+
+    leg = ax_a.legend(loc="lower right", frameon=True, prop=FONT_CN,
+                      fontsize=9, borderpad=0.55, labelspacing=0.35,
+                      handlelength=2.0, framealpha=0.95)
     leg.get_frame().set_linewidth(1.0)
     ps.label_panel(ax_a, "(a)")
 
@@ -157,36 +170,41 @@ def main():
         label, color, _, _, mk = STYLE[key]
         yp = np.interp(zm, zz, qp)
         m = np.isfinite(yp) & np.isfinite(qm)
-        ax_b.plot(qm[m], yp[m], mk, mfc="none", mec=color, mew=1.2, ms=5,
-                  label=label, ls="none", zorder=4)
+        ax_b.plot(qm[m], yp[m], linestyle="none", marker=mk, markersize=4.0,
+                  markerfacecolor="none", markeredgecolor=color,
+                  markeredgewidth=1.0, label=label, zorder=4)
         rows.append(dict(method=label, **metrics(qm[m], yp[m])))
         lims[0] = min(lims[0], float(np.min(qm[m])), float(np.min(yp[m])))
         lims[1] = max(lims[1], float(np.max(qm[m])), float(np.max(yp[m])))
 
     lo = 10 ** (np.floor(np.log10(lims[0] * 0.7) * 2) / 2)
     hi = 10 ** (np.ceil(np.log10(lims[1] * 1.4) * 2) / 2)
-    ref = np.logspace(np.log10(lo), np.log10(hi), 60)
-    ax_b.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.15,
+    ref = np.logspace(np.log10(lo), np.log10(hi), 200)
+    ax_b.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.13,
                       lw=0, zorder=1)
-    ax_b.plot(ref, ref, "-", color="black", lw=1.0, zorder=2)
-    ax_b.plot(ref, ref * 1.25, "--", color="grey", lw=0.8, zorder=2)
+    ax_b.plot(ref, ref, "-", color="black", lw=1.0, label="1:1线", zorder=2)
+    ax_b.plot(ref, ref * 1.25, "--", color="grey", lw=0.8,
+              label=r"±25%误差带", zorder=2)
     ax_b.plot(ref, ref * 0.75, "--", color="grey", lw=0.8, zorder=2)
     ax_b.set_xscale("log")
     ax_b.set_yscale("log")
     ax_b.set_xlim(lo, hi)
     ax_b.set_ylim(lo, hi)
-    ax_b.set_aspect("equal")
-    ax_b.set_xlabel(r"实测  $q_b$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
-    ax_b.set_ylabel(r"预测  $q_b$  ($\mathrm{MPa}$)", fontsize=12,
-                    fontname=ps.FONT_CN, labelpad=10)
+    ax_b.set_aspect("equal", adjustable="box")
+    ax_b.set_xlabel(r"实测 $q_b$ ($\mathrm{MPa}$)", fontsize=10,
+                    fontname=ps.FONT_CN, labelpad=7)
+    ax_b.set_ylabel(r"预测 $q_b$ ($\mathrm{MPa}$)", fontsize=10,
+                    fontname=ps.FONT_CN, labelpad=7)
     ps.apply_base_style(ax_b, invert_y=False, add_tip_label=False)
-    leg = ax_b.legend(loc="upper left", frameon=True, prop=FONT_CN)
+    ax_b.tick_params(axis="both", which="major", labelsize=10)
+    leg = ax_b.legend(loc="upper left", frameon=True, prop=FONT_CN,
+                      fontsize=8.5, borderpad=0.5, labelspacing=0.3,
+                      handlelength=1.8, framealpha=0.95)
     leg.get_frame().set_linewidth(1.0)
     ps.label_panel(ax_b, "(b)")
 
-    fig.tight_layout()
-    ps.save(fig, OUT_FIG, dpi=300, bbox=None)
+    fig.tight_layout(pad=1.2, w_pad=1.8)
+    ps.save(fig, OUT_FIG, dpi=300, bbox="tight")
     print(f"已保存 {OUT_FIG}")
 
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")

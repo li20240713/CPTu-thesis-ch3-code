@@ -15,11 +15,22 @@ methods/proposed.py — 本文方法：Boussinesq 弹性加权桩端平均（单
 桩端视为置于半空间表面的刚性圆盘（半径 a，均布压力 q）。轴线上竖向应力
 有 Boussinesq 严格解：
 
-    σz/q = 1 − [1 + (a/z)^(-2)]^(-3/2)
+    σz/q = 1 − [1 + (a/z)²]^(-3/2) = 1 − [ ξ²/(1 + ξ²) ]^(3/2)
 
 令 ξ = |z − z_tip| / a，该式从 1（桩端处）单调衰减至 0，形状本身即为权重：
 
     w(ξ) = 1 − [ ξ² / (1 + ξ²) ]^(3/2)
+
+论文表述改写成**分段形式**：分母用两侧的发展/感知距离直接表示（圆盘半径
+a = d/ξ_max），中间量 ξ 与 a 不出现：
+
+    w(z) = 1 − [ (z−z_tip)² / ((z−z_tip)² + (d_d/ξ_max)²) ]^{3/2},  z ≥ z_tip（下侧）
+    w(z) = 1 − [ (z_tip−z)² / ((z_tip−z)² + (d_s/ξ_max)²) ]^{3/2},  z < z_tip（上侧）
+
+    截断（窗口）：z_tip − d_s ≤ z ≤ z_tip + d_d
+
+二者完全等价：代码按 ξ/a 实现（见 `boussinesq_weight`，其中 a = d/ξ_max），
+论文按分段式书写。
 
 要点：
 * 指数 3/2 来自弹性解，**无自由拟合指数**（旧核的 3、2.5 已废弃）；
@@ -28,14 +39,31 @@ methods/proposed.py — 本文方法：Boussinesq 弹性加权桩端平均（单
 * 本核**不含 ρ**，w 不依赖被卷积信号 ⇒ 层内为线性算子（旧核的
   逐点 ρ 驱动导致 w 依赖 qc 本身，非线性）。
 
-两个尺度参数
-------------
-a_eff = χ·D/2    下侧特征尺度。χ(φ) = d_d(φ) / d_d(30°)，几何由
-                 `methods/prandtl.py` 计算（对数螺旋滑裂面的最大竖向深度）：
-                 φ=25°→0.85、30°→1.00、35°→1.20、40°→1.48，区间 [0.85, 1.48]。
-                 φ=30°（中密砂）锚定 d_d = 1.59D，故 ξ_max = d_d/a_eff ≈ 3.17。
-a_s   = η·a_eff  上侧特征尺度。**η 无解析解**，须由实测标定（见下）。
+尺度层级（2026-10-25 定：Prandtl → a_eff → χ → d_d / d_s）
+----------------------------------------------------------
+**一级量**（由 Prandtl 机构锚定，几何算在 `methods/prandtl.py`）：
+
+a_eff = χ·D/2    下侧等效影响尺度（Boussinesq 圆盘半径）。
+                 由 Prandtl 对数螺旋滑裂面的最大竖向深度 d_d^P(φ) 给出：
+
+                     a_eff(φ) ≡ d_d^P(φ) / ξ_max,
+                     ξ_max ≡ 2·d_d^P(30°)/D = 3.1706（由 a_eff(30°)=D/2 锚定）
+
+χ(φ)  = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)
+                 （深度比与半径比恒等，二者只差常数 ξ_max）
+                 = 0.85/1.00/1.20/1.48（φ = 25/30/35/40°）。
+a_s   = η·a_eff  上侧等效影响尺度（核的分母，上侧）。
+
+**派生量**（距离层级，字母对称，且就是窗口的两个端点）：
+
+d_d   = ξ_max·a_eff = d_d^P = 1.585·χ·D
+                 下侧**发展距离**（= Prandtl 破坏区深度本身）。
+d_s   = η·d_d    上侧**感知距离**（sensing distance）。
+                 **η 无解析解**，须由实测标定（见下）。
                  符号取 η 而不用 κ：本仓库中 κ/β 已被 De Beer 法的螺旋角占用。
+
+⚠ 距离对 (d_d, d_s) 与尺度对 (a_eff, a_s) 恒差 ξ_max = 3.17 倍，**不可互换**：
+d_d 是"影响多深"，a_eff 是"等效圆盘多大半径"。
 
 为什么上侧只能经验化
 --------------------
@@ -48,6 +76,9 @@ a_s   = η·a_eff  上侧特征尺度。**η 无解析解**，须由实测标定
 developing 4–6 d_c，即黏土 d_d 约为 d_s 的 6 倍）。它是**锥尺度、薄层识别**的
 量，**不可直接移植到桩径 D 尺度的桩端核**。可借用的只有定性机制差异
 （砂近对称、黏下侧明显更长），数值须在桩尺度上重新标定。
+⚠ 术语冲突提示：本文的 d_s / d_d 与 Hammer 的 d_s / d_d **同名、同层级（都是
+"距离"），但不同尺度**——本文是桩径 D 尺度（d_d = 1.585χD），Hammer 是锥径 d_c
+尺度的薄层过渡量；论文中同时出现二者时应加下标区分（如 d_{s,pile} 与 d_{s,cone}）。
 """
 from __future__ import annotations
 
@@ -60,8 +91,9 @@ _trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
 # ---- 尺度参数（物理来源见模块 docstring，几何算在 prandtl.py）----
 CHI_DEFAULT = 1.0      # a_eff = χ·D/2；1.0 ↔ φ=30°（中密砂锚定）
-ETA_DEFAULT = 1.0      # a_s = η·a_eff；1.0 ↔ 上下对称（基线）
-XI_MAX = _pr.xi_max_from_phi(_pr.REF_PHI)   # 截断：= d_d(30°)/a_eff ≈ 3.17
+ETA_DEFAULT = 1.0      # d_s = η·d_d（上侧感知距离）；1.0 ↔ 上下对称（基线）
+XI_MAX = _pr.xi_max_from_phi(_pr.REF_PHI)   # = d_d/a_eff ≈ 3.17（距离与半径之比，
+                                            #   由锚定确定，与 φ 无关）
 
 # ---- 折减系数（文献值，非拟合量）----
 ALPHA_NEN = 0.70       # NEN 9997-1 打入桩（不沿用其 15 MPa 截断）
@@ -71,7 +103,8 @@ CHI_BOUNDS = (_pr.chi_from_phi(25.0), _pr.chi_from_phi(40.0))
 
 
 def chi_from_phi(phi_deg):
-    """由内摩擦角给 χ = d_d(φ)/d_d(30°)，夹断于 CHI_BOUNDS（φ 25–40°）。
+    """由内摩擦角给 χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)，夹断于
+    CHI_BOUNDS（φ 25–40°）。
 
     几何见 `methods/prandtl.py`；此处只做委托，不重复实现。
     """
@@ -79,11 +112,42 @@ def chi_from_phi(phi_deg):
 
 
 def a_effective(D, chi=CHI_DEFAULT):
-    """下侧（developing）特征尺度 a_eff = χ·D/2，单位 m。"""
+    """下侧等效影响尺度 a_eff = χ·D/2 = d_d/ξ_max，单位 m（**一级量**）。
+
+    来源：Prandtl 滑裂面最大竖向深度 d_d^P(φ) 除以锚定常数 ξ_max（见
+    `prandtl.a_eff_from_phi`）；χ = 1（φ=30°）时 a_eff = D/2。
+    """
     D = float(D)
     if D <= 0:
         raise ValueError("D 必须为正（单位 m）")
     return float(chi) * D / 2.0
+
+
+def a_eff_from_phi(phi_deg, D):
+    """由 φ 直接给 Prandtl 尺度 a_eff = χ(φ)·D/2（一级量，单位 m）。"""
+    return a_effective(D, chi_from_phi(phi_deg))
+
+
+def a_sensing(D, chi=CHI_DEFAULT, eta=ETA_DEFAULT):
+    """上侧等效影响尺度 a_s = η·χ·D/2 = d_s/ξ_max，单位 m。"""
+    return float(eta) * a_effective(D, chi)
+
+
+def d_developing(D, chi=CHI_DEFAULT, xi_max=XI_MAX):
+    """下侧**发展距离** d_d = ξ_max·a_eff = 1.585·χ·D，单位 m（派生量）。
+
+    数值上就等于 Prandtl 破坏区深度 d_d^P（φ=30° 锚定 1.585D）；
+    同时就是下侧的截断位置（窗口下界 z_tip + d_d）。
+    """
+    return a_effective(D, chi) * float(xi_max)
+
+
+def d_sensing(D, chi=CHI_DEFAULT, eta=ETA_DEFAULT, xi_max=XI_MAX):
+    """上侧**感知距离** d_s = η·d_d = ξ_max·η·χ·D/2，单位 m。
+
+    η 无解析解，须实测标定；同时就是上侧的截断位置（窗口上界 z_tip − d_s）。
+    """
+    return float(eta) * d_developing(D, chi, xi_max)
 
 
 def boussinesq_weight(z_rel, a):
@@ -110,19 +174,21 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, eta=ETA_DEFAULT,
     ----
     z_rel : 相对桩端的距离（**物理距离，单位 m**，正=桩端以下）。
     D     : 桩径（m）。方桩/H 桩用等效径 D_eq = sqrt(4A/π)。
-    chi   : 破坏区尺度因子，见 chi_from_phi。
-    eta : 上/下侧尺度比（正=对称）。
-    xi_max: 截断位置，ξ > xi_max 权重置 0（默认 4.2 → 2.1·χ·D）。
+    chi   : 尺度因子 χ = a_eff(φ)/a_eff(30°)，见 chi_from_phi。
+    eta   : 上/下侧尺度比（1 = 对称）；上侧感知距离 d_s = η·d_d。
+    xi_max: 距离与圆盘半径之比（默认 3.17）；截断发生在 |z_rel| > d 处，
+            即下侧 d_d = 1.585·χ·D、上侧 d_s = η·d_d。
     normalize : 'integral'（∑w=1，卷积用）/'tip'（峰值=1，核形状图用）/
                 'none'（原始 w，现已自截断）
 
     返回与 z_rel 同形的权重数组。
     """
     z_rel = np.asarray(z_rel, dtype=float)
+    # 圆盘半径 a = d / ξ_max（下侧 a_eff = χD/2，上侧 a_s = η·χD/2）
     a_d = a_effective(D, chi)
     a = np.where(z_rel < 0.0, float(eta) * a_d, a_d)
     w = boussinesq_weight(z_rel, a)
-    w = np.where(np.abs(z_rel) <= a * float(xi_max), w, 0.0)
+    w = np.where(np.abs(z_rel) <= a * float(xi_max), w, 0.0)   # 截断处即 d_d / d_s
 
     if normalize == "none":
         return w
@@ -136,9 +202,12 @@ def proposed_kernel(z_rel, D, chi=CHI_DEFAULT, eta=ETA_DEFAULT,
 
 
 def kernel_extent(D, chi=CHI_DEFAULT, eta=ETA_DEFAULT, xi_max=XI_MAX):
-    """返回 (上侧范围, 下侧范围)，单位 m（正数）。"""
-    a_d = a_effective(D, chi)
-    return float(eta) * a_d * float(xi_max), a_d * float(xi_max)
+    """返回 (上侧范围, 下侧范围) = (d_s, d_d)，单位 m（正数）。
+
+    截断位置就是两个距离本身：窗口为 [z_tip − d_s, z_tip + d_d]。
+    """
+    return (d_sensing(D, chi, eta, xi_max),
+            d_developing(D, chi, xi_max))
 
 
 def qc_avg(depth, qc, z_tip, D, chi=CHI_DEFAULT, eta=ETA_DEFAULT,

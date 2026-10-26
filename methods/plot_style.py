@@ -77,7 +77,7 @@ FIT_STYLE = dict(        # 拟合曲线：虚线 + 空心星 ☆
     markerfacecolor="none", markeredgewidth=1.2,
 )
 DENSITY_STYLE = dict(    # 密度曲线：虚线 + 空心圆 ○
-    linestyle="--", linewidth=1.6,
+    linestyle="--", linewidth=1.5,
     marker="o", markersize=7,
     markerfacecolor="none", markeredgewidth=1.2,
 )
@@ -141,10 +141,10 @@ def label_panel(ax, text: str = "(a)", loc: str = "tl") -> None:
     """子图标注 (a)(b)：loc='tl' 左上 / 'br' 右下。"""
     if loc == "tl":
         ax.text(0.02, 0.98, text, transform=ax.transAxes,
-                va="top", ha="left", fontsize=11, fontweight="bold")
+                va="top", ha="left", fontsize=11)
     else:  # 'br'
         ax.text(0.98, 0.02, text, transform=ax.transAxes,
-                va="bottom", ha="right", fontsize=11, fontweight="bold")
+                va="bottom", ha="right", fontsize=11)
 
 
 # ----------------------------------------------------------------------
@@ -177,7 +177,6 @@ def apply_base_style(ax, xlabel=None, ylabel=None, title=None,
         ax.set_ylabel(ylabel, fontsize=12, fontname=FONT_CN, labelpad=10)
     if title:
         ax.set_title(title, fontsize=12, fontname=FONT_CN, pad=10)
-    # 显式强制刻度标签字体为新罗马（与 save() 双保险，不依赖回退链）
     for _lbl in list(ax.get_xticklabels()) + list(ax.get_yticklabels()):
         _lbl.set_fontname(FONT_EN)
 
