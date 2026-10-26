@@ -16,7 +16,8 @@
 
 输出
 ----
-    图 2Output/04_标定与验证/Fig_Randolph2004_profile.svg（1×2，10×4.5）
+    图 2Output/04_标定与验证/Fig_Randolph2004_profile.svg（1×1，6×5，双 x 轴）
+        下轴 q_net（蓝）、上轴 Δu（红），共用深度轴；虚线为核平均（仅下轴标图例）。
 """
 from __future__ import annotations
 
@@ -44,6 +45,7 @@ LEGEND_CN = FontProperties(family="SimSun", size=9, math_fontfamily="stix")
 FONT_LBL = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 
 SMOOTH_LBL = rf"核平均（$\chi=1$，$D={D_CONE:.2f}\ \mathrm{{m}}$，假定）"
+DU_COLOR = "C3"
 
 
 def load_csv(fname):
@@ -78,25 +80,31 @@ def style_depth(ax, xlabel, xlim, xticks, ylim=(0, 16), yticks=None):
 
 
 def main():
-    fig, axs = ps.new_figure(10, 4.5, nrows=1, ncols=2)
+    # 单幅图：共用深度轴，下轴读 q_net、上轴读 Δu（量程各自独立）
+    fig, ax = ps.new_figure(6, 5, nrows=1, ncols=1)
 
     z1, q1 = load_csv("randolph2004_qnet.csv")
-    ax = axs[0]
     draw_series(ax, z1, q1, "C0", label=r"$q_{\mathrm{net}}$（实测）",
                 smooth_label=True)
     style_depth(ax, r"$q_{\mathrm{net}}$ ($\mathrm{kPa}$)",
                 (0, 350), np.arange(0, 351, 50))
-    ax.legend(prop=LEGEND_CN, loc="upper right", frameon=True)
-    ps.label_panel(ax, "(a)", loc="tl")
 
     z2, q2 = load_csv("randolph2004_delta_u.csv")
-    ax = axs[1]
-    draw_series(ax, z2, q2, "C1", label=r"$\Delta u$（实测）",
-                smooth_label=True)
-    style_depth(ax, r"$\Delta u$ ($\mathrm{kPa}$)",
-                (0, 200), np.arange(0, 201, 50))
-    ax.legend(prop=LEGEND_CN, loc="upper right", frameon=True)
-    ps.label_panel(ax, "(b)", loc="tl")
+    ax2 = ax.twiny()
+    draw_series(ax2, z2, q2, DU_COLOR, label=r"$\Delta u$（实测）")
+    ax2.set_xlim(0, 200)
+    ax2.set_xticks(np.arange(0, 201, 50))
+    ax2.set_xlabel(r"$\Delta u$ ($\mathrm{kPa}$)", fontproperties=FONT_LBL,
+                   color=DU_COLOR)
+    ax2.tick_params(axis="x", labelsize=12, colors=DU_COLOR)
+    for s in ax2.spines.values():
+        s.set_linewidth(1.5)
+    ax2.spines["top"].set_color(DU_COLOR)
+    ax2.set_zorder(0.5)
+
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, prop=LEGEND_CN, loc="upper right", frameon=True)
 
     fig.tight_layout()
     ps.save(fig, OUT_FIG)
