@@ -1,5 +1,5 @@
 """
-3_apply/clay_randolph2004_cpt.py — 正常固结高岭土离心机 CPTu 实测剖面
+5_parameter_analysis/clay_randolph2004_cpt.py — 正常固结高岭土离心机 CPTu 实测剖面
 （Randolph & Hope, 2004；材料与尺寸口径 2026-10-26 按原文核正）。
 
 数据

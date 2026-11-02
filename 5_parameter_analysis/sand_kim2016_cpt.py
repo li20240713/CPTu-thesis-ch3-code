@@ -1,5 +1,5 @@
 """
-3_apply/sand_kim2016_cpt.py — Kim (2016) 离心机砂土 CPT 与本文自适应核对照。
+5_parameter_analysis/sand_kim2016_cpt.py — Kim (2016) 离心机砂土 CPT 与本文自适应核对照。
 
 数据
 ----

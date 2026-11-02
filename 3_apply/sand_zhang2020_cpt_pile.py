@@ -1,17 +1,17 @@
 """
-5_parameter_analysis/validate_zhang_phi_eta.py
-Zhang (2020) 场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏感性分析（两张图）。
+3_apply/sand_zhang2020_cpt_pile.py
+Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏感性分析（两张图）。
 
 链条（本文方法 2026-10-23 起）
 -----------------------------
     qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --Prandtl 几何--> χ(z)
     --> a_eff = χ·D/2 --> Boussinesq 核加权平均 q_c,avg --> ×α=0.70 --> qp
 
-图 1  Fig_Zhang_phi_inversion.svg（φ′ 反演与基线预测，1×2）
+图 1  Fig_sand_zhang2020_cpt_pile_phi_inversion.svg（φ′ 反演与基线预测，1×2）
     (a) 实测 qc 剖面（下轴）+ 反演 φ′(z)（上轴）
     (b) η=1、χ 由反演 φ′ 的预测曲线 + 实测 qp 点
 
-图 2  Fig_Zhang_eta_sensitivity.svg（η 敏感性，1×2）
+图 2  Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg（η 敏感性，1×2）
     (a) η=1 预测线 + η∈[0.5, 2] 预测包络条带 + 实测 qp 点
     (b) η = 0.5 / 1.0 / 2.0 三档的均方根误差（左轴，柱）与
         判定系数（右轴，柱），不画偏差
@@ -29,12 +29,12 @@ Zhang (2020) 场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏感性�
 "轨迹拟合优度"，不是 59 个独立试桩的统计；η 的最优值不宜单独作为标定结论
 （实测结果：RMSE 随 η 单调下降，本场地无法内部标定 η；即 η 在此不可辨识，
 默认取 1.0，依据是线性保持性，见 methods/proposed.py 与
-3_apply/clay_randolph2004_cpt_linearity.py）。
+5_parameter_analysis/clay_randolph2004_cpt_linearity.py）。
 
 输出
 ----
-    图   2Output/04_标定与验证/Fig_Zhang_phi_inversion.svg
-         2Output/04_标定与验证/Fig_Zhang_eta_sensitivity.svg
+    图   2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_phi_inversion.svg
+         2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg
     数据 0Data/generated/validation/Zhang_phi_eta_metrics.csv
 """
 from __future__ import annotations
@@ -54,9 +54,9 @@ from methods import phi_cpt as PH
 from methods import plot_style as ps
 from methods import proposed as P
 
-OUT_DIR = os.path.join("2Output", "04_标定与验证")
-OUT_FIG1 = os.path.join(OUT_DIR, "Fig_Zhang_phi_inversion.svg")
-OUT_FIG2 = os.path.join(OUT_DIR, "Fig_Zhang_eta_sensitivity.svg")
+OUT_DIR = paths.output("05_工程应用")
+OUT_FIG1 = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")
+OUT_FIG2 = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg")
 OUT_CSV = paths.generated("validation", "Zhang_phi_eta_metrics.csv")
 
 D = 0.4                      # 桩径（m），Zhang 数据集

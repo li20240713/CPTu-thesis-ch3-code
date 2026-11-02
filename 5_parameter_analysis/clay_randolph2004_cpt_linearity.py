@@ -1,5 +1,5 @@
 """
-3_apply/clay_randolph2004_cpt_linearity.py — 核的**线性保持性**检验（均匀 NC 高岭土剖面）。
+5_parameter_analysis/clay_randolph2004_cpt_linearity.py — 核的**线性保持性**检验（均匀 NC 高岭土剖面）。
 
 为什么能做这个检验
 ------------------
