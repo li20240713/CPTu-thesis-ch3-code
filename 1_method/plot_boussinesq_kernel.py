@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from methods import plot_style as ps
-from methods import proposed as P
+from methods import prop_kernel as P
 
 OUT = os.path.join("2Output", "02_本文卷积核", "Fig_Boussinesq_kernel.svg")
 D = 0.40                      # 作图用桩径 (m)

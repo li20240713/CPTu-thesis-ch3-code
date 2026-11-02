@@ -50,8 +50,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import plot_style as ps
-from methods import proposed as P
-from methods import phi_cpt as PH
+from methods import prop_kernel as P
+from methods import prop_phi_cpt as PH
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 

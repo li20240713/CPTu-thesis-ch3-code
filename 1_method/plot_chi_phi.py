@@ -1,7 +1,7 @@
 """
 1_method/plot_chi_phi.py — 破坏区尺度因子 χ 随内摩擦角 φ 的关系。
 
-几何来源见 `methods/prandtl.py`：χ(φ) = a_eff(φ) / a_eff(30°)，
+几何来源见 `methods/prop_prandtl.py`：χ(φ) = a_eff(φ) / a_eff(30°)，
 a_eff(φ) ≡ d_d^P(φ)/ξ_max 为 Prandtl 对数螺旋滑裂面最大竖向深度 d_d^P 除以
 锚定常数 ξ_max = 3.1706（由 a_eff(30°) = D/2 确定）。因二者只差常数，
 χ 亦可写成深度比 d_d^P(φ)/d_d^P(30°)，数值恒等。
@@ -34,8 +34,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import plot_style as ps
-from methods import prandtl as PR
-from methods import proposed as P
+from methods import prop_prandtl as PR
+from methods import prop_kernel as P
 
 OUT_FIG = paths.output("02_本文卷积核", "Fig_chi_phi.svg")
 OUT_CSV = paths.generated("method_geometry", "chi_phi_table.csv")
@@ -103,7 +103,7 @@ def main():
     ax = axs[1]
     # 下侧（developing）：截断距离 ≡ d_d，由 Prandtl 机构唯一给出
     # 上侧（sensing）：= η·d_d；η 无解析解，默认 1.0 由线性保持性（一阶矩 μ₁=0）
-    # 确定，桩端尺度上不可辨识（见 methods/proposed.py 与
+    # 确定，桩端尺度上不可辨识（见 methods/prop_kernel.py 与
     # 5_parameter_analysis/clay_randolph2004_cpt_linearity.py）。此处画 η=1 基线 + η ∈ [0.5, 1.5]
     # 的敏感性带（仅示意偏离 1 的后果，不是标定区间）。
     ax.fill_between(PHI_SHOW, -1.5 * d_d, -0.5 * d_d,

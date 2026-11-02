@@ -40,7 +40,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import plot_style as ps
-from methods import proposed as P
+from methods import prop_kernel as P
 
 BASE = paths.data("Randolph2004")
 OUT_FIG = paths.output("04_标定与验证", "Fig_clay_randolph2004_cpt.svg")

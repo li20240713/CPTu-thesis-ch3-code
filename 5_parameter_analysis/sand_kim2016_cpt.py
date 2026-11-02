@@ -11,8 +11,8 @@
 
 链条（本图的核心：χ 不再是常数）
 ------------------------------
-    qc(z) + σ′ᵥ(z) --Kulhawy & Mayne(1990)--> φ′(z) --prandtl.chi_from_phi--> χ(z)
-    χ(z) --proposed.scan_qp(chi_of_z=...)--> 自适应窗口核平均 q_c,avg(z)
+    qc(z) + σ′ᵥ(z) --Kulhawy & Mayne(1990)--> φ′(z) --prop_prandtl.chi_from_phi--> χ(z)
+    χ(z) --prop_kernel.scan_qp(chi_of_z=...)--> 自适应窗口核平均 q_c,avg(z)
 
     即核的窗口长度随深度处土性而变：
         a_eff(z) = χ(z)·D/2，  d_d(z) = 1.585·χ(z)·D，  d_s(z) = η·d_d(z)
@@ -48,9 +48,9 @@ from matplotlib.font_manager import FontProperties
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
-from methods import phi_cpt as PH
+from methods import prop_phi_cpt as PH
 from methods import plot_style as ps
-from methods import proposed as P
+from methods import prop_kernel as P
 
 BASE = paths.data("Lee1990_Chung2006_Kim2016")
 OUT_FIG = paths.output("04_标定与验证", "Fig_sand_kim2016_cpt.svg")

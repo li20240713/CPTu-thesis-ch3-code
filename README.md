@@ -56,9 +56,14 @@ Code/
 
 ### `methods/` 各模块职责
 
+**本文方案的三个组件**统一加 `prop_` 前缀（2026-11-02 改名），组成一条链
+`q_c → φ′(prop_phi_cpt) → χ/几何(prop_prandtl) → 核(prop_kernel) → q_p`：
+
 | 模块 | 职责 |
 |---|---|
-| `proposed.py` | **本文方法**：Boussinesq 弹性加权桩端平均（桩径 D 尺度），`qc_avg` / `predict_qp` / `scan_qp` |
+| `prop_kernel.py` | **本文方法主体**：Boussinesq 弹性加权核 `w(ξ)`、`a_eff/a_s/d_d/d_s`、`qc_avg` / `predict_qp` / `scan_qp` / `predict_qp_profile` |
+| `prop_prandtl.py` | Prandtl 对数螺旋破坏机构几何，`d_d^P(φ)`、`a_eff(φ)`、`χ(φ)` 的唯一真相源 |
+| `prop_phi_cpt.py` | Kulhawy–Mayne 由 `q_c` 反演 `φ′`，给核提供尺度因子 `χ` 的土性输入（`chi_profile` / `chi_interpolator`） |
 | `bd2018.py` | Boulanger & DeJong (2018) 核 + 正向/迭代反向滤波（对照基准） |
 | `tl2025.py` | Tian & Lehane (2025) 核 + 正向/迭代反向滤波（对照基准） |
 | `begemann.py` | Begemann (1969) 硬边界截断核（对照基准） |
@@ -69,7 +74,7 @@ Code/
 
 ## 3. 核心方法（公式链，2026-10-22 重构）
 
-所有公式的**唯一实现**在 `methods/proposed.py`。
+所有公式的**唯一实现**在 `methods/prop_kernel.py`。
 
 **定位**：本文是 qp 预测方法，不承担薄层分辨。链条为
 `实测 qc --正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> qp`。
@@ -87,7 +92,7 @@ Code/
 
 | 参数 | 含义 | 取值 | 来源 |
 |---|---|---|---|
-| `χ` | 尺度因子，基线 1.0 | 区间 [0.85, 1.48]（φ 25–40°） | Prandtl 机构几何（`methods/prandtl.py`）：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48 |
+| `χ` | 尺度因子，基线 1.0 | 区间 [0.85, 1.48]（φ 25–40°） | Prandtl 机构几何（`methods/prop_prandtl.py`）：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48 |
 | `η` | 上/下侧（感知/发展）距离比 | **固定 1.0**（非拟合值） | 桩端上方为侧阻耦合（荷载传递），无解析解，故感知距离写成 `d_s = η·d_d`；取 1 由**线性保持性**确定：核为归一化加权平均，一阶矩 `μ₁ = 0.2603(1−η)D`，均匀线性剖面上 `δ = 0 ⟺ η = 1`（Randolph 2004 实证 δ=+0.04%、RMSE 1.50 kPa），且桩端尺度上该参数不可辨识。Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，照搬会给出黏土 ≈1/6 并被该数据排除（数值口径见 `6_method_analysis/thin_layer_sensing_developing_distance.md` §3.2） |
 | `ξ_max` | 距离 / 半径之比 | 固定 3.17 | 由锚定 a_eff(30°)=D/2 确定：ξ_max ≡ 2·d_d^P(30°)/D = d_d/a_eff，与 φ 无关 |
 | `α` | 端阻折减 | 0.70 | NEN 9997-1 |
@@ -163,7 +168,7 @@ python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检�
 
 ## 7. 代码约定
 
-1. **单一真相源**：任何核函数、公式只能定义在 `methods/` 内，分析脚本一律 `import`，禁止重复实现。修改方法只需改 `methods/proposed.py` 一处。
+1. **单一真相源**：任何核函数、公式只能定义在 `methods/` 内，分析脚本一律 `import`，禁止重复实现。修改方法只需改 `methods/prop_kernel.py` 一处。
 2. **路径**：读写文件统一走 `paths.data(...)` / `paths.output(...)`，不写死相对路径。
 3. **备份**：迭代大改动前保留 `*_backup_YYYYMMDD.py` 副本；确认新版稳定后应删除备份，避免与正式脚本混淆。
 4. **输出不入库**：`2Output/`、`__pycache__/`、`.idea/` 已在 `.gitignore` 中排除，图件可由脚本随时重新生成。

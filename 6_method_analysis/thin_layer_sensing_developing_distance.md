@@ -70,7 +70,7 @@ d_d = \frac{z_{m=0}^{\;(\text{下})} - z_{\mathrm{int}}}{d_c}
 ### 3.2 典型数值（本仓库唯一口径，单位 d_c）
 
 > ⚠ **本小节是关于 Hammer (2022) 距离取值的唯一真相源。**
-> `methods/proposed.py` 的 docstring 与 `chapter3_figure_logic.md/.html` 的图 4 一律引用此处，
+> `methods/prop_kernel.py` 的 docstring 与 `chapter3_figure_logic.md/.html` 的图 4 一律引用此处，
 > **不得另立数值**（库内曾出现"砂 2–5"与"砂 2–3"、"黏 d_d 2–6"与"黏 4–6"并存，已统一）。
 
 **论文推荐句（§6.1，写论文引这句）**：

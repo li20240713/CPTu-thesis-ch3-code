@@ -1,5 +1,5 @@
 """
-methods/proposed.py — 本文方法：Boussinesq 弹性加权桩端平均（单一真相源）。
+methods/prop_kernel.py — 本文方法：Boussinesq 弹性加权桩端平均（单一真相源）。
 
 定位（2026-10-22 定）
 --------------------
@@ -41,7 +41,7 @@ a = d/ξ_max），中间量 ξ 与 a 不出现：
 
 尺度层级（2026-10-25 定：Prandtl → a_eff → χ → d_d / d_s）
 ----------------------------------------------------------
-**一级量**（由 Prandtl 机构锚定，几何算在 `methods/prandtl.py`）：
+**一级量**（由 Prandtl 机构锚定，几何算在 `methods/prop_prandtl.py`）：
 
 a_eff = χ·D/2    下侧等效影响尺度（Boussinesq 圆盘半径）。
                  由 Prandtl 对数螺旋滑裂面的最大竖向深度 d_d^P(φ) 给出：
@@ -97,12 +97,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import prandtl as _pr
+from . import prop_prandtl as _pr
 
 # numpy>=2.0 将 np.trapz 重命名为 np.trapezoid
 _trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
-# ---- 尺度参数（物理来源见模块 docstring，几何算在 prandtl.py）----
+# ---- 尺度参数（物理来源见模块 docstring，几何算在 prop_prandtl.py）----
 CHI_DEFAULT = 1.0      # a_eff = χ·D/2；1.0 ↔ φ=30°（中密砂锚定）
 ETA_DEFAULT = 1.0      # d_s = η·d_d（上侧感知距离）；1.0 ↔ 上下对称，由线性保持性
                        # （一阶矩 μ₁ = 0.2603(1−η)D = 0）确定的无偏默认值，非拟合值
@@ -120,7 +120,7 @@ def chi_from_phi(phi_deg):
     """由内摩擦角给 χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)，夹断于
     CHI_BOUNDS（φ 25–40°）。
 
-    几何见 `methods/prandtl.py`；此处只做委托，不重复实现。
+    几何见 `methods/prop_prandtl.py`；此处只做委托，不重复实现。
     """
     return float(np.clip(_pr.chi_from_phi(phi_deg), *CHI_BOUNDS))
 
@@ -129,7 +129,7 @@ def a_effective(D, chi=CHI_DEFAULT):
     """下侧等效影响尺度 a_eff = χ·D/2 = d_d/ξ_max，单位 m（**一级量**）。
 
     来源：Prandtl 滑裂面最大竖向深度 d_d^P(φ) 除以锚定常数 ξ_max（见
-    `prandtl.a_eff_from_phi`）；χ = 1（φ=30°）时 a_eff = D/2。
+    `prop_prandtl.a_eff_from_phi`）；χ = 1（φ=30°）时 a_eff = D/2。
     """
     D = float(D)
     if D <= 0:

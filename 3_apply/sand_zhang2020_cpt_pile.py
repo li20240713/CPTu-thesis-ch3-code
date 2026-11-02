@@ -16,7 +16,7 @@ Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏�
     (b) η = 0.5 / 1.0 / 2.0 三档的均方根误差（左轴，柱）与
         判定系数（右轴，柱），不画偏差
 
-三条必须写进论文的假设（详见 methods/phi_cpt.py）
+三条必须写进论文的假设（详见 methods/prop_phi_cpt.py）
 ----------------------------------------------
 1. q_t ≈ q_c（无孔压通道，砂土中修正量 < 5%）；
 2. σ′ᵥ 按有效重度估算（本场地无水位资料）：主算 γ′=17 kN/m³；
@@ -28,7 +28,7 @@ Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏�
 远小于核窗口总长（≈2·ξ_max·a_eff ≈ 1.3 m），窗口高度重叠。故 (b) 的指标是
 "轨迹拟合优度"，不是 59 个独立试桩的统计；η 的最优值不宜单独作为标定结论
 （实测结果：RMSE 随 η 单调下降，本场地无法内部标定 η；即 η 在此不可辨识，
-默认取 1.0，依据是线性保持性，见 methods/proposed.py 与
+默认取 1.0，依据是线性保持性，见 methods/prop_kernel.py 与
 5_parameter_analysis/clay_randolph2004_cpt_linearity.py）。
 
 输出
@@ -50,9 +50,9 @@ from matplotlib.font_manager import FontProperties
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
-from methods import phi_cpt as PH
+from methods import prop_phi_cpt as PH
 from methods import plot_style as ps
-from methods import proposed as P
+from methods import prop_kernel as P
 
 OUT_DIR = paths.output("05_工程应用")
 OUT_FIG1 = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")

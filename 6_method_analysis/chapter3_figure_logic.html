@@ -368,7 +368,7 @@ window.MathJax = {
 
 <!-- ============ 本文方法 ============ -->
 <h2 class="sec" id="scheme">本文方法 <span class="en">Boussinesq Weighted Tip Averaging</span></h2>
-<p class="lead">全文核心：桩端阻力 = 桩端破坏区内 <span class="mono">qc</span> 按应力贡献加权平均后的代表值 × 折减系数。公式唯一真相源为 <span class="mono">methods/proposed.py</span>。</p>
+<p class="lead">全文核心：桩端阻力 = 桩端破坏区内 <span class="mono">qc</span> 按应力贡献加权平均后的代表值 × 折减系数。公式唯一真相源为 <span class="mono">methods/prop_kernel.py</span>。</p>
 
 <div class="math-block">
 $$q_{c,\mathrm{avg}}(z_{\mathrm{tip}})=\frac{\int q_c(z)\,w(z-z_{\mathrm{tip}})\,\mathrm{d}z}{\int w(z-z_{\mathrm{tip}})\,\mathrm{d}z},\qquad q_p=\alpha\,q_{c,\mathrm{avg}}$$
@@ -551,7 +551,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
-<p>核心算法库（非单独成图）：<span class="mono">methods/proposed.py</span>（本文核与预测）、<span class="mono">methods/utils.py</span>（<span class="mono">get_weights</span> 多方法分发）、
+<p>核心算法库（非单独成图）：<span class="mono">methods/prop_kernel.py</span>（本文核与预测）、<span class="mono">methods/utils.py</span>（<span class="mono">get_weights</span> 多方法分发）、
 <span class="mono">methods/{bd2018,tl2025,begemann}.py</span>（对照滤波）、<span class="mono">methods/{koppejan,lcpc,de_border,de_beer}.py</span>（传统桩端平均技术）、
 <span class="mono">methods/plot_style.py</span>（绘图格式）。</p>
 
@@ -635,6 +635,13 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
 </div>
 
 <div class="callout">
+  <b>变更记录 · 2026-11-02（本文方案三件套加 <span class="mono">prop_</span> 前缀）</b>：
+  <span class="mono">prandtl.py</span> → <span class="mono">prop_prandtl.py</span>（机构几何 → χ(φ)、a<sub>eff</sub>、d<sub>d</sub><sup>P</sup>）、
+  <span class="mono">proposed.py</span> → <span class="mono">prop_kernel.py</span>（Boussinesq 加权核 + q<sub>c,avg</sub>/scan_qp 引擎）、
+  <span class="mono">phi_cpt.py</span> → <span class="mono">prop_phi_cpt.py</span>（q<sub>c</sub> → φ′ 反演、χ(z)）。
+  三者构成链 <span class="mono">q_c → φ′ → χ/几何 → 核 → q_p</span>；<b>不留旧名转发壳</b>，全库 import 与文档引用一次改齐；
+  方法键字符串 <span class="mono">"proposed"</span>、函数 <span class="mono">proposed_kernel</span>、符号别名
+  <span class="mono">chi_from_phi_prandtl</span> 保持不变（它们指方法/函数本身，非模块名）。<br>
   <b>变更记录 · 2026-11-02（清理重复/不合用脚本）</b>：<span class="mono">3_apply/</span> 移出三个脚本至
   <span class="mono">.workbuddy/trash_20261102_redundant/</span>（未删除，可随时取回）——①
   <span class="mono">dataset_summary.py</span>：全数据集 1:1 汇总<b>数据集不全</b>（缺 Bittar2022 / Lehane2003 /
@@ -675,7 +682,7 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
   ② <span class="mono">Fig_chi_phi.svg</span> 版式修订：变量字母改斜体、删除旧四点表对照线、图例避让面板标号。
   ③ (b) 改版：删除横向延伸 L/D（核只沿深度加权），改画上/下作用范围（纵轴距桩端距离，
   向下为正；上侧 <span class="mono">η·d_d</span> 为待标定示意带 η∈[0.5,1.5]；<b>2026-10-26 起该带改称"敏感性示意带"，η 固定取 1</b>）。
-  ④ 接入 CPT 反演 φ′（<span class="mono">methods/phi_cpt.py</span>，Kulhawy–Mayne 1990）；原
+  ④ 接入 CPT 反演 φ′（<span class="mono">methods/prop_phi_cpt.py</span>，Kulhawy–Mayne 1990）；原
   <span class="mono">Fig_Boussinesq_Zhang_validation</span>（三合一基线+χ/η 扫描）整图与脚本
   <span class="mono">boussinesq_validation.py</span> 废弃移出（存档 <span class="mono">.workbuddy/trash_20261023/</span>），
   由图 6（φ′ 反演与基线预测）与图 7（η 敏感性，<span class="mono">validate_zhang_phi_eta.py</span>）接替；

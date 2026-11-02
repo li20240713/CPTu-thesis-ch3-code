@@ -1,9 +1,9 @@
 """
-methods/phi_cpt.py — 由 CPT 反演内摩擦角 φ′，为本文核的尺度因子 χ 提供土性输入。
+methods/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′，为本文核的尺度因子 χ 提供土性输入。
 
 链条位置（2026-10-23 接入）
 --------------------------
-    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --prandtl.chi_from_phi--> χ(z)
+    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --prop_prandtl.chi_from_phi--> χ(z)
                                                         ↓
                                           a_eff = χ·D/2（核的下侧特征尺度）
 
@@ -25,7 +25,7 @@ methods/phi_cpt.py — 由 CPT 反演内摩擦角 φ′，为本文核的尺度�
    `zw`）。σ′ᵥ 在 log 内开根号，**γ′ 差一倍只使 φ′ 差 11·log₁₀√2 ≈ 1.66°**，
    对 χ 的影响约 0.07，属次要不确定源（脚本里用两条 γ′ 画包络带量化）。
 3. **φ′ 夹断于 [25°, 40°]**：χ 的几何定义域由 Prandtl 机构给出（见
-   `proposed.CHI_BOUNDS`），超出该区间 χ 无几何依据。极密砂反演常超 40°，
+   `prop_kernel.CHI_BOUNDS`），超出该区间 χ 无几何依据。极密砂反演常超 40°，
    必须夹断，夹断点在图中应显式标出。
 
 ⚠ 循环论证提醒（方法层面，非代码问题）
@@ -38,12 +38,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import prandtl as _pr
-from .proposed import chi_from_phi
+from . import prop_prandtl as _pr
+from .prop_kernel import chi_from_phi
 
 # ---- 常数 ----
 PA_KPA = 100.0            # 大气压 p_a（kPa）
-PHI_CLIP = (25.0, 40.0)   # χ 几何定义域对应的 φ′ 区间（= proposed.CHI_BOUNDS 的逆）
+PHI_CLIP = (25.0, 40.0)   # χ 几何定义域对应的 φ′ 区间（= prop_kernel.CHI_BOUNDS 的逆）
 GAMMA_W = 9.81            # 水的重度（kN/m³）
 GAMMA_EFF_DRY = 17.0      # 无水位信息时的默认有效重度（砂，地下水位以上）
 GAMMA_EFF_SAT = 9.0       # 饱和砂的有效重度（用于敏感性包络）

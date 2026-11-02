@@ -3,7 +3,7 @@
 > 2026-10-22 方法重构版。旧 λ 驱动核体系（含 ρ 敏感性、λ 敏感性/消融/标定、legacy 验证图）
 > 已整体移出仓库，存档于 `.workbuddy/trash_20261022_legacy/`。本文档只登记**当前仓库真实存在**的图件。
 
-路径一律相对仓库根 `Code/` 书写；公式唯一真相源为 `methods/proposed.py`。
+路径一律相对仓库根 `Code/` 书写；公式唯一真相源为 `methods/prop_kernel.py`。
 
 ---
 
@@ -17,11 +17,11 @@
 
 | 步骤 | 表达式 | 代码 |
 |---|---|---|
-| 1 影响尺度 | **一级量**（Prandtl 锚定）：`a_eff = χ·D/2`（下侧）、`a_s = η·a_eff`（上侧），其中 `a_eff(φ) = d_d^P(φ)/ξ_max`、`χ = a_eff(φ)/a_eff(30°)`，φ=30° 锚定 `a_eff = D/2`。**派生距离（字母对称）**：下侧发展距离 `d_d = ξ_max·a_eff = 1.585·χ·D`、上侧感知距离 `d_s = η·d_d` | `prandtl.a_eff_from_phi` / `proposed.a_effective` / `d_developing` / `d_sensing` |
-| 2 权重（分段） | 下侧 `z ≥ z_tip`：`w = 1 − [(z−z_tip)² / ((z−z_tip)² + (d_d/ξ_max)²)]^1.5`；上侧 `z < z_tip`：`w = 1 − [(z_tip−z)² / ((z_tip−z)² + (d_s/ξ_max)²)]^1.5` | `proposed.boussinesq_weight` |
-| 3 截断 | `z_tip − d_s ≤ z ≤ z_tip + d_d`（圆盘半径属另一层级：`a_eff = d_d/ξ_max = χD/2`、`a_s = d_s/ξ_max`；`ξ_max = 3.17`） | `proposed.kernel_extent` |
-| 4 平均 | `q_c,avg = ∫ w·qc dz / ∫ w dz` | `proposed.qc_avg` |
-| 5 折减 | `qp = α·q_c,avg`，`α = 0.70`（NEN 9997-1 打入桩） | `proposed.predict_qp` |
+| 1 影响尺度 | **一级量**（Prandtl 锚定）：`a_eff = χ·D/2`（下侧）、`a_s = η·a_eff`（上侧），其中 `a_eff(φ) = d_d^P(φ)/ξ_max`、`χ = a_eff(φ)/a_eff(30°)`，φ=30° 锚定 `a_eff = D/2`。**派生距离（字母对称）**：下侧发展距离 `d_d = ξ_max·a_eff = 1.585·χ·D`、上侧感知距离 `d_s = η·d_d` | `prop_prandtl.a_eff_from_phi` / `prop_kernel.a_effective` / `d_developing` / `d_sensing` |
+| 2 权重（分段） | 下侧 `z ≥ z_tip`：`w = 1 − [(z−z_tip)² / ((z−z_tip)² + (d_d/ξ_max)²)]^1.5`；上侧 `z < z_tip`：`w = 1 − [(z_tip−z)² / ((z_tip−z)² + (d_s/ξ_max)²)]^1.5` | `prop_kernel.boussinesq_weight` |
+| 3 截断 | `z_tip − d_s ≤ z ≤ z_tip + d_d`（圆盘半径属另一层级：`a_eff = d_d/ξ_max = χD/2`、`a_s = d_s/ξ_max`；`ξ_max = 3.17`） | `prop_kernel.kernel_extent` |
+| 4 平均 | `q_c,avg = ∫ w·qc dz / ∫ w dz` | `prop_kernel.qc_avg` |
+| 5 折减 | `qp = α·q_c,avg`，`α = 0.70`（NEN 9997-1 打入桩） | `prop_kernel.predict_qp` |
 
 > **层级**：Prandtl 机构 → 一级尺度 `a_eff`（等效圆盘半径）→ `χ = a_eff(φ)/a_eff(30°)`
 > → 派生距离 `d_d = ξ_max·a_eff`、`d_s = η·d_d`（窗口的两个端点）。
@@ -132,7 +132,7 @@
 | `3_apply/sand_zhang2020_cpt_pile.py` | 图 6、图 7 + `Zhang_phi_eta_metrics.csv` |
 | `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py`、`reproduce_bd2018.py` | `00_卷积方法/` 中间底稿 |
 
-核心算法库（非单独成图）：`methods/proposed.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、
+核心算法库（非单独成图）：`methods/prop_kernel.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、
 `methods/{bd2018,tl2025,begemann}.py`（对照滤波）、`methods/{koppejan,lcpc,de_border,de_beer}.py`（传统桩端平均技术）、
 `methods/plot_style.py`（绘图格式）。
 
@@ -148,7 +148,7 @@
 已落地（2026-10-22 补）：
 
 - **χ(φ) 关系图** `Fig_chi_phi.svg`（`1_method/plot_chi_phi.py`）：χ = d_d(φ)/d_d(30°)，
-  几何单一真相源 `methods/prandtl.py`。原硬编码四点表因重复计入楔形深 h 已废弃，
+  几何单一真相源 `methods/prop_prandtl.py`。原硬编码四点表因重复计入楔形深 h 已废弃，
   **图中不再画其对照线**（2026-10-22 删）；变量字母一律斜体（mathtext，中文走 SimSun）。
   (b) 2026-10-23 改版：不再画横向延伸 L/D（核只沿深度加权，横向尺寸与 1D 卷积无关），
   改画**上/下作用范围**——纵轴为距桩端的距离（向下为正，0=桩端），
@@ -249,6 +249,17 @@ Kim 2016 三组），统计 φ′ 越界比例。
 
 ## 7. 变更记录
 
+- **2026-11-02（本文方案三件套加 `prop_` 前缀）**：`methods/` 中构成本文方案的三模块统一改名，
+  使其在目录里成组可辨、且不与文献方法（bd2018 / tl2025 / begemann）混淆：
+  `prandtl.py` → `prop_prandtl.py`（Prandtl 机构几何 → `χ(φ)`、`a_eff`、`d_d^P`）、
+  `proposed.py` → `prop_kernel.py`（Boussinesq 加权核 + `qc_avg`/`scan_qp` 预测引擎）、
+  `phi_cpt.py` → `prop_phi_cpt.py`（`q_c → φ′` 反演、`χ(z)`）。
+  三者构成链 `q_c → φ′ → χ/几何 → 核 → q_p`。**旧名不保留转发壳**，全库 import 与文档引用
+  一次性改齐；方法键字符串 `"proposed"`、函数 `proposed_kernel`、符号别名
+  `chi_from_phi_prandtl` 均未改动（它们指方法/函数本身，不是模块名）。
+- **2026-11-02（归档重复脚本）**：`3_apply/` 移出 `dataset_summary.py`（数据集不全）、
+  `predict_qp.py`（被 `other_tl2025_cpt_pile.py` 覆盖）、`plot_qp_profile.py`
+  （被 `sand_amaliahaven_cpt_pile.py` 覆盖）至 `.workbuddy/trash_20261102_redundant/`。
 - **2026-11-02（目录分工）**：`3_apply/` 与 `5_parameter_analysis/` 按**是否做桩端 qp 预测**
   重新分工：三个**锥尺度、无桩端数据**的验证脚本从 `3_apply/` 移入 `5_parameter_analysis/`
   （文件名不变：`clay_randolph2004_cpt.py`、`clay_randolph2004_cpt_linearity.py`、

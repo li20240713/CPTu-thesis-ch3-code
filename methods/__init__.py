@@ -5,13 +5,13 @@ methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘�
 三层结构
 --------
 1. 本文方法（桩径 D 尺度，Boussinesq 弹性加权，2026-10-22 起）：
-   proposed —— `proposed_kernel` / `qc_avg` / `predict_qp_boussinesq` / `scan_qp`
+   prop_kernel —— `proposed_kernel` / `qc_avg` / `predict_qp_boussinesq` / `scan_qp`
 2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
    bd2018 / tl2025 / begemann
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
    koppejan / lcpc / de_border / de_beer
 """
-from .proposed import (
+from .prop_kernel import (
     ALPHA_NEN,
     CHI_BOUNDS,
     CHI_DEFAULT,
@@ -27,7 +27,7 @@ from .proposed import (
     qc_avg,
     scan_qp,
 )
-from .prandtl import (
+from .prop_prandtl import (
     REF_PHI,
     chi_from_phi as chi_from_phi_prandtl,
     d_developing,
@@ -50,7 +50,7 @@ from .koppejan import koppejan_qcavg, koppejan_profile
 from .lcpc import lcpc_qcavg, lcpc_profile
 from .de_border import de_border_qcavg, de_border_profile
 from .de_beer import de_beer_qb, de_beer_profile
-from .phi_cpt import (
+from .prop_phi_cpt import (
     GAMMA_EFF_DRY,
     GAMMA_EFF_SAT,
     PA_KPA,

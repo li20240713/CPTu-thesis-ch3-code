@@ -10,7 +10,7 @@ from scipy.signal import savgol_filter
 # numpy>=2.0 将 np.trapz 重命名为 np.trapezoid，这里做向后兼容
 trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
-from . import bd2018, begemann, proposed, tl2025
+from . import bd2018, begemann, prop_kernel, tl2025
 
 # 归一化深度常数：锥径 d_c ≈ 0.0357 m
 # 用于 bd2018 / tl2025 / begemann 的**锥尺度**滤波。
@@ -64,7 +64,7 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
                 chi=None, eta=None, xi_max=None):
     """按方法返回卷积权重（已按各自约定归一化）。
 
-    proposed 走 `methods.proposed`（Boussinesq 弹性加权，桩径 D 尺度，物理距离）；
+    proposed 走 `methods.prop_kernel`（Boussinesq 弹性加权，桩径 D 尺度，物理距离）；
     其余 method 为文献对照（锥径 dc 尺度）。
     chi / eta / xi_max 仅对 proposed 生效。
     """
@@ -91,7 +91,7 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
         if xi_max is not None:
             kw["xi_max"] = xi_max
         # 新核吃物理距离 dist(m) 与桩径 D(m)，与 dc 无关
-        return proposed.proposed_kernel(dist, D, normalize="integral", **kw)
+        return prop_kernel.proposed_kernel(dist, D, normalize="integral", **kw)
     return np.zeros_like(dist)
 
 
