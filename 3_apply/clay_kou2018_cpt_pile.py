@@ -1,0 +1,276 @@
+"""
+3_apply/clay_kou2018_cpt_pile.py — 黏土场地（Kou 2018）桩端阻力预测：六方法对比。
+
+数据
+----
+    0Data/Kou2018/Kou2018_Fig10.mat     （来源与变量说明见同目录 README.md）
+    qc  127 点，z 1.70–15.01 m，锥 B = 35.6 mm
+    qp  两根试桩各 5 点，桩端深度 2.99 / 5.50 / 8.00 / 11.02 / 13.01 m
+        桩：静压开口 PHC 管桩，外径 0.40 m（内径 0.25 m），qp 按外径全截面折算
+
+场地
+----
+    黏土剖面（局部砂质黏土 / 淤泥质粉质黏土夹层），qc 主体 0.3–5 MPa。
+    本文核的 Prandtl 塑性机构按砂土建立，本场地属**机构外推**检验，
+    结论只能作为适用边界（不是核参数标定数据）。
+
+六方法口径（α 按各方法原配文献）
+--------------------------------
+    Koppejan    下 0.7D–4D 最小路径 + 上 8D      α = 0.70（NEN 9997-1 打入桩）
+    LCPC        ±1.5D 剔极值                     α = ICP-05：1−0.5·log10(D/36mm)
+    de Boorder  阻尼余弦 × 刚度比                α = 0.74（Alternative 含残余）
+    De Beer     五步逐层修正                     不乘 α（输出即 qb）
+    T&L2025     锥尺度滤波                       α = 0.70
+    本文        χ = η = 1 无参数基线             α = 0.70
+    另跑一条"本文 χ(z)"（φ′ 由 qc 反演 → χ 随深度变），只进指标不进图。
+
+两个必须交代的处理
+------------------
+1. qc 数字化点稀疏（127 点 / 13.3 m），先线性插值重采样到 Δz = D/40 = 0.01 m。
+   目的仅是让核窗口内点数满足 qc_avg 的 min_points = 5 门槛，不引入新信息。
+2. σ′ᵥ 按原始 MATLAB 脚本的分层重度累加、水位取地面（u = 9.81·z）。
+
+输出
+----
+    图   2Output/05_工程应用/Fig_clay_kou2018_cpt_pile.svg
+    数据 0Data/generated/validation/clay_kou2018_metrics.csv
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import numpy as np
+import pandas as pd
+import scipy.io as sio
+import matplotlib.pyplot as plt
+from matplotlib.font_manager import FontProperties
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import paths
+from methods import plot_style as ps
+from methods import proposed as P
+from methods import phi_cpt as PH
+from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
+from methods.utils import predict_qp as scan_cone
+
+MAT = paths.data("Kou2018", "Kou2018_Fig10.mat")
+OUT_FIG = paths.output("05_工程应用", "Fig_clay_kou2018_cpt_pile.svg")
+OUT_CSV = paths.generated("validation", "clay_kou2018_metrics.csv")
+
+D_PILE = 0.40                  # 外径（qp 按外径全截面折算）
+ALPHA_NEN = P.ALPHA_NEN        # 0.70
+ALPHA_KOPPEJAN = 0.70
+ALPHA_DEBORDER = 0.74
+ALPHA_TL2025 = 0.70
+Z_RANGE = (2.80, 13.20)        # 实测桩端 2.99–13.01 m，两端各留 0.2 m
+STEP = 0.02
+
+FONT_CN = FontProperties(family="SimSun", size=10.5, math_fontfamily="stix")
+FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
+
+METHODS = [
+    ("proposed",  "本文",                    "#1C4D8D", "-",  1.8),
+    ("koppejan",  r"$\mathrm{Koppejan}$",    "#088395", "--", 1.3),
+    ("lcpc",      r"$\mathrm{LCPC}$",        "#E8A33D", "-.", 1.3),
+    ("de_border", r"$\mathrm{de\,Boorder}$", "#6B4C9A", "--", 1.2),
+    ("de_beer",   r"$\mathrm{De\,Beer}$",    "#7f7f7f", ":",  1.4),
+    ("tl2025",    r"$\mathrm{T&L2025}$",     "#C0504D", "-.", 1.3),
+]
+# 实测两试桩的标记（与方法的颜色/线型互不干扰）
+OBS_STYLE = {"试桩 1": ("o", 5.0), "试桩 2": ("s", 4.6)}
+
+
+# ----------------------------------------------------------------- 数据
+def sigma_v_eff(z):
+    """σ′ᵥ (kPa)：原始 MATLAB 脚本的分层重度累加，水位取地面。"""
+    z = np.asarray(z, float)
+    gam = np.where(z < 5.1, 19.36, np.where(z < 7.6, 18.52,
+                    np.where(z < 10.4, 17.07, 19.77)))
+    dz = np.diff(z, prepend=z[0])
+    return np.clip(np.cumsum(gam * dz) - 9.81 * z, 1.0, None)
+
+
+def load_kou2018():
+    """读 .mat → (z, qc, z_grid, qc_grid, [(z_obs, qp_obs, label)])。单位 MPa / m。"""
+    d = sio.loadmat(MAT)
+
+    a = np.asarray(d["Kou2018_qc"], float)
+    z, qc = a[:, 1], a[:, 0]
+    m = np.isfinite(z) & np.isfinite(qc)
+    z, qc = z[m], qc[m]
+    idx = np.argsort(z)
+    z, qc = z[idx], qc[idx]
+
+    obs = []
+    for key, lab in (("Kou2018_qp1", "试桩 1"), ("Kou2018_qp2", "试桩 2")):
+        b = np.asarray(d[key], float)
+        zo, qo = b[:, 1], b[:, 0]
+        mm = np.isfinite(zo) & np.isfinite(qo)
+        obs.append((zo[mm], qo[mm], lab))
+
+    dz = float(np.clip(D_PILE / 40.0, 0.002, 0.02))
+    zg = np.arange(z.min(), z.max() + 1e-9, dz)
+    qg = np.interp(zg, z, qc)
+    return z, qc, zg, qg, obs
+
+
+# ------------------------------------------------------------- 预测
+def curves_all(zg, qg, sv):
+    """六方法 + 本文 χ(z) 的 qp(z) 曲线。返回 {key: (z, qp)} 与 χ 插值函数。"""
+    out = {}
+
+    zz, qp = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
+                       z_range=Z_RANGE, step=STEP)
+    out["proposed"] = (zz, qp)
+
+    zz, qa = K.koppejan_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
+    out["koppejan"] = (zz, ALPHA_KOPPEJAN * qa)
+
+    zz, qa = L.lcpc_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
+    out["lcpc"] = (zz, (1.0 - 0.5 * np.log10(D_PILE / 0.036)) * qa)
+
+    zz, qa = B.de_border_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
+    out["de_border"] = (zz, ALPHA_DEBORDER * qa)
+
+    zz, qb = DB.de_beer_profile(zg, qg, D_PILE, sigma_v_eff=sv)
+    out["de_beer"] = (zz, qb)
+
+    zz, qa = scan_cone(qg, zg, D_PILE, "tl2018", z_range=Z_RANGE)
+    out["tl2025"] = (zz, ALPHA_TL2025 * qa)
+
+    # 本文 χ(z)：φ′(z) 由 qc 反演，χ 取桩端所在深度处的值（层内为常数）
+    f_chi, _ = PH.chi_interpolator(zg, qg, smooth_window=0.30, sigma_v=sv)
+    zz, qp2 = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, eta=1.0,
+                        z_range=Z_RANGE, step=STEP, chi_of_z=f_chi)
+    out["proposed_chi"] = (zz, qp2)
+    return out, f_chi
+
+
+def stat(pred, obs):
+    """偏差（均值相对误差，%）、RMSE、MAPE、R²、预测/实测中位比。"""
+    pred, obs = np.asarray(pred, float), np.asarray(obs, float)
+    m = np.isfinite(pred) & np.isfinite(obs)
+    if m.sum() < 2:
+        return dict(n=int(m.sum()), bias=np.nan, rmse=np.nan, mape=np.nan,
+                    r2=np.nan, ratio=np.nan)
+    e = pred[m] - obs[m]
+    ss = np.sum((obs[m] - obs[m].mean()) ** 2)
+    return dict(n=int(m.sum()),
+                bias=float(np.mean(e / obs[m]) * 100.0),
+                rmse=float(np.sqrt(np.mean(e ** 2))),
+                mape=float(np.mean(np.abs(e / obs[m])) * 100.0),
+                r2=float(1.0 - np.sum(e ** 2) / ss) if ss > 0 else np.nan,
+                ratio=float(np.median(pred[m] / obs[m])))
+
+
+# ----------------------------------------------------------------- 图
+def plot_profiles(rec):
+    """单幅：(下轴) 六方法 qp 曲线 + 两试桩实测点，(上轴) qc 剖面。"""
+    z, qc, curves, obs = rec["z"], rec["qc"], rec["curves"], rec["obs"]
+    obs_z = rec["obs_z"]
+
+    fig, ax = ps.new_figure(6.5, 6.5, nrows=1, ncols=1)
+
+    z_lo, z_hi = float(obs_z.min()), float(obs_z.max())
+    pad = 0.04 * (z_hi - z_lo)
+
+    # ---- 下轴：qp ----
+    for key, lab, col, ls, lw in METHODS:
+        zz, qp = curves[key]
+        m = np.isfinite(qp)
+        ax.plot(qp[m], zz[m], ls=ls, color=col, lw=lw, label=lab, zorder=3)
+    for zo, qo, lab in obs:
+        mk, ms = OBS_STYLE[lab]
+        ax.plot(qo, zo, mk, mfc="none", mec="black", mew=1.1, ms=ms,
+                ls="none", zorder=5, label=lab)
+
+    ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
+                  fontname=ps.FONT_CN, labelpad=7)
+    ax.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
+                  fontname=ps.FONT_CN, labelpad=7)
+    ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
+    ax.set_ylim(z_hi + pad, z_lo - pad)
+
+    # x 上限：观测窗内的全部预测曲线与实测点
+    vals = [rec["obs_qp"]]
+    for key, *_ in METHODS:
+        zz, qp = curves[key]
+        m = (zz >= z_lo - pad) & (zz <= z_hi + pad) & np.isfinite(qp)
+        vals.append(qp[m])
+    ax.set_xlim(0, float(np.nanmax(np.concatenate(vals))) * 1.08)
+
+    # ---- 上轴：qc ----
+    axt = ax.twiny()
+    axt.plot(qc, z, "-", color="0.55", lw=0.9, zorder=1, label=r"$q_c$")
+    axt.set_xlabel(r"$q_c$ ($\mathrm{MPa}$)", fontsize=10, color="0.35",
+                   labelpad=6)
+    axt.tick_params(axis="x", labelsize=10, colors="0.35")
+    axt.spines["top"].set_linewidth(1.2)
+    m = (z >= z_lo - pad) & (z <= z_hi + pad)
+    axt.set_xlim(0, float(np.nanmax(qc[m])) * 1.08)
+    axt.set_zorder(0.5)
+
+    ax.set_title("Kou 2018", fontsize=12, fontname=ps.FONT_EN, pad=32)
+
+    # 图例：两轴 handle 合并放图外下方；桩型/土类信息挂图例标题，避免遮挡数据
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = axt.get_legend_handles_labels()
+    fig.legend(h1 + h2, l1 + l2, loc="lower center", ncol=3, prop=FONT_CN,
+               frameon=True, bbox_to_anchor=(0.5, -0.015),
+               title=r"开口 PHC 管桩 $0.40/0.25\ \mathrm{m}$，黏土",
+               title_fontproperties=FONT_TICK)
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+
+    ps.save(fig, OUT_FIG, bbox=None)
+    print("已保存", OUT_FIG)
+    return fig
+
+
+# ----------------------------------------------------------------- 主
+def main():
+    z, qc, zg, qg, obs = load_kou2018()
+    sv = sigma_v_eff(zg)
+    curves, f_chi = curves_all(zg, qg, sv)
+
+    obs_z = np.concatenate([o[0] for o in obs])
+    obs_qp = np.concatenate([o[1] for o in obs])
+    rec = dict(z=z, qc=qc, curves=curves, obs=obs,
+               obs_z=obs_z, obs_qp=obs_qp, f_chi=f_chi)
+
+    rows = []
+    for k, lab in [("proposed", "本文"), ("koppejan", "Koppejan"),
+                   ("lcpc", "LCPC"), ("de_border", "de Boorder"),
+                   ("de_beer", "De Beer"), ("tl2025", "T&L2025"),
+                   ("proposed_chi", "本文 χ(z)")]:
+        zz, qp = curves[k]
+        po = np.interp(obs_z, zz, qp, left=np.nan, right=np.nan)
+        s = stat(po, obs_qp)
+        rows.append(dict(method=lab, n=s["n"], bias_pct=s["bias"],
+                         rmse_mpa=s["rmse"], mape_pct=s["mape"],
+                         r2=s["r2"], ratio=s["ratio"]))
+
+    chi_obs = np.array([f_chi(v) for v in obs_z])
+    print(f"== Kou 2018  D={D_PILE:.2f} m  n_qc={z.size}  n_obs={obs_z.size}  "
+          f"χ(z_obs) {chi_obs.min():.2f}–{chi_obs.max():.2f}")
+    for r in rows:
+        print(f"   {r['method']:<12s} n={r['n']:2d}  偏差={r['bias_pct']:+7.1f}%"
+              f"  RMSE={r['rmse_mpa']:6.3f} MPa  MAPE={r['mape_pct']:6.1f}%"
+              f"  R²={r['r2']:+7.3f}")
+
+    pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
+    print("已保存", OUT_CSV)
+
+    fig = plot_profiles(rec)
+
+    if os.environ.get("PREVIEW") == "1":
+        png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
+                           "clay_kou2018_cpt_pile.png")
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        fig.savefig(png, dpi=130, bbox_inches="tight")
+        print("目检 PNG:", png)
+
+
+if __name__ == "__main__":
+    main()
