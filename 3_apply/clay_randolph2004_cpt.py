@@ -1,5 +1,5 @@
 """
-3_apply/Randolph2004_validation.py — 正常固结高岭土离心机 CPTu 实测剖面
+3_apply/clay_randolph2004_cpt.py — 正常固结高岭土离心机 CPTu 实测剖面
 （Randolph & Hope, 2004；材料与尺寸口径 2026-10-26 按原文核正）。
 
 数据
@@ -22,7 +22,7 @@
 
 输出
 ----
-    图 2Output/04_标定与验证/Fig_Randolph2004_profile.svg（1×1，8×8，双 x 轴）
+    图 2Output/04_标定与验证/Fig_clay_randolph2004_cpt.svg（1×1，8×8，双 x 轴）
         下轴 q_net（蓝）、上轴 Δu（红），共用深度轴；两个量各配一条同色虚线
         （卷积结果），图例末两项，上轴标签与刻度为黑色。
 """
@@ -43,7 +43,7 @@ from methods import plot_style as ps
 from methods import proposed as P
 
 BASE = paths.data("Randolph2004")
-OUT_FIG = paths.output("04_标定与验证", "Fig_Randolph2004_profile.svg")
+OUT_FIG = paths.output("04_标定与验证", "Fig_clay_randolph2004_cpt.svg")
 
 D_CONE = 1.0           # 锥原型直径（m）= 10 mm 模型锥 × 100 g（原文核正）
 STEP = 0.05

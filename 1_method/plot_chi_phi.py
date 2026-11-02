@@ -104,7 +104,7 @@ def main():
     # 下侧（developing）：截断距离 ≡ d_d，由 Prandtl 机构唯一给出
     # 上侧（sensing）：= η·d_d；η 无解析解，默认 1.0 由线性保持性（一阶矩 μ₁=0）
     # 确定，桩端尺度上不可辨识（见 methods/proposed.py 与
-    # 3_apply/Randolph2004_linearity.py）。此处画 η=1 基线 + η ∈ [0.5, 1.5]
+    # 3_apply/clay_randolph2004_cpt_linearity.py）。此处画 η=1 基线 + η ∈ [0.5, 1.5]
     # 的敏感性带（仅示意偏离 1 的后果，不是标定区间）。
     ax.fill_between(PHI_SHOW, -1.5 * d_d, -0.5 * d_d,
                     color=ps.PALETTE["teal"], alpha=0.15, lw=0,

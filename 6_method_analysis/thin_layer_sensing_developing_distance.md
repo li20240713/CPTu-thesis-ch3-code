@@ -114,8 +114,11 @@ d_d = \frac{z_{m=0}^{\;(\text{下})} - z_{\mathrm{int}}}{d_c}
   论文须明确这一点，否则审稿人极易追问"Hammer 说黏土 1:6，你凭什么 1:1"。
 - **尺度与术语**：Hammer 是**锥径 `d_c` 尺度**的薄层量，本文是**桩径 `D` 尺度**；二者同名同层级
   但不同尺度，同现时须加下标区分（如 `d_{s,pile}` 与 `d_{s,cone}`）。
-- 依据图件：`2Output/04_标定与验证/Fig_Randolph2004_linearity.svg`，
-  脚本 `3_apply/Randolph2004_linearity.py`。
+- 依据图件：`2Output/04_标定与验证/Fig_clay_randolph2004_cpt_linearity.svg`，
+  脚本 `3_apply/clay_randolph2004_cpt_linearity.py`。
+- 相关存档实验（薄层注入半合成，**未成图**）：见 `chapter3_figure_logic.md` §6.1——
+  本文核窗口总跨度 `1.585(1+η)D`（η=1 时 3.17 D）与 ξ_max 处硬截断（权重由 0.133 突降为 0），
+  是核的已知物理缺陷，须在"局限性"节声明。
 
 ---
 

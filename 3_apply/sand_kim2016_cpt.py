@@ -1,5 +1,5 @@
 """
-3_apply/Centrifuge_CPT_validation.py — Kim (2016) 离心机砂土 CPT 与本文自适应核对照。
+3_apply/sand_kim2016_cpt.py — Kim (2016) 离心机砂土 CPT 与本文自适应核对照。
 
 数据
 ----
@@ -31,7 +31,7 @@
 
 输出
 ----
-    图   2Output/04_标定与验证/Fig_centrifuge_CPT_profiles.svg（1×2，10×5）
+    图   2Output/04_标定与验证/Fig_sand_kim2016_cpt.svg（1×2，10×5）
     数据 0Data/generated/validation/kim2016_adaptive_kernel.csv
          0Data/generated/validation/kim2016_kernel_rmse.csv
 """
@@ -53,7 +53,7 @@ from methods import plot_style as ps
 from methods import proposed as P
 
 BASE = paths.data("Lee1990_Chung2006_Kim2016")
-OUT_FIG = paths.output("04_标定与验证", "Fig_centrifuge_CPT_profiles.svg")
+OUT_FIG = paths.output("04_标定与验证", "Fig_sand_kim2016_cpt.svg")
 OUT_CSV = paths.generated("validation", "kim2016_adaptive_kernel.csv")
 OUT_RMSE = paths.generated("validation", "kim2016_kernel_rmse.csv")
 

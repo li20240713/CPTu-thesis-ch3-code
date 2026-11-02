@@ -110,12 +110,12 @@ python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核�
 python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
 python 5_parameter_analysis/validate_zhang_phi_eta.py         # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
 
-python 3_apply/predict_qp.py                                 # T&L2025 双桩径演示（数据无出处，暂不入正式图）
-python 3_apply/TL2025_comparison.py                          # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
-python 3_apply/Lehane_comparison.py                          # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
-python 3_apply/Amaliahaven_comparison.py                     # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
-python 3_apply/dataset_summary.py                            # 图 11 全数据集 1:1 汇总（本文方法）
-python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖面（口径待统一，暂不入正式图）
+python 3_apply/predict_qp.py                                  # T&L2025 双桩径演示（数据无出处，暂不入正式图）
+python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
+python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
+python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
+python 3_apply/dataset_summary.py                             # 图 11 全数据集 1:1 汇总（本文方法）
+python 3_apply/plot_qp_profile.py                             # Amaliahaven 剖面（口径待统一，暂不入正式图）
 ```
 
 `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py` 为对照核曲线的**中间调试脚本**，`reproduce_bd2018.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
@@ -134,7 +134,7 @@ python 3_apply/plot_qp_profile.py                            # Amaliahaven 剖�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
 | `04_标定与验证` | Zhang (2020)：φ′ 反演基线预测 + η 敏感性 | Fig_Zhang_phi_inversion、Fig_Zhang_eta_sensitivity（指标 CSV 移至 `0Data/generated/validation/`） |
-| `05_工程应用` | 多数据集 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_TL2025_comparison、Fig_Lehane_comparison、Fig_Amaliahaven_comparison、Fig_dataset_summary、Fig15 |
+| `05_工程应用` | 多数据集 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_dataset_summary、Fig15 |
 
 当前正式图件共 **11 张**（图 1 ~ 图 7 + 工程应用四张，编号暂定、整章重排时统一）。完整对照、逐图功能与公式索引见：
 

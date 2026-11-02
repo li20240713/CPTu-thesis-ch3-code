@@ -1,5 +1,5 @@
 """
-3_apply/Lehane_comparison.py — 图 2：Lehane (1994) 黏土场地本文方法 vs 现有文献方法。
+3_apply/clay_lehane1994_cpt_pile.py — 图 2：Lehane (1994) 黏土场地本文方法 vs 现有文献方法。
 
 数据
 ----
@@ -8,7 +8,7 @@
     对比前线性插值到 0.005 m）；实测桩端阻力 qb 取 (qb1+qb2)/2（kPa → MPa）。
     D = 0.102 m，闭合桩。
 
-六方法正式口径（α 按各方法原配文献，同 TL2025_comparison.py）
+六方法正式口径（α 按各方法原配文献，同 other_tl2025_cpt_pile.py）
 --------------------------------------------------------------
     Koppejan    α = 0.70；LCPC α = ICP-05（随桩径）；de Boorder α = 0.74；
     De Beer 不乘 α；T&L2025 α = 0.70；本文 χ=η=1 基线 α = 0.70。
@@ -24,7 +24,7 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_Lehane_comparison.svg
+    图   2Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
     数据 0Data/generated/validation/Lehane_metrics.csv
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ from methods import proposed as P
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
-OUT_FIG = paths.output("05_工程应用", "Fig_Lehane_comparison.svg")
+OUT_FIG = paths.output("05_工程应用", "Fig_clay_lehane1994_cpt_pile.svg")
 OUT_CSV = paths.generated("validation", "Lehane_metrics.csv")
 
 ALPHA_KOPPEJAN = 0.70

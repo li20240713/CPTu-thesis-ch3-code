@@ -566,7 +566,89 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td>T&amp;L2025 双桩径演示</td><td>65/100 mm 双桩径 <span class="mono">qp</span> 对比</td><td>数据无来源记录，暂不作论文依据</td></tr>
 </table>
 
+<!-- ============ 存档实验 ============ -->
+<h2 class="sec" id="archive">6. 存档实验（未成图，结论入正文用）</h2>
+
+<p class="lead">两组实验做过、算出了结果，但<b>决定不入图</b>——脚本、图、指标 CSV 原样保留在
+<span class="mono">.workbuddy/trash_*/</span>，可随时恢复重跑。此处只存可直接写进正文的<b>文字结论</b>
+与<b>不入图的理由</b>。</p>
+
+<h3 class="stage"><span class="badge" style="background:var(--navy-2)">6.1</span> 薄层注入半合成实验 <span class="desc">trash_20261026_thinlayer/</span></h3>
+
+<p class="kv"><span class="k">目的</span><span class="v">Randolph (2004) 是均匀 NC 剖面，核效应仅约 1%
+（对称核作用在近线性剖面上近似恒等）；要让不同核显出差别，须人为注入薄层。</span></p>
+<p class="kv"><span class="k">做法</span><span class="v">以实测剖面二次拟合为母本，在 8 m 处注入
+H/D = 0.25–4 的锐界面矩形层（×2 硬 / ×0.5 软，加性常幅值），比较层响应幅值保留率
+<span class="mono">R = max|层响应| / |Δq|</span>。三核：本文 Boussinesq、CEM 高斯型、B&amp;D2018。</span></p>
+
+<table>
+  <tr><th>硬层 R</th><th>0.25</th><th>0.5</th><th>1.0</th><th>2.0</th><th>4.0</th><th>等价宽度</th><th>H<sup>*</sup><sub>90</sub></th></tr>
+  <tr><td>本文核</td><td>0.168</td><td>0.322</td><td>0.573</td><td>0.855</td><td>1.000</td><td>1.545 D</td><td><b>2.48 D</b></td></tr>
+  <tr><td>CEM 核</td><td>0.073</td><td>0.142</td><td>0.278</td><td>0.520</td><td>0.840</td><td>3.565 B</td><td>&gt; 4 D</td></tr>
+  <tr><td>B&amp;D2018</td><td>0.096</td><td>0.122</td><td>0.174</td><td>0.276</td><td>0.482</td><td>7.603 <span class="mono">d_c</span></td><td>&gt; 4 D</td></tr>
+</table>
+
 <div class="callout">
+  <b>⚠ 为什么不入图（尺度口径陷阱）</b>：三个核被统一施加在<b>同一个 1.0 m 原型锥</b>（Randolph 的
+  10 mm 模型锥 × 100 g）上，于是 B&amp;D 的 7.603 <span class="mono">d_c</span> 变成了 <b>7.6 m</b>。
+  但 B&amp;D 的核是为 <b>3.57 cm 实尺锥</b>设计的，那时其等价宽度仅 <b>0.27 m</b>；而本文桩端核
+  （D = 0.356 m）为 <b>0.55 m</b>——<b>现实中 B&amp;D 核比本文核窄近一倍</b>。图中的"本文核最紧凑"
+  纯粹是把 <span class="mono">d_c</span> 放大成 1.0 m 的产物，若入图会与第三章"本文核用于取代表值、
+  不用于薄层识别"的定位自相矛盾。此外 R 值只是核几何的自证，无独立实测支撑，<b>不得作为验证证据</b>。
+</div>
+
+<p class="kv"><span class="k">可留用</span><span class="v">① 本文核窗口总跨度
+<span class="mono">d_s + d_d = 1.585(1+η)D</span>，η = 1 时 <b>3.17 D</b>；ξ<sub>max</sub> 处<b>硬截断</b>，
+权重由 <span class="mono">w(ξ_max) = 0.133</span> 直接跳为 0——在
+<span class="mono">Fig_Boussinesq_kernel</span> 上可见该台阶，属已知物理缺陷，须在"局限性"节声明。</span></p>
+<p class="kv"><span class="k">可留用</span><span class="v">② 线性核（本文）硬/软层 R 严格相等（自洽校验通过）；
+B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0.174）→ <b>非线性核不满足叠加性</b>，
+可作"为何本文取线性弹性权重"的旁证。</span></p>
+
+<h3 class="stage"><span class="badge" style="background:var(--teal)">6.2</span> 离心机 φ′→χ 反演链检验 <span class="desc">trash_20261026_phi_chi/</span></h3>
+
+<p class="kv"><span class="k">目的</span><span class="v">回答"χ 凭什么夹在 [0.85, 1.48]（φ′ 25–40°）"。</span></p>
+<p class="kv"><span class="k">做法</span><span class="v">qc + σ′<sub>v</sub> → Kulhawy–Mayne 反演 φ′ → χ(φ′)；
+两组离心机数据（Lee 1990 四档加速度、Kim 2016 三组），统计 φ′ 越界比例。</span></p>
+
+<table>
+  <tr><th>数据</th><th>N<sub>g</sub></th><th>φ′ 均值</th><th>超 40° 比例</th><th>χ 范围</th></tr>
+  <tr><td>Lee T1</td><td>10</td><td>44.8°</td><td><b>100%</b></td><td>1.48（撞上限）</td></tr>
+  <tr><td>Lee T2</td><td>20</td><td>42.4°</td><td><b>100%</b></td><td>1.48（撞上限）</td></tr>
+  <tr><td>Lee T3</td><td>40</td><td>39.6°</td><td>43.2%</td><td>1.37–1.48</td></tr>
+  <tr><td>Lee T4</td><td>80</td><td>36.4°</td><td>0%</td><td>1.21–1.37</td></tr>
+  <tr><td>Kim S1</td><td>30</td><td>32.1°</td><td>0%</td><td>0.85–1.20（<b>95.9% 在域内</b>）</td></tr>
+  <tr><td>Kim S2</td><td>30</td><td>32.8°</td><td>0%</td><td>0.85–1.23（96.9%）</td></tr>
+  <tr><td>Kim S3</td><td>30</td><td>33.2°</td><td>0%</td><td>0.86–1.25（99.0%）</td></tr>
+</table>
+
+<p class="kv"><span class="k">结论</span><span class="v"><b>低 g 级（低应力、高 qc）下 Kulhawy–Mayne 外推偏高，
+φ′ 达 42–45°、100% 越过 40° 上限、χ 被迫夹断；30 g 的 Kim 数据有 96–99% 落回域内。</b>
+故 χ 的夹断是<b>低应力高 qc 域的必要保护</b>，论文须显式声明该适用域。</span></p>
+
+<div class="callout">
+  <b>⚠ 为什么不入图</b>：① Lee 的 N<sub>g</sub> 与 T1–T4 的对应是脚本<b>假定</b>的（原文献未逐档给出）；
+  结论本身稳健——σ′<sub>v</sub> 每翻倍 φ′ 仅降 1.66°，要让 T1 的 44.8° 落回域内需 N<sub>g</sub> 差 8 倍，
+  不可能——但<b>具体数值不可作定量证据</b>。② Kim 那两格与
+  <span class="mono">Fig_sand_kim2016_cpt.svg</span> 的 (b) 子图重复（同一套 φ′→χ 链、同样三个
+  Kim 序列），唯一独有内容只有 Lee 的两格，不值得单独成图。
+</div>
+
+<div class="callout">
+  <b>变更记录 · 2026-11-02（命名统一）</b>：<span class="mono">3_apply/</span> 下<b>单场地</b>脚本统一为
+  <span class="mono">&lt;土性&gt;_&lt;来源&gt;_cpt[_pile]</span> 规则，图件名与脚本同名（加
+  <span class="mono">Fig_</span> 前缀）：<span class="mono">other_tl2025_cpt_pile</span>（土性无记录）、
+  <span class="mono">clay_lehane1994_cpt_pile</span>、<span class="mono">sand_amaliahaven_cpt_pile</span>、
+  <span class="mono">sand_kim2016_cpt</span>、<span class="mono">clay_randolph2004_cpt</span>、
+  <span class="mono">clay_randolph2004_cpt_linearity</span>，另有新增
+  <span class="mono">clay_kou2018_cpt_pile</span>。<b>无桩端的纯锥数据集省略 <span class="mono">_pile</span> 段</b>；
+  跨场地/主程序三个（<span class="mono">dataset_summary.py</span>、<span class="mono">predict_qp.py</span>、
+  <span class="mono">plot_qp_profile.py</span>）沿用原名。只改名不重算，图内容未变（下方 2026-10-23 条目中的旧脚本名
+  为该次动作的历史记录，不再改动）。<br>
+  <b>变更记录 · 2026-11-02</b>：新增第 6 节"存档实验"——薄层注入（<span class="mono">trash_20261026_thinlayer/</span>）
+  与离心机 φ′→χ（<span class="mono">trash_20261026_phi_chi/</span>）两组实验<b>不入图</b>，
+  仅存文字结论与不入图理由；<span class="mono">methods/cem2024.py</span> 随薄层脚本一并归档
+  （<span class="mono">trash_20261026_cem2024/</span>）。<br>
   <b>变更记录 · 2026-10-22</b>：方法重构为 Boussinesq 弹性加权（桩径 D 尺度）。旧 λ 驱动核及其全部图件已移除：
   <span class="mono">Fig05_Proposed_kernel_comparison</span>、<span class="mono">Fig07/Fig08/Fig10</span>（ρ 与超参敏感性）、
   <span class="mono">Fig09a/b/c</span>（λ 效应、深度敏感带、消融）、<span class="mono">Fig11~Fig14</span>（legacy 验证与 λ 标定）、

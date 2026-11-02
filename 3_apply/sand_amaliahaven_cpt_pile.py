@@ -1,5 +1,5 @@
 """
-3_apply/Amaliahaven_comparison.py — 图 3：Amaliahaven 场地三桩预测对比。
+3_apply/sand_amaliahaven_cpt_pile.py — 图 3：Amaliahaven 场地三桩预测对比。
 
 数据
 ----
@@ -23,8 +23,8 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_Amaliahaven_profiles.svg
-         2Output/05_工程应用/Fig_Amaliahaven_error.svg
+    图   2Output/05_工程应用/Fig_sand_amaliahaven_cpt_pile_profiles.svg
+         2Output/05_工程应用/Fig_sand_amaliahaven_cpt_pile_error.svg
     数据 0Data/generated/validation/Amaliahaven_metrics.csv
 """
 from __future__ import annotations
@@ -50,8 +50,8 @@ from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
                               load_load_distrib, load_pile_details,
                               load_topside)
 
-OUT_FIG1 = paths.output("05_工程应用", "Fig_Amaliahaven_profiles.svg")
-OUT_FIG2 = paths.output("05_工程应用", "Fig_Amaliahaven_error.svg")
+OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_profiles.svg")
+OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_error.svg")
 OUT_CSV = paths.generated("validation", "Amaliahaven_metrics.csv")
 
 ALPHA_NEN = P.ALPHA_NEN

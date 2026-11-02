@@ -29,7 +29,7 @@ Zhang (2020) 场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏感性�
 "轨迹拟合优度"，不是 59 个独立试桩的统计；η 的最优值不宜单独作为标定结论
 （实测结果：RMSE 随 η 单调下降，本场地无法内部标定 η；即 η 在此不可辨识，
 默认取 1.0，依据是线性保持性，见 methods/proposed.py 与
-3_apply/Randolph2004_linearity.py）。
+3_apply/clay_randolph2004_cpt_linearity.py）。
 
 输出
 ----

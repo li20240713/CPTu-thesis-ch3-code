@@ -1,5 +1,5 @@
 """
-3_apply/Randolph2004_linearity.py — 核的**线性保持性**检验（均匀 NC 高岭土剖面）。
+3_apply/clay_randolph2004_cpt_linearity.py — 核的**线性保持性**检验（均匀 NC 高岭土剖面）。
 
 为什么能做这个检验
 ------------------
@@ -31,7 +31,7 @@ Randolph & Hope (2004) 的离心机 CPTu 在**均匀正常固结高岭土**中�
 
 输出
 ----
-    图   2Output/04_标定与验证/Fig_Randolph2004_linearity.svg（1×2，10×5）
+    图   2Output/04_标定与验证/Fig_clay_randolph2004_cpt_linearity.svg（1×2，10×5）
           (a) 实测剖面与 η=1/2/3 的卷积结果（**全深度**；浅部为率效应启动段，
               卷积曲线与实测的分歧属预期，不作判据）
           (b) 相对偏差 δ(η)：一阶矩理论直线 + 实测数据点
@@ -54,7 +54,7 @@ from methods import plot_style as ps
 from methods import proposed as P
 
 BASE = paths.data("Randolph2004")
-OUT_FIG = paths.output("04_标定与验证", "Fig_Randolph2004_linearity.svg")
+OUT_FIG = paths.output("04_标定与验证", "Fig_clay_randolph2004_cpt_linearity.svg")
 OUT_CSV = paths.generated("validation", "randolph2004_linearity_metrics.csv")
 
 D_CONE = 1.0           # 锥原型直径（m）= 10 mm 模型锥 × 100 g（原文核正）

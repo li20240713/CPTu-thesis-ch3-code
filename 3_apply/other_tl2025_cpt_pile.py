@@ -1,5 +1,5 @@
 """
-3_apply/TL2025_comparison.py — 图 1：T&L2025 场地本文方法 vs 现有文献方法。
+3_apply/other_tl2025_cpt_pile.py — 图 1：T&L2025 场地本文方法 vs 现有文献方法。
 
 数据
 ----
@@ -25,7 +25,7 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_TL2025_comparison.svg
+    图   2Output/05_工程应用/Fig_other_tl2025_cpt_pile.svg
     数据 0Data/generated/validation/TL2025_metrics.csv
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ from methods import proposed as P
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone          # 锥尺度法统一入口
 
-OUT_FIG = paths.output("05_工程应用", "Fig_TL2025_comparison.svg")
+OUT_FIG = paths.output("05_工程应用", "Fig_other_tl2025_cpt_pile.svg")
 OUT_CSV = paths.generated("validation", "TL2025_metrics.csv")
 
 ALPHA_KOPPEJAN = 0.70
