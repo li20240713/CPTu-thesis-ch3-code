@@ -338,6 +338,8 @@ window.MathJax = {
   }
 </style>
 
+</head>
+
 <body>
 
 <header class="hero">
@@ -409,7 +411,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
 <table>
   <tr><th>参数</th><th>含义</th><th>取值</th><th>来源</th></tr>
   <tr><td class="center"><span class="mono">χ</span></td><td>尺度因子</td><td>基线 1.0，区间 [0.85, 1.48]</td><td>Prandtl 机构：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48</td></tr>
-  <tr><td class="center"><span class="mono">η</span></td><td>上/下侧尺度比</td><td>基线 1.0，待标定</td><td>上侧为侧阻耦合（荷载传递），无解析解；Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异</td></tr>
+  <tr><td class="center"><span class="mono">η</span></td><td>上/下侧尺度比</td><td><b>固定 1.0</b>（非拟合值）</td><td>上侧为侧阻耦合（荷载传递），无解析解；取 1 由<b>线性保持性</b>确定：一阶矩 <span class="mono">μ₁ = 0.2603(1−η)D</span>，均匀线性剖面上 <span class="mono">δ = 0 ⟺ η = 1</span>（Randolph 2004 实证 δ=+0.04%、RMSE 1.50 kPa），桩端尺度上不可辨识。Hammer (2022) 的 d_s/d_d 为<b>锥尺度</b>量，只可借定性差异（数值口径见 <span class="mono">thin_layer_sensing_developing_distance.md</span> §3.2）</td></tr>
   <tr><td class="center"><span class="mono">ξ_max</span></td><td>距离 / 半径之比</td><td>固定 3.17</td><td>由锚定 a_eff(30°)=D/2 确定：ξ_max ≡ 2·d_d^P(30°)/D = d_d/a_eff，与 φ 无关</td></tr>
   <tr><td class="center"><span class="mono">α</span></td><td>端阻折减</td><td>0.70</td><td>NEN 9997-1 打入桩</td></tr>
 </table>
@@ -467,8 +469,8 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 4</span><span class="fig-title">Hammer (2022) 感知/发展距离</span><span class="fig-tag">4_literature/hammer_2022</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">锥尖在薄层中的 sensing（上）/developing（下）过渡距离示意。</span></p>
-    <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称（2–3 d_c），黏上侧约 1 d_c、下侧 4–6 d_c。</span></p>
-    <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核。本文只借用"砂近对称、黏下侧更长"的定性机制，η 数值须在桩尺度自行标定。</span></p>
+    <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称（<span class="mono">d_s ≈ d_d ≈ 2–3 d_c</span>），黏上侧约 <span class="mono">1 d_c</span>、下侧 <span class="mono">2–6 d_c</span>；<b>长值只在贯入下卧软层时出现</b>（软→硬仅约 2 d_c）。数值口径统一见 <span class="mono">thin_layer_sensing_developing_distance.md</span> §3.2（唯一真相源）。</span></p>
+    <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核：照搬 <span class="mono">η = d_s/d_d</span> 会给黏土 ≈1/6，而该值在 Randolph 2004 均匀剖面上会系统性高估 5.4%（实测 η=1 处仅 +0.04%）→ 被数据排除。故 η 取 1，依据是线性保持性，不是 Hammer 的比例。</span></p>
   </div>
 </div>
 
@@ -506,9 +508,9 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6–7 给误差与敏感性</div>
   <div class="steps">
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">1</span><div class="txt"><div class="t">土分类与经验折减（图 1、2、3）</div><div class="d">说明 qc→qp 需要折减，以及折减系数的历史来源与机制依据</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——因此 η 必须自行标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——故 η 不能借它确定，改由线性保持性取 1</div></div></div>
     <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、η 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线预测与 η 敏感性（图 6–7）</div><div class="d">CPT 反演 φ′ → χ 的基线预测给出误差，η 扫描无内部极小 → 须用离散桩端数据集标定</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线预测与 η 敏感性（图 6–7）</div><div class="d">CPT 反演 φ′ → χ 的基线预测给出误差；η 扫描无内部极小 ⇒ 桩端尺度上 η 不可辨识，取 1（无偏）作默认</div></div></div>
   </div>
 </div>
 
@@ -550,7 +552,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   （method_geometry / validation / application，经 <span class="mono">paths.generated()</span>）；
   ② <span class="mono">Fig_chi_phi.svg</span> 版式修订：变量字母改斜体、删除旧四点表对照线、图例避让面板标号。
   ③ (b) 改版：删除横向延伸 L/D（核只沿深度加权），改画上/下作用范围（纵轴距桩端距离，
-  向下为正；上侧 <span class="mono">η·d_d</span> 为待标定示意带 η∈[0.5,1.5]）。
+  向下为正；上侧 <span class="mono">η·d_d</span> 为待标定示意带 η∈[0.5,1.5]；<b>2026-10-26 起该带改称"敏感性示意带"，η 固定取 1</b>）。
   ④ 接入 CPT 反演 φ′（<span class="mono">methods/phi_cpt.py</span>，Kulhawy–Mayne 1990）；原
   <span class="mono">Fig_Boussinesq_Zhang_validation</span>（三合一基线+χ/η 扫描）整图与脚本
   <span class="mono">boussinesq_validation.py</span> 废弃移出（存档 <span class="mono">.workbuddy/trash_20261023/</span>），

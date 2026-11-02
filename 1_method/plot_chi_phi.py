@@ -102,8 +102,10 @@ def main():
     # ---------------- (b) 上下作用范围 ----------------
     ax = axs[1]
     # 下侧（developing）：截断距离 ≡ d_d，由 Prandtl 机构唯一给出
-    # 上侧（sensing）：= η·d_d，η 无解析解，待实测标定；此处画 η=1 基线与
-    # η ∈ [0.5, 1.5] 的示意带（仅为可能取值范围，不是标定结果）
+    # 上侧（sensing）：= η·d_d；η 无解析解，默认 1.0 由线性保持性（一阶矩 μ₁=0）
+    # 确定，桩端尺度上不可辨识（见 methods/proposed.py 与
+    # 3_apply/Randolph2004_linearity.py）。此处画 η=1 基线 + η ∈ [0.5, 1.5]
+    # 的敏感性带（仅示意偏离 1 的后果，不是标定区间）。
     ax.fill_between(PHI_SHOW, -1.5 * d_d, -0.5 * d_d,
                     color=ps.PALETTE["teal"], alpha=0.15, lw=0,
                     label=r"上侧范围（$\eta=0.5\sim1.5$，待标定）")
