@@ -469,7 +469,30 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <div class="head"><span class="fig-no" style="background:var(--stage-1)">图 4</span><span class="fig-title">Hammer (2022) 感知/发展距离</span><span class="fig-tag">4_literature/hammer_2022</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">锥尖在薄层中的 sensing（上）/developing（下）过渡距离示意。</span></p>
-    <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称（<span class="mono">d_s ≈ d_d ≈ 2–3 d_c</span>），黏上侧约 <span class="mono">1 d_c</span>、下侧 <span class="mono">2–6 d_c</span>；<b>长值只在贯入下卧软层时出现</b>（软→硬仅约 2 d_c）。数值口径统一见 <span class="mono">thin_layer_sensing_developing_distance.md</span> §3.2（唯一真相源）。</span></p>
+
+    <p><b>Hammer (2022) 给出的取值范围</b>（单位：锥径 <span class="mono">d_c</span>；数值口径见 <span class="mono">thin_layer_sensing_developing_distance.md</span> §3.2）</p>
+    <table>
+      <tr>
+        <th>土层</th>
+        <th class="center">d_s（感知，上侧）</th>
+        <th class="center">d_d（发展，下侧）</th>
+        <th>条件与来源</th>
+      </tr>
+      <tr>
+        <td><b>砂土</b></td>
+        <td class="center"><b>2–3</b></td>
+        <td class="center"><b>2–3</b>（近对称）</td>
+        <td>§5.4 围砂总结值 2–3 / 2。单次试验可偏离：Tehrani (2017) 密→松 <span class="mono">d_s = 5.1</span>、<span class="mono">d_d = 2.2–2.4</span>；松→密 <span class="mono">d_s = 2.8–3.0</span>、<span class="mono">d_d = 3.8–3.9</span>。5.1 为单个极端值，不作推荐</td>
+      </tr>
+      <tr>
+        <td><b>黏土</b></td>
+        <td class="center"><b>≈1</b></td>
+        <td class="center"><b>2–6</b></td>
+        <td>软→硬 <b>≈2</b>；硬→软 <b>4–6</b>。⚠ 长值<b>只在贯入下卧软层时</b>出现，不是黏土固有属性。Wang (2019)；§6.1 推荐句「<span class="mono">d_s</span> 约 1 倍锥径、<span class="mono">d_d</span> 可达 6 倍」</td>
+      </tr>
+    </table>
+
+    <p class="kv"><span class="k">边界</span><span class="v">该量是 <b>锥尺度 d_c</b>、服务于<b>薄层识别</b>：砂近对称、黏下侧在特定层序下更长（见上表）。数值口径统一见 <span class="mono">thin_layer_sensing_developing_distance.md</span> §3.2（唯一真相源）。</span></p>
     <p class="kv"><span class="k">用法</span><span class="v"><b>不可直接移植</b>到桩径 D 尺度的桩端核：照搬 <span class="mono">η = d_s/d_d</span> 会给黏土 ≈1/6，而该值在 Randolph 2004 均匀剖面上会系统性高估 5.4%（实测 η=1 处仅 +0.04%）→ 被数据排除。故 η 取 1，依据是线性保持性，不是 Hammer 的比例。</span></p>
   </div>
 </div>
