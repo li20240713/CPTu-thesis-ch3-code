@@ -108,19 +108,23 @@ python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # �
 
 python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
 python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
-python 5_parameter_analysis/validate_zhang_phi_eta.py         # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
+python 3_apply/sand_zhang2020_cpt_pile.py                     # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
 
-python 3_apply/predict_qp.py                                  # T&L2025 双桩径演示（数据无出处，暂不入正式图）
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
 python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
 python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
-python 3_apply/dataset_summary.py                             # 图 11 全数据集 1:1 汇总（本文方法）
-python 3_apply/plot_qp_profile.py                             # Amaliahaven 剖面（口径待统一，暂不入正式图）
+python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
 ```
 
 `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py` 为对照核曲线的**中间调试脚本**，`reproduce_bd2018.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
+
+> 2026-11-02 清理：`3_apply/` 中三个**口径不合用**的脚本移出，存档 `.workbuddy/trash_20261102_redundant/`：
+> `dataset_summary.py`（汇总数据集不全，缺 Bittar2022 / Lehane2003 / Kou2018 等，1:1 图会误导）、
+> `predict_qp.py`（T&L2025 场地四核版，已被 `other_tl2025_cpt_pile.py` 的同场地六方法 2×2 覆盖）、
+> `plot_qp_profile.py`（Amaliahaven 逐桩剖面，已被 `sand_amaliahaven_cpt_pile.py` 同场地三桩覆盖）。
+> 连带产物 `Fig_dataset_summary.svg`、`Fig15_65mm_100mm_prediction.svg`、`Dataset_summary_metrics.csv` 一并移入同一目录（未删除）。
 
 ---
 
@@ -133,10 +137,10 @@ python 3_apply/plot_qp_profile.py                             # Amaliahaven 剖�
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
-| `04_标定与验证` | Zhang (2020)：φ′ 反演基线预测 + η 敏感性 | Fig_Zhang_phi_inversion、Fig_Zhang_eta_sensitivity（指标 CSV 移至 `0Data/generated/validation/`） |
-| `05_工程应用` | 多数据集 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_dataset_summary、Fig15 |
+| `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（脚本在 `5_parameter_analysis/`） |
+| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6/7：Fig_sand_zhang2020_cpt_pile_phi_inversion、Fig_sand_zhang2020_cpt_pile_eta_sensitivity；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile |
 
-当前正式图件共 **11 张**（图 1 ~ 图 7 + 工程应用四张，编号暂定、整章重排时统一）。完整对照、逐图功能与公式索引见：
+当前 `2Output/` 下共 **16 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 7 张（图 6、图 7 + 5 张单场地对比）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）

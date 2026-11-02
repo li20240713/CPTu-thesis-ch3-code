@@ -53,7 +53,7 @@ ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
-Z_RANGE = (3.0, 4.9)          # 与 predict_qp.py（Fig15）一致的应用窗
+Z_RANGE = (3.0, 4.9)          # 应用窗，沿用原 predict_qp.py（Fig15）口径（该脚本已归档）
 STEP = 0.05
 FONT_CN = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
 

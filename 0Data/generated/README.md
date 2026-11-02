@@ -10,7 +10,7 @@
 | 目录 | 内容 | 由谁生成 |
 | --- | --- | --- |
 | `method_geometry/` | 核与破坏机构的几何参数表：χ–φ 关系、d_d/D、L/D、ξ_max | `1_method/plot_chi_phi.py` |
-| `validation/` | 标定与验证的评价指标：RMSE / bias / R² / MAPE、逐桩预测值 | `5_parameter_analysis/validate_zhang_phi_eta.py`<br>`3_apply/other_tl2025_cpt_pile.py`、`3_apply/clay_lehane1994_cpt_pile.py`<br>`3_apply/sand_amaliahaven_cpt_pile.py`、`3_apply/dataset_summary.py` |
+| `validation/` | 标定与验证的评价指标：RMSE / bias / R² / MAPE、逐桩预测值 | `3_apply/sand_zhang2020_cpt_pile.py`<br>`3_apply/other_tl2025_cpt_pile.py`、`3_apply/clay_lehane1994_cpt_pile.py`<br>`3_apply/sand_amaliahaven_cpt_pile.py`、`3_apply/clay_kou2018_cpt_pile.py`<br>`5_parameter_analysis/sand_kim2016_cpt.py`、`5_parameter_analysis/clay_randolph2004_cpt_linearity.py` |
 | `application/` | 工程应用算例的逐桩结果 | `3_apply/` 下脚本 |
 
 ## 用法

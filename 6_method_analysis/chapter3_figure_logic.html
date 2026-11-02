@@ -431,8 +431,8 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td class="center">图 3</td><td><span class="mono">Fig03_UWA05_interface_friction.svg</span></td><td>01_文献分类/uwa05</td><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>UWA-05 砂土临界摩擦角 δf′–d50 关系</td></tr>
   <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
   <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
-  <tr><td class="center">图 6</td><td><span class="mono">Fig_Zhang_phi_inversion.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测</td></tr>
-  <tr><td class="center">图 7</td><td><span class="mono">Fig_Zhang_eta_sensitivity.svg</span></td><td>04_标定与验证</td><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状</td></tr>
+  <tr><td class="center">图 6</td><td><span class="mono">Fig_sand_zhang2020_cpt_pile_phi_inversion.svg</span></td><td>05_工程应用</td><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测</td></tr>
+  <tr><td class="center">图 7</td><td><span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span></td><td>05_工程应用</td><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状</td></tr>
 </table>
 
 <p>不计入正式编号的中间底稿（<span class="mono">2Output/00_卷积方法/</span>）：B&amp;D2018 工程核与 Fig.5 复现、T&amp;L2025 对照核曲线。
@@ -507,7 +507,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
 </div>
 
 <div class="card">
-  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) φ′ 反演与基线预测</span><span class="fig-tag">5_parameter_analysis/validate_zhang_phi_eta.py</span></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 6</span><span class="fig-title">Zhang (2020) φ′ 反演与基线预测</span><span class="fig-tag">3_apply/sand_zhang2020_cpt_pile.py</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">(a) 实测 <span class="mono">qc</span> 剖面 + 反演 φ′(z)（双 x 轴，Kulhawy–Mayne 1990，夹断 [25°,40°]，深度窗平滑 0.30 m）；(b) η=1、χ 由反演 φ′ 的预测曲线 vs 实测点。</span></p>
     <p class="kv"><span class="k">基线</span><span class="v">η=1、α=0.70，59 点：φ′ = 25.2–38.2°（γ′=17 kN/m³，均值 32.3°）→ χ = 0.86–1.37；<b>RMSE = 1.014 MPa，bias = −0.200 MPa，R² = 0.368</b>（1−SS<sub>res</sub>/SS<sub>tot</sub>）。</span></p>
@@ -516,7 +516,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
 </div>
 
 <div class="card">
-  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 7</span><span class="fig-title">Zhang (2020) η 敏感性</span><span class="fig-tag">5_parameter_analysis/validate_zhang_phi_eta.py</span></div>
+  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 7</span><span class="fig-title">Zhang (2020) η 敏感性</span><span class="fig-tag">3_apply/sand_zhang2020_cpt_pile.py</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">(a) η=1 预测线 + η∈[0.5,2] 预测包络条带 + 实测点；(b) η = 0.5/1/2 三档的 RMSE（左轴）与判定系数（右轴）柱状。</span></p>
     <p class="kv"><span class="k">指标</span><span class="v">η=0.5/1/2 → RMSE 1.071/1.014/0.926 MPa，R² 0.295/0.368/0.473。</span></p>
@@ -547,7 +547,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>图 3</td></tr>
   <tr><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>图 4</td></tr>
   <tr><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>图 5</td></tr>
-  <tr><td><span class="mono">5_parameter_analysis/validate_zhang_phi_eta.py</span></td><td>图 6、图 7 + <span class="mono">Zhang_phi_eta_metrics.csv</span></td></tr>
+  <tr><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>图 6、图 7 + <span class="mono">Zhang_phi_eta_metrics.csv</span></td></tr>
   <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
@@ -635,6 +635,23 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
 </div>
 
 <div class="callout">
+  <b>变更记录 · 2026-11-02（清理重复/不合用脚本）</b>：<span class="mono">3_apply/</span> 移出三个脚本至
+  <span class="mono">.workbuddy/trash_20261102_redundant/</span>（未删除，可随时取回）——①
+  <span class="mono">dataset_summary.py</span>：全数据集 1:1 汇总<b>数据集不全</b>（缺 Bittar2022 / Lehane2003 /
+  Kou2018），结论不成立；② <span class="mono">predict_qp.py</span>：T&amp;L2025 双桩径四核版
+  （<span class="mono">Fig15</span>），已被同场地 <span class="mono">other_tl2025_cpt_pile.py</span> 的六方法 2×2
+  完整覆盖；③ <span class="mono">plot_qp_profile.py</span>：Amaliahaven P02/P09/P10 逐桩剖面（Fig19–21），
+  已被同场地 <span class="mono">sand_amaliahaven_cpt_pile.py</span> 覆盖。连带
+  <span class="mono">Fig_dataset_summary.svg</span>、<span class="mono">Fig15_65mm_100mm_prediction.svg</span>、
+  <span class="mono">Dataset_summary_metrics.csv</span> 一并归档；<b>全数据集汇总图列为待补</b>。<br>
+  <b>变更记录 · 2026-11-02（目录分工）</b>：<span class="mono">3_apply/</span> 与
+  <span class="mono">5_parameter_analysis/</span> 按<b>是否做桩端 qp 预测</b>重新分工——三个
+  <b>锥尺度、无桩端数据</b>的验证脚本移入 <span class="mono">5_parameter_analysis/</span>
+  （<span class="mono">clay_randolph2004_cpt.py</span>、<span class="mono">clay_randolph2004_cpt_linearity.py</span>、
+  <span class="mono">sand_kim2016_cpt.py</span>，文件名不变，图件仍留 <span class="mono">04_标定与验证/</span>）；
+  Zhang (2020) 砂土场地脚本 → <span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span>，两张图移入
+  <span class="mono">05_工程应用/</span> 并改名为 <span class="mono">Fig_sand_zhang2020_cpt_pile_phi_inversion.svg</span>、
+  <span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span>（<b>图号 6/7 不变</b>）。<br>
   <b>变更记录 · 2026-11-02（命名统一）</b>：<span class="mono">3_apply/</span> 下<b>单场地</b>脚本统一为
   <span class="mono">&lt;土性&gt;_&lt;来源&gt;_cpt[_pile]</span> 规则，图件名与脚本同名（加
   <span class="mono">Fig_</span> 前缀）：<span class="mono">other_tl2025_cpt_pile</span>（土性无记录）、
@@ -643,7 +660,7 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
   <span class="mono">clay_randolph2004_cpt_linearity</span>，另有新增
   <span class="mono">clay_kou2018_cpt_pile</span>。<b>无桩端的纯锥数据集省略 <span class="mono">_pile</span> 段</b>；
   跨场地/主程序三个（<span class="mono">dataset_summary.py</span>、<span class="mono">predict_qp.py</span>、
-  <span class="mono">plot_qp_profile.py</span>）沿用原名。只改名不重算，图内容未变（下方 2026-10-23 条目中的旧脚本名
+  <span class="mono">plot_qp_profile.py</span>）沿用原名（**三个已于 2026-11-02 晚全部归档，见本节首条**）。只改名不重算，图内容未变（下方 2026-10-23 条目中的旧脚本名
   为该次动作的历史记录，不再改动）。<br>
   <b>变更记录 · 2026-11-02</b>：新增第 6 节"存档实验"——薄层注入（<span class="mono">trash_20261026_thinlayer/</span>）
   与离心机 φ′→χ（<span class="mono">trash_20261026_phi_chi/</span>）两组实验<b>不入图</b>，

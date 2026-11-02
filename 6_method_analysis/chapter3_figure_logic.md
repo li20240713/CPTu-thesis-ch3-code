@@ -43,7 +43,7 @@
 
 ---
 
-## 1. 图件编号总表（当前 6 张）
+## 1. 图件编号总表（当前 7 张，另有图 5b `Fig_chi_phi`）
 
 | 图 | 文件 | 输出目录 | 代码 | 功能 |
 |---|---|---|---|---|
@@ -52,8 +52,8 @@
 | 图 3 | `Fig03_UWA05_interface_friction.svg` | `01_文献分类/uwa05` | `4_literature/uwa05/uwa05.py` | UWA-05 砂土临界摩擦角 δf′–d50 关系 |
 | 图 4 | `Fig04_Hammer_sensing_developing_distance.svg` | `01_文献分类/hammer_2022` | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | Hammer (2022) 感知/发展距离示意 |
 | 图 5 | `Fig_Boussinesq_kernel.svg` | `02_本文卷积核` | `1_method/plot_boussinesq_kernel.py` | 本文核形状：(a) χ 尺度 (b) η 非对称 |
-| 图 6 | `Fig_Zhang_phi_inversion.svg` | `04_标定与验证` | `5_parameter_analysis/validate_zhang_phi_eta.py` | Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测 |
-| 图 7 | `Fig_Zhang_eta_sensitivity.svg` | `04_标定与验证` | `5_parameter_analysis/validate_zhang_phi_eta.py` | η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状 |
+| 图 6 | `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg` | `05_工程应用` | `3_apply/sand_zhang2020_cpt_pile.py` | Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测 |
+| 图 7 | `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg` | `05_工程应用` | `3_apply/sand_zhang2020_cpt_pile.py` | η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状 |
 
 不计入正式编号的中间底稿（`2Output/00_卷积方法/`）：
 `1_Fig_BD2018_engineering_kernel.svg`、`2_Fig_BD2018_reproduction.svg`（`1_method/plot_bd2018_kernel.py`、`reproduce_bd2018.py`）、
@@ -129,7 +129,7 @@
 | `4_literature/uwa05/uwa05.py` | 图 3 |
 | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | 图 4 |
 | `1_method/plot_boussinesq_kernel.py` | 图 5 |
-| `5_parameter_analysis/validate_zhang_phi_eta.py` | 图 6、图 7 + `Zhang_phi_eta_metrics.csv` |
+| `3_apply/sand_zhang2020_cpt_pile.py` | 图 6、图 7 + `Zhang_phi_eta_metrics.csv` |
 | `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py`、`reproduce_bd2018.py` | `00_卷积方法/` 中间底稿 |
 
 核心算法库（非单独成图）：`methods/proposed.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、
@@ -155,7 +155,7 @@
   下侧发展距离 d_d/D（= ξ_max·a_eff，理论）与上侧感知距离 η·d_d/D（η=1 基线，
   η∈[0.5,1.5] 为**敏感性示意带**（仅示偏离 η=1 的后果，不是标定区间））。
   数据表 → `0Data/generated/method_geometry/chi_phi_table.csv`。
-- **工程应用：多数据集对比（2026-10-23 拆为四张独立图，`3_apply/`）**：
+- **工程应用：单场地对比（2026-10-23 拆为独立图，`3_apply/`）**：
   - `Fig_other_tl2025_cpt_pile.svg`（`other_tl2025_cpt_pile.py`，2×2）：(a)(c) 65/100 mm
     六方法预测曲线对比；(b)(d) 1:1 对数分布。六方法正式口径：
     Koppejan α=0.70 / LCPC α=ICP-05（随桩径）/ de Boorder α=0.74 /
@@ -165,8 +165,11 @@
   - `Fig_sand_amaliahaven_cpt_pile_profiles.svg` + `Fig_sand_amaliahaven_cpt_pile_error.svg`
     （`sand_amaliahaven_cpt_pile.py`）：前者 1×3 三桩六方法预测曲线 + 实测桩端值，
     后者三桩 1:1 散点 + RMSE 柱状内嵌；偏差 −1.8% / +6.8% / +3.6%。
-  - `Fig_dataset_summary.svg`（`dataset_summary.py`，单幅）：全数据集
-    （T&L 双桩径 + Lehane + Zhang + Amaliahaven）1:1 汇总，本文方法。
+  - `Fig_clay_kou2018_cpt_pile.svg`（`clay_kou2018_cpt_pile.py`，2026-11-02 新增）：Kou 2018
+    黏土场地，同样属砂土机构外推的边界检验，暂未编正式图号。
+  - **全数据集 1:1 汇总图暂缺**：原 `Fig_dataset_summary.svg`（`dataset_summary.py`）只含
+    T&L 双桩径 + Lehane + Zhang + Amaliahaven，缺 Bittar2022 / Lehane2003 / Kou2018，
+    汇总口径不成立，已随脚本归档 `trash_20261102_redundant/`；待场地补全后重做。
   指标 CSV → `0Data/generated/validation/`。
 
 ---
@@ -246,6 +249,13 @@ Kim 2016 三组），统计 φ′ 越界比例。
 
 ## 7. 变更记录
 
+- **2026-11-02（目录分工）**：`3_apply/` 与 `5_parameter_analysis/` 按**是否做桩端 qp 预测**
+  重新分工：三个**锥尺度、无桩端数据**的验证脚本从 `3_apply/` 移入 `5_parameter_analysis/`
+  （文件名不变：`clay_randolph2004_cpt.py`、`clay_randolph2004_cpt_linearity.py`、
+  `sand_kim2016_cpt.py`，图件仍留 `04_标定与验证/`）；Zhang (2020) 砂土场地脚本
+  `validate_zhang_phi_eta.py` → `3_apply/sand_zhang2020_cpt_pile.py`，其两张图随脚本
+  移入 `05_工程应用/` 并改名为 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`、
+  `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg`（**图号 6/7 不变**）。
 - **2026-11-02（命名统一）**：`3_apply/` 下**单场地**脚本统一为 `<土性>_<来源>_cpt[_pile]`
   规则，图件名与脚本同名（加 `Fig_` 前缀，库内惯例）。改名对照：
   `TL2025_comparison.py`→`other_tl2025_cpt_pile.py`（土性无记录，归"其他"）、
@@ -255,8 +265,18 @@ Kim 2016 三组），统计 φ′ 越界比例。
   `Randolph2004_validation.py`→`clay_randolph2004_cpt.py`、
   `Randolph2004_linearity.py`→`clay_randolph2004_cpt_linearity.py`；
   新增 `clay_kou2018_cpt_pile.py`（Kou 2018 黏土场地）。**无桩端的纯锥数据集省略 `_pile` 段**；
-  跨场地/主程序三个（`dataset_summary.py`、`predict_qp.py`、`plot_qp_profile.py`）**沿用原名**。
+  跨场地/主程序三个（`dataset_summary.py`、`predict_qp.py`、`plot_qp_profile.py`）**沿用原名**
+  （三者已于 2026-11-02 晚全部归档，见下条）。
   本轮只改名不重算，图内容未变。
+- **2026-11-02（清理重复/不合用脚本）**：`3_apply/` 移出三个脚本至
+  `.workbuddy/trash_20261102_redundant/`（未删除，可随时取回）——
+  ① `dataset_summary.py`（全数据集 1:1 汇总，**数据集不全**：缺 Bittar2022 / Lehane2003 /
+  Kou2018，汇总结论不成立）；② `predict_qp.py`（T&L2025 双桩径四核版 Fig15，已被同场地
+  `other_tl2025_cpt_pile.py` 的六方法 2×2 完整覆盖）；③ `plot_qp_profile.py`
+  （Amaliahaven P02/P09/P10 逐桩剖面 Fig19–21，已被同场地 `sand_amaliahaven_cpt_pile.py`
+  的三桩曲线 + 1:1 + 柱状覆盖，且图件早已不在 `2Output/`）。
+  连带产物 `Fig_dataset_summary.svg`、`Fig15_65mm_100mm_prediction.svg`、
+  `Dataset_summary_metrics.csv` 一并归档。**全数据集汇总图列为待补**（见 §5 工程应用）。
 - **2026-11-02**：新增第 6 节"存档实验"——薄层注入（`trash_20261026_thinlayer/`）与离心机 φ′→χ
   （`trash_20261026_phi_chi/`）两组实验**不入图**，仅存文字结论与不入图理由；
   `methods/cem2024.py` 随薄层脚本一并归档（`trash_20261026_cem2024/`）。

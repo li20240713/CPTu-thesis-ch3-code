@@ -28,7 +28,7 @@ excess pore pressures"，Osaka 会议论文；数字化自论文 Fig.3，由 CEM
 * **均匀近线性剖面 ⇒ 核不可辨识**：把本文核施加于该剖面的偏差仅
   RMSE 1.35 kPa（占均值 1%），故它不能检验核的形状与尺度。
 * 正确用途（已落地）：
-  * `3_apply/clay_randolph2004_cpt.py` — 剖面展示 + 卷积预测（演示"均匀
+  * `5_parameter_analysis/clay_randolph2004_cpt.py` — 剖面展示 + 卷积预测（演示"均匀
     剖面上核≈恒等"，并声明双重平滑口径）；
   * `3_apply/Randolph2004_thinlayer.py` — 以其拟合基线为母本的**薄层注入
     半合成对照实验**（本文核 / CEM 高斯型核 / B&D2018 核）。
