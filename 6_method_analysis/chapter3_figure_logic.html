@@ -432,8 +432,9 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
   <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
   <tr><td class="center">图 6</td><td><span class="mono">Fig_sand_zhang2020_cpt_pile_phi_inversion.svg</span></td><td>05_工程应用</td><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测</td></tr>
-  <tr><td class="center">图 7</td><td><span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span></td><td>05_工程应用</td><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状</td></tr>
 </table>
+
+<p><i>原「图 7 · η 敏感性」已于 2026-11-02 删除（图与绘图代码一并移除，理由见图 6 卡片末条）。</i></p>
 
 <p>不计入正式编号的中间底稿（<span class="mono">2Output/00_卷积方法/</span>）：B&amp;D2018 工程核与 Fig.5 复现、T&amp;L2025 对照核曲线。
 它们是<b>对照基准</b>的调试曲线，不是本文方法。</p>
@@ -512,15 +513,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
     <p class="kv"><span class="k">功能</span><span class="v">(a) 实测 <span class="mono">qc</span> 剖面 + 反演 φ′(z)（双 x 轴，Kulhawy–Mayne 1990，夹断 [25°,40°]，深度窗平滑 0.30 m）；(b) η=1、χ 由反演 φ′ 的预测曲线 vs 实测点。</span></p>
     <p class="kv"><span class="k">基线</span><span class="v">η=1、α=0.70，59 点：φ′ = 25.2–38.2°（γ′=17 kN/m³，均值 32.3°）→ χ = 0.86–1.37；<b>RMSE = 1.014 MPa，bias = −0.200 MPa，R² = 0.368</b>（1−SS<sub>res</sub>/SS<sub>tot</sub>）。</span></p>
     <p class="kv"><span class="k">读数</span><span class="v">预测曲线逐深度独立加权平均、非拟合；η=1 的无参数基线即可跟随实测起伏。</span></p>
-  </div>
-</div>
-
-<div class="card">
-  <div class="head"><span class="fig-no" style="background:var(--stage-4)">图 7</span><span class="fig-title">Zhang (2020) η 敏感性</span><span class="fig-tag">3_apply/sand_zhang2020_cpt_pile.py</span></div>
-  <div class="body">
-    <p class="kv"><span class="k">功能</span><span class="v">(a) η=1 预测线 + η∈[0.5,2] 预测包络条带 + 实测点；(b) η = 0.5/1/2 三档的 RMSE（左轴）与判定系数（右轴）柱状。</span></p>
-    <p class="kv"><span class="k">指标</span><span class="v">η=0.5/1/2 → RMSE 1.071/1.014/0.926 MPa，R² 0.295/0.368/0.473。</span></p>
-    <p class="kv"><span class="k">读数</span><span class="v">RMSE 随 η 单调下降、无内部极小——本数据集为同一根桩连续贯入记录（非独立样本），<b>无法在场地内部标定 η</b>；η 标定须用离散桩端数据集（Amaliahaven 三桩）。</span></p>
+    <p class="kv"><span class="k">η 不画敏感性图</span><span class="v">η = 0.5/1/2 → RMSE 1.071/1.014/0.926 MPa、R² 0.295/0.368/0.473，<b>随 η 单调下降、无内部极小</b>——本数据集是同一根桩的连续贯入记录（59 点，非独立样本），场地内部<b>无法标定 η</b>，画成"敏感性曲线"会被误读为存在最优 η。故原「图 7」删除；连续扫描（η 0.4–3.0，27 档）以数值形式留在 <span class="mono">0Data/generated/validation/Zhang_phi_eta_metrics.csv</span>。η 标定须用离散桩端数据集（Amaliahaven 三桩）。</span></p>
   </div>
 </div>
 
@@ -528,12 +521,12 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
 <h2 class="sec" id="logic">3. 图间逻辑关系</h2>
 
 <div class="flow">
-  <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6–7 给误差与敏感性</div>
+  <div class="root">图 1–4 立"为什么折减、尺度该多大" → 图 5 给核 → 图 6 给误差</div>
   <div class="steps">
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">1</span><div class="txt"><div class="t">土分类与经验折减（图 1、2、3）</div><div class="d">说明 qc→qp 需要折减，以及折减系数的历史来源与机制依据</div></div></div>
     <div class="step"><span class="stage-no" style="background:var(--stage-1)">2</span><div class="txt"><div class="t">尺度边界（图 4）</div><div class="d">Hammer 的 d_s/d_d 是锥尺度薄层量，不能搬到桩径尺度——故 η 不能借它确定，改由线性保持性取 1</div></div></div>
     <div class="step"><span class="stage-no" style="background:var(--navy-2)">3</span><div class="txt"><div class="t">本文核（图 5）</div><div class="d">给出 χ、η 两个参数下的核形状与量级（2.1D 窗口、0.65D 半高宽）</div></div></div>
-    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线预测与 η 敏感性（图 6–7）</div><div class="d">CPT 反演 φ′ → χ 的基线预测给出误差；η 扫描无内部极小 ⇒ 桩端尺度上 η 不可辨识，取 1（无偏）作默认</div></div></div>
+    <div class="step"><span class="stage-no" style="background:var(--stage-4)">4</span><div class="txt"><div class="t">基线预测（图 6）</div><div class="d">CPT 反演 φ′ → χ 的基线预测给出误差；η 扫描无内部极小 ⇒ 桩端尺度上 η 不可辨识，取 1（无偏）作默认，<b>不单独成图</b></div></div></div>
   </div>
 </div>
 
@@ -547,7 +540,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>图 3</td></tr>
   <tr><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>图 4</td></tr>
   <tr><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>图 5</td></tr>
-  <tr><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>图 6、图 7 + <span class="mono">Zhang_phi_eta_metrics.csv</span></td></tr>
+  <tr><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>图 6 + <span class="mono">Zhang_phi_eta_metrics.csv</span>（η 扫描数值，不画图）</td></tr>
   <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
@@ -635,6 +628,21 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
 </div>
 
 <div class="callout">
+  <b>变更记录 · 2026-11-02（迁移 Bittar2022 / Lehane2003）</b>：按 Kou2018 同一逻辑迁入正式目录——
+  数据 <span class="mono">0Data/Bittar2022/Bittar2022_Fig3.mat</span>、<span class="mono">0Data/Lehane2003/Lehane2003_Fig.mat</span>
+  （各配 README，来源为 <span class="mono">0Data/otherdata/2026_CEM_CPT_Pile/</span> 他人 JGGE 投稿配套材料）；
+  脚本 <span class="mono">3_apply/sand_bittar2022_cpt_pile.py</span>（UWA 风积砂 65 mm 模型桩，缩尺尺度律检验，
+  本文 −25.2%、LCPC −6.3% 最稳）、<span class="mono">3_apply/clay_lehane2003_cpt_pile.py</span>
+  （Perth 冲积软土 0.35 m 方桩 D<sub>eq</sub>=0.395 m，大深度软土机构外推，本文 +49.9% 高估、
+  Koppejan −2.5% / LCPC +1.9% 最稳）；图出 <span class="mono">2Output/05_工程应用/</span> 同名 SVG，
+  指标 CSV 入 <span class="mono">0Data/generated/validation/</span>。两者实测 q<sub>p</sub> 均为
+  <b>连续贯入记录</b>（55/102 点），与 Kou 的离散桩端点不同，预测-实测按曲线逐点配对。
+  至此"全数据集汇总图缺三场地"的问题补齐，汇总图可重做。暂未编正式图号。<br>
+  <b>变更记录 · 2026-11-02（删除 η 敏感性图）</b>：原「图 7」<span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span>
+  连同绘图代码一并删除。理由：η 在 Zhang 数据集<b>不可辨识</b>（RMSE 随 η 单调下降，0.5/1/2 → 1.071/1.014/0.926 MPa），
+  敏感性图易被读成"存在最优 η"；连续扫描数值仍由 <span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span>
+  写入 <span class="mono">0Data/generated/validation/Zhang_phi_eta_metrics.csv</span>（不画图）。图件归档
+  <span class="mono">.workbuddy/trash_20261102_zhang_eta/</span>（未删除）。正式图件 7 张 → <b>6 张</b>（另有图 5b）。<br>
   <b>变更记录 · 2026-11-02（本文方案三件套加 <span class="mono">prop_</span> 前缀）</b>：
   <span class="mono">prandtl.py</span> → <span class="mono">prop_prandtl.py</span>（机构几何 → χ(φ)、a<sub>eff</sub>、d<sub>d</sub><sup>P</sup>）、
   <span class="mono">proposed.py</span> → <span class="mono">prop_kernel.py</span>（Boussinesq 加权核 + q<sub>c,avg</sub>/scan_qp 引擎）、
@@ -658,7 +666,7 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
   <span class="mono">sand_kim2016_cpt.py</span>，文件名不变，图件仍留 <span class="mono">04_标定与验证/</span>）；
   Zhang (2020) 砂土场地脚本 → <span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span>，两张图移入
   <span class="mono">05_工程应用/</span> 并改名为 <span class="mono">Fig_sand_zhang2020_cpt_pile_phi_inversion.svg</span>、
-  <span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span>（<b>图号 6/7 不变</b>）。<br>
+  <span class="mono">Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg</span>（<b>图号 6/7 不变</b>；图 7 已于同日删除，见本记录首条）。<br>
   <b>变更记录 · 2026-11-02（命名统一）</b>：<span class="mono">3_apply/</span> 下<b>单场地</b>脚本统一为
   <span class="mono">&lt;土性&gt;_&lt;来源&gt;_cpt[_pile]</span> 规则，图件名与脚本同名（加
   <span class="mono">Fig_</span> 前缀）：<span class="mono">other_tl2025_cpt_pile</span>（土性无记录）、

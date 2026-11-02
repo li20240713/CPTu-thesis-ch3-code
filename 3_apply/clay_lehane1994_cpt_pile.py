@@ -19,8 +19,9 @@
 
 面板（1×2，10×5 英寸）
 ------------------------
-    (a) 预测曲线对比（qc 灰线 + 六方法 + 实测 qb 点）
-    (b) 预测–实测 1:1 对数分布（六方法）
+    (a) 预测曲线对比（qc 浅灰细线 + 六方法 + 实测 qb 红空心圆），横轴 0–0.55 MPa
+        本文方法深蓝实线 lw 2.0，其余 1.1–1.2；qc lw 0.8
+    (b) 预测–实测 1:1 对数分布（六方法），横纵轴均 0.1–0.6 MPa
 
 输出
 ----
@@ -36,6 +37,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.font_manager import FontProperties
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -54,15 +56,20 @@ ALPHA_TL2025 = 0.70
 ALPHA_NEN = P.ALPHA_NEN
 D_LEHANE = 0.102
 STEP = 0.05
+XA_LIM = (0.0, 0.55)           # (a) 横轴范围（MPa），用户 2026-11-02 指定
+XB_LIM = (0.1, 0.6)            # (b) 1:1 对数图横纵轴范围（MPa）
+ZA_LIM = (0.0, 6.0)            # (a) 深度轴范围（m），浅在上
+ZA_TICK = 2.0                  # (a) 深度刻度间隔（m）
+LEG_FRAME_LW = 1.5             # 图例边框线宽（两图一致，黑色）
 FONT_CN = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
 
 METHODS = [
-    ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.5, "s"),
-    ("lcpc",      r"$\mathrm{LCPC}$法",        "#E8A33D", "-.",  1.5, "^"),
-    ("de_border", r"$\mathrm{de\,Boorder}$法", "#6B4C9A", "--",  1.3, "D"),
-    ("de_beer",   r"$\mathrm{De\,Beer}$法",    "#7f7f7f", ":",   1.5, "v"),
-    ("tl2025",    r"$\mathrm{T&L2025}$法",    "#C0504D", "-.",  1.5, "*"),
-    ("proposed",  "本文方法",                  "#1C4D8D", "-",   1.8, "o"),
+    ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.2, "s"),
+    ("lcpc",      r"$\mathrm{LCPC}$法",        "#E8A33D", "-.",  1.2, "^"),
+    ("de_border", r"$\mathrm{de\,Boorder}$法", "#6B4C9A", "--",  1.1, "D"),
+    ("de_beer",   r"$\mathrm{De\,Beer}$法",    "#7f7f7f", ":",   1.2, "v"),
+    ("tl2025",    r"$\mathrm{T&L2025}$法",    "#C0504D", "-.",  1.1, "*"),
+    ("proposed",  "本文方法",                  "#1C4D8D", "-",   2.0, "o"),
 ]
 STYLE = {m[0]: m[1:] for m in METHODS}
 
@@ -132,16 +139,16 @@ def main():
     fig, (ax_a, ax_b) = ps.new_figure(10, 5, nrows=1, ncols=2)
 
     # ---------------- (a) 曲线对比 ----------------
-    ax_a.plot(qc, z, color="#BFBFBF", lw=0.9, label=r"实测 $q_c$", zorder=1)
+    ax_a.plot(qc, z, color="#C8C8C8", lw=0.8, label=r"实测 $q_c$", zorder=1)
     for key, zz, qp in method_curves(z, qc, D, z_range):
         label, color, ls, lw, _ = STYLE[key]
         m = np.isfinite(qp)
         ax_a.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, label=label,
                   zorder=3)
-    ax_a.plot(qm, zm, linestyle="none", marker="o", markersize=4.5,
+    ax_a.plot(qm, zm, linestyle="none", marker="o", markersize=3.2,
               markerfacecolor="none", markeredgecolor="red",
-              markeredgewidth=1.1, label=r"实测 $q_b$", zorder=5)
-    ax_a.set_xlim(0, 1.8)   # qc 峰值 1.6（浅层硬壳），主体 0–0.6 MPa
+              markeredgewidth=1.0, label=r"实测 $q_b$", zorder=5)
+    ax_a.set_xlim(XA_LIM)   # 0–0.55 MPa：qc 峰 1.6（浅层硬壳）被裁掉，突出曲线差异
     ax_a.set_xlabel(r"桩端阻力 $q_b$ ($\mathrm{MPa}$)", fontsize=10,
                     fontname=ps.FONT_CN, labelpad=7)
     ax_a.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=10,
@@ -149,42 +156,43 @@ def main():
     ps.apply_base_style(ax_a, invert_y=True, add_tip_label=False)
     # 刻度字号统一到 10（apply_base_style 内部为 12，与轴标签 10 不齐）
     ax_a.tick_params(axis="both", which="major", labelsize=10)
+    ax_a.set_ylim(ZA_LIM[1], ZA_LIM[0])                      # 深度 0–6 m，浅在上
+    ax_a.set_yticks(np.arange(ZA_LIM[0], ZA_LIM[1] + 1e-9, ZA_TICK))
 
-    # 桩径标注（本场地实测 qb 集中在左下，桩径框置于左上网格空白处，避开 (a) 标签与 qc 峰）
-    ax_a.text(0.30, 0.97, f"桩径 $D={D * 1000:.0f}$ mm",
+    # 桩径标注：右上角，无背景无边框（数据始于 0.55 m，顶部空带可放）
+    ax_a.text(0.97, 0.97, f"$D={D * 1000:.0f}$ $\\mathrm{{mm}}$",
               transform=ax_a.transAxes, fontsize=10, fontproperties=FONT_CN,
-              ha="left", va="top",
-              bbox=dict(boxstyle="round,pad=0.25", facecolor="white",
-                        edgecolor="0.65", linewidth=0.7, alpha=0.95))
+              ha="right", va="top")
 
     leg = ax_a.legend(loc="lower right", frameon=True, prop=FONT_CN,
                       fontsize=9, borderpad=0.55, labelspacing=0.35,
-                      handlelength=2.0, framealpha=0.95)
-    leg.get_frame().set_linewidth(1.0)
+                      handlelength=2.0, framealpha=1.0, facecolor="white",
+                      edgecolor="black")
+    leg.get_frame().set_linewidth(LEG_FRAME_LW)
+    leg.get_frame().set_edgecolor("black")
     ps.label_panel(ax_a, "(a)")
 
     # ---------------- (b) 1:1 对数 ----------------
     rows = []
-    lims = [np.inf, -np.inf]
     for key, zz, qp in method_curves(z, qc, D, z_range):
         label, color, _, _, mk = STYLE[key]
         yp = np.interp(zm, zz, qp)
         m = np.isfinite(yp) & np.isfinite(qm)
-        ax_b.plot(qm[m], yp[m], linestyle="none", marker=mk, markersize=4.0,
+        # 每隔 3 点取一个画散点，避免点过密；指标仍用全部点
+        ax_b.plot(qm[m][::3], yp[m][::3], linestyle="none", marker=mk,
+                  markersize=4.0,
                   markerfacecolor="none", markeredgecolor=color,
                   markeredgewidth=1.0, label=label, zorder=4)
         rows.append(dict(method=label, **metrics(qm[m], yp[m])))
-        lims[0] = min(lims[0], float(np.min(qm[m])), float(np.min(yp[m])))
-        lims[1] = max(lims[1], float(np.max(qm[m])), float(np.max(yp[m])))
 
-    lo = 10 ** (np.floor(np.log10(lims[0] * 0.7) * 2) / 2)
-    hi = 10 ** (np.ceil(np.log10(lims[1] * 1.4) * 2) / 2)
+    lo, hi = XB_LIM               # 固定 0.1–0.6，放大数据区、减少空白
     ref = np.logspace(np.log10(lo), np.log10(hi), 200)
     ax_b.fill_between(ref, ref * 0.75, ref * 1.25, color="grey", alpha=0.13,
                       lw=0, zorder=1)
-    ax_b.plot(ref, ref, "-", color="black", lw=1.0, label="1:1线", zorder=2)
+    ax_b.plot(ref, ref, "-", color="black", lw=1.0,
+              label=r"$\mathrm{1:1}$ 线", zorder=2)
     ax_b.plot(ref, ref * 1.25, "--", color="grey", lw=0.8,
-              label=r"±25%误差带", zorder=2)
+              label=r"$\mathrm{\pm25\%}$ 误差带", zorder=2)
     ax_b.plot(ref, ref * 0.75, "--", color="grey", lw=0.8, zorder=2)
     ax_b.set_xscale("log")
     ax_b.set_yscale("log")
@@ -197,10 +205,18 @@ def main():
                     fontname=ps.FONT_CN, labelpad=7)
     ps.apply_base_style(ax_b, invert_y=False, add_tip_label=False)
     ax_b.tick_params(axis="both", which="major", labelsize=10)
+    # 对数轴刻度改成 0.1 / 0.2 / 0.3 这类小数写法，不用 10^-1 科学计数
+    _tk = np.arange(lo, hi + 1e-9, 0.1)
+    for _ax in (ax_b.xaxis, ax_b.yaxis):
+        _ax.set_major_locator(FixedLocator(_tk))
+        _ax.set_major_formatter(FuncFormatter(lambda v, _p: f"{v:g}"))
+        _ax.set_minor_locator(NullLocator())
     leg = ax_b.legend(loc="upper left", frameon=True, prop=FONT_CN,
                       fontsize=8.5, borderpad=0.5, labelspacing=0.3,
-                      handlelength=1.8, framealpha=0.95)
-    leg.get_frame().set_linewidth(1.0)
+                      handlelength=1.8, framealpha=1.0, facecolor="white",
+                      edgecolor="black")
+    leg.get_frame().set_linewidth(LEG_FRAME_LW)
+    leg.get_frame().set_edgecolor("black")
     ps.label_panel(ax_b, "(b)")
 
     fig.tight_layout(pad=1.2, w_pad=1.8)
@@ -212,6 +228,13 @@ def main():
     for r in rows:
         print(f"  {r['method']:<22s} n={r['n']:3d}  RMSE={r['RMSE']:.3f}  "
               f"bias={r['bias']:+.3f}  MAPE={r['MAPE']:.1f}%  R2={r['R2']:.3f}")
+
+    if os.environ.get("PREVIEW") == "1":
+        png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
+                           "clay_lehane1994_cpt_pile.png")
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        fig.savefig(png, dpi=130, bbox_inches="tight")
+        print("目检 PNG:", png)
 
 
 if __name__ == "__main__":

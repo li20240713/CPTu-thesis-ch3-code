@@ -32,7 +32,10 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_clay_kou2018_cpt_pile.svg
+    图   2Output/05_工程应用/Fig_clay_kou2018_cpt_pile.svg（12×6 双子图，深度轴 0–15 m、间隔 3 m）
+         (a) 实测 qc–深度剖面 + 桩端深度参考线（点线）
+         (b) 六方法 qp 预测曲线 + 两试桩实测点
+         图例为黑色方框（线宽 1.5）：左「试验数据」，右「预测方法」+「试验数据」
     数据 0Data/generated/validation/clay_kou2018_metrics.csv
 """
 from __future__ import annotations
@@ -67,16 +70,24 @@ ALPHA_TL2025 = 0.70
 Z_RANGE = (2.80, 13.20)        # 实测桩端 2.99–13.01 m，两端各留 0.2 m
 STEP = 0.02
 
+# 图面规格（用户 2026-11-02 指定）
+FIG_SIZE = (12, 6)             # 画布尺寸（英寸）
+Z_LIM = (0.0, 15.0)            # 深度轴范围（浅在上）
+Z_TICK = 3.0                   # 深度刻度间隔
+LEG_FRAME_LW = 1.5             # 图例框线宽
+LEG_FRAME_EC = "black"         # 图例框颜色
+
 FONT_CN = FontProperties(family="SimSun", size=10.5, math_fontfamily="stix")
 FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
 
+# 六方法配色（用户 2026-11-02 指定）
 METHODS = [
-    ("proposed",  "本文",                    "#1C4D8D", "-",  1.8),
-    ("koppejan",  r"$\mathrm{Koppejan}$",    "#088395", "--", 1.3),
-    ("lcpc",      r"$\mathrm{LCPC}$",        "#E8A33D", "-.", 1.3),
-    ("de_border", r"$\mathrm{de\,Boorder}$", "#6B4C9A", "--", 1.2),
-    ("de_beer",   r"$\mathrm{De\,Beer}$",    "#7f7f7f", ":",  1.4),
-    ("tl2025",    r"$\mathrm{T&L2025}$",     "#C0504D", "-.", 1.3),
+    ("proposed",  "本文方法",                  "#174A7E", "-",  1.8),
+    ("koppejan",  r"$\mathrm{Koppejan}$",      "#6BAED6", "--", 1.4),
+    ("lcpc",      r"$\mathrm{LCPC}$",          "#E69F00", "-.", 1.4),
+    ("de_border", r"$\mathrm{de\,Boorder}$",   "#9B85B5", "--", 1.3),
+    ("de_beer",   r"$\mathrm{De\,Beer}$",      "#999999", ":",  1.5),
+    ("tl2025",    r"$\mathrm{T&L2025}$",       "#C65B5B", "-.", 1.4),
 ]
 # 实测两试桩的标记（与方法的颜色/线型互不干扰）
 OBS_STYLE = {"试桩 1": ("o", 5.0), "试桩 2": ("s", 4.6)}
@@ -167,61 +178,90 @@ def stat(pred, obs):
 
 # ----------------------------------------------------------------- 图
 def plot_profiles(rec):
-    """单幅：(下轴) 六方法 qp 曲线 + 两试桩实测点，(上轴) qc 剖面。"""
+    """双子图 10×5：(a) 实测 qc–深度剖面，(b) 六方法 qp 曲线 + 两试桩实测点。
+
+    图例分两块：左图「试验数据（qc 剖面 / 桩端深度）」，右图「预测方法」+「试验数据（两试桩）」。
+    """
     z, qc, curves, obs = rec["z"], rec["qc"], rec["curves"], rec["obs"]
     obs_z = rec["obs_z"]
 
-    fig, ax = ps.new_figure(6.5, 6.5, nrows=1, ncols=1)
+    fig, (ax_qc, ax_qp) = ps.new_figure(*FIG_SIZE, nrows=1, ncols=2)
+    fig.subplots_adjust(wspace=0.08)
 
     z_lo, z_hi = float(obs_z.min()), float(obs_z.max())
     pad = 0.04 * (z_hi - z_lo)
+    ztop, zbot = z_lo - pad, z_hi + pad
 
-    # ---- 下轴：qp ----
+    # 两图共用的桩端深度参考线（点线），把左右两栏对起来
+    for ax in (ax_qc, ax_qp):
+        for z0 in obs_z:
+            ax.axhline(z0, color="0.45", ls=":", lw=0.8, zorder=1)
+        ax.set_ylim(Z_LIM[1], Z_LIM[0])
+        ax.set_yticks(np.arange(Z_LIM[0], Z_LIM[1] + 1e-9, Z_TICK))
+
+    # ---- (a) qc 剖面 ----
+    ax_qc.plot(qc, z, "-", color="0.55", lw=1.0, zorder=2,
+               label=r"实测 $q_c$")
+    ax_qc.plot([], [], ls=":", color="0.45", lw=0.8, label="桩端深度")
+    ax_qc.set_xlabel(r"$q_c$ ($\mathrm{MPa}$)", fontsize=11,
+                     fontname=ps.FONT_CN, labelpad=7)
+    ax_qc.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
+                     fontname=ps.FONT_CN, labelpad=7)
+    ps.apply_base_style(ax_qc, invert_y=False, add_tip_label=False)
+    ps.label_panel(ax_qc, "(a)")
+    m = (z >= Z_LIM[0]) & (z <= Z_LIM[1])
+    ax_qc.set_xlim(0, float(np.nanmax(qc[m])) * 1.10)
+    ax_qc.set_xticks(np.arange(0, np.nanmax(qc[m]) * 1.10, 1.0))
+
+    # ---- (b) 六方法 qp ----
     for key, lab, col, ls, lw in METHODS:
         zz, qp = curves[key]
-        m = np.isfinite(qp)
-        ax.plot(qp[m], zz[m], ls=ls, color=col, lw=lw, label=lab, zorder=3)
+        mm = np.isfinite(qp)
+        ax_qp.plot(qp[mm], zz[mm], ls=ls, color=col, lw=lw, label=lab, zorder=3)
     for zo, qo, lab in obs:
         mk, ms = OBS_STYLE[lab]
-        ax.plot(qo, zo, mk, mfc="none", mec="black", mew=1.1, ms=ms,
-                ls="none", zorder=5, label=lab)
+        ax_qp.plot(qo, zo, mk, mfc="none", mec="black", mew=1.1, ms=ms,
+                   ls="none", zorder=5, label=lab)
+    ax_qp.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
+                     fontname=ps.FONT_CN, labelpad=7)
+    ps.apply_base_style(ax_qp, invert_y=False, add_tip_label=False)
+    ps.label_panel(ax_qp, "(b)")
+    ax_qp.tick_params(labelleft=False)
 
-    ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
-                  fontname=ps.FONT_CN, labelpad=7)
-    ax.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
-                  fontname=ps.FONT_CN, labelpad=7)
-    ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
-    ax.set_ylim(z_hi + pad, z_lo - pad)
-
-    # x 上限：观测窗内的全部预测曲线与实测点
     vals = [rec["obs_qp"]]
     for key, *_ in METHODS:
         zz, qp = curves[key]
-        m = (zz >= z_lo - pad) & (zz <= z_hi + pad) & np.isfinite(qp)
-        vals.append(qp[m])
-    ax.set_xlim(0, float(np.nanmax(np.concatenate(vals))) * 1.08)
+        mm = (zz >= Z_LIM[0]) & (zz <= Z_LIM[1]) & np.isfinite(qp)
+        vals.append(qp[mm])
+    ax_qp.set_xlim(0, float(np.nanmax(np.concatenate(vals))) * 1.10)
+    ax_qp.set_xticks(np.arange(0, ax_qp.get_xlim()[1], 0.5))
 
-    # ---- 上轴：qc ----
-    axt = ax.twiny()
-    axt.plot(qc, z, "-", color="0.55", lw=0.9, zorder=1, label=r"$q_c$")
-    axt.set_xlabel(r"$q_c$ ($\mathrm{MPa}$)", fontsize=10, color="0.35",
-                   labelpad=6)
-    axt.tick_params(axis="x", labelsize=10, colors="0.35")
-    axt.spines["top"].set_linewidth(1.2)
-    m = (z >= z_lo - pad) & (z <= z_hi + pad)
-    axt.set_xlim(0, float(np.nanmax(qc[m])) * 1.08)
-    axt.set_zorder(0.5)
+    # ---- 图例：左「试验数据」，右「预测方法」+「试验数据」 ----
+    lg_qc = ax_qc.legend(loc="lower right", prop=FONT_CN, frameon=True,
+                         edgecolor=LEG_FRAME_EC, facecolor="white",
+                         framealpha=1.0, handlelength=2.4)
+    lg_qc.set_title("试验数据", prop=FONT_CN)
+    lg_qc.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg_qc.get_frame().set_edgecolor(LEG_FRAME_EC)
 
-    ax.set_title("Kou 2018", fontsize=12, fontname=ps.FONT_EN, pad=32)
+    h, l = ax_qp.get_legend_handles_labels()
+    # 前 6 项为方法，其后为两试桩
+    lg_m = ax_qp.legend(h[:6], l[:6], loc="upper right", prop=FONT_CN,
+                        frameon=True, edgecolor=LEG_FRAME_EC,
+                        facecolor="white", framealpha=1.0,
+                        handlelength=2.6, labelspacing=0.35)
+    lg_m.set_title("预测方法", prop=FONT_CN)
+    lg_m.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg_m.get_frame().set_edgecolor(LEG_FRAME_EC)
+    ax_qp.add_artist(lg_m)
 
-    # 图例：两轴 handle 合并放图外下方；桩型/土类信息挂图例标题，避免遮挡数据
-    h1, l1 = ax.get_legend_handles_labels()
-    h2, l2 = axt.get_legend_handles_labels()
-    fig.legend(h1 + h2, l1 + l2, loc="lower center", ncol=3, prop=FONT_CN,
-               frameon=True, bbox_to_anchor=(0.5, -0.015),
-               title=r"开口 PHC 管桩 $0.40/0.25\ \mathrm{m}$，黏土",
-               title_fontproperties=FONT_TICK)
-    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    lg_o = ax_qp.legend(h[6:], l[6:], loc="lower right", prop=FONT_CN,
+                        frameon=True, edgecolor=LEG_FRAME_EC,
+                        facecolor="white", framealpha=1.0,
+                        handlelength=2.6, labelspacing=0.35)
+    lg_o.set_title("试验数据", prop=FONT_CN)
+    lg_o.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg_o.get_frame().set_edgecolor(LEG_FRAME_EC)
 
     ps.save(fig, OUT_FIG, bbox=None)
     print("已保存", OUT_FIG)

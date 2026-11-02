@@ -43,7 +43,7 @@
 
 ---
 
-## 1. 图件编号总表（当前 7 张，另有图 5b `Fig_chi_phi`）
+## 1. 图件编号总表（当前 6 张，另有图 5b `Fig_chi_phi`）
 
 | 图 | 文件 | 输出目录 | 代码 | 功能 |
 |---|---|---|---|---|
@@ -53,7 +53,8 @@
 | 图 4 | `Fig04_Hammer_sensing_developing_distance.svg` | `01_文献分类/hammer_2022` | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | Hammer (2022) 感知/发展距离示意 |
 | 图 5 | `Fig_Boussinesq_kernel.svg` | `02_本文卷积核` | `1_method/plot_boussinesq_kernel.py` | 本文核形状：(a) χ 尺度 (b) η 非对称 |
 | 图 6 | `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg` | `05_工程应用` | `3_apply/sand_zhang2020_cpt_pile.py` | Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测 |
-| 图 7 | `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg` | `05_工程应用` | `3_apply/sand_zhang2020_cpt_pile.py` | η 敏感性：(a) η=1 + η∈[0.5,2] 条带 (b) η=0.5/1/2 的 RMSE / R² 柱状 |
+
+> 原「图 7 · η 敏感性」已于 2026-11-02 删除（图与代码一并移除，见图 6 说明）。
 
 不计入正式编号的中间底稿（`2Output/00_卷积方法/`）：
 `1_Fig_BD2018_engineering_kernel.svg`、`2_Fig_BD2018_reproduction.svg`（`1_method/plot_bd2018_kernel.py`、`reproduce_bd2018.py`）、
@@ -99,11 +100,11 @@
 - **功能**：(a) 实测 `qc` 剖面 + 反演 φ′(z)（双 x 轴，Kulhawy–Mayne 1990，夹断 [25°,40°]，深度窗平滑 0.30 m）；(b) η=1、χ 由反演 φ′ 的预测曲线 vs 实测点。
 - **基线（η=1、α=0.70，59 点）**：φ′ = 25.2–38.2°（γ′=17 kN/m³，均值 32.3°）→ χ = 0.86–1.37；RMSE = 1.014 MPa，bias = −0.200 MPa，R² = 0.368（1−SS_res/SS_tot）。
 - **读数**：预测曲线逐深度独立加权平均、非拟合；η=1 的无参数基线即可跟随实测起伏。
-
-### 图 7 · Zhang (2020) η 敏感性
-- **功能**：(a) η=1 预测线 + η∈[0.5,2] 预测包络条带 + 实测点；(b) η = 0.5/1/2 三档的 RMSE（左轴）与判定系数（右轴）柱状。
-- **指标**：η=0.5/1/2 → RMSE 1.071/1.014/0.926 MPa，R² 0.295/0.368/0.473。
-- **读数**：RMSE 随 η 单调下降、无内部极小——本数据集为同一根桩连续贯入记录（非独立样本），**无法在场地内部标定 η**；η 标定须用离散桩端数据集（Amaliahaven 三桩）。
+- **η 不画敏感性图（2026-11-02 决定）**：η = 0.5/1/2 → RMSE 1.071/1.014/0.926 MPa、R² 0.295/0.368/0.473，
+  **RMSE 随 η 单调下降、无内部极小**——本数据集是同一根桩的连续贯入记录（59 点，非独立样本），
+  场地内部**无法标定 η**，画成"敏感性曲线"会被误读为存在最优 η。故原「图 7 · η 敏感性」删除，
+  连续扫描（η 0.4–3.0，27 档）仍以数值形式留在 `0Data/generated/validation/Zhang_phi_eta_metrics.csv`；
+  η 的标定须用离散桩端数据集（Amaliahaven 三桩）。
 
 ---
 
@@ -111,12 +112,12 @@
 
 ```
 图1 土分类 ─┐
-图2 α 传统 ─┼─> 图5 本文核（χ、η 的定义与量级）─> 图6–7 Zhang 验证（φ′ 反演 + η 敏感性）
+图2 α 传统 ─┼─> 图5 本文核（χ、η 的定义与量级）─> 图6 Zhang 验证（φ′ 反演 → χ(z)）
 图3 机制 ───┤
 图4 锥尺度边界 ┘（说明为何不可直接搬用 d_s/d_d）
 ```
 
-一句话：**图 1–4 立"为什么这样折减、尺度该多大"，图 5 给核，图 6–7 给误差与参数敏感性。**
+一句话：**图 1–4 立"为什么这样折减、尺度该多大"，图 5 给核，图 6 给误差。**
 
 ---
 
@@ -129,7 +130,8 @@
 | `4_literature/uwa05/uwa05.py` | 图 3 |
 | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | 图 4 |
 | `1_method/plot_boussinesq_kernel.py` | 图 5 |
-| `3_apply/sand_zhang2020_cpt_pile.py` | 图 6、图 7 + `Zhang_phi_eta_metrics.csv` |
+| `3_apply/sand_zhang2020_cpt_pile.py` | 图 6 + `Zhang_phi_eta_metrics.csv`（η 扫描数值，不画图） |
+| `3_apply/other_tl2025_cpt_pile.py`、`clay_lehane1994_cpt_pile.py`、`sand_amaliahaven_cpt_pile.py`、`clay_kou2018_cpt_pile.py`、`sand_bittar2022_cpt_pile.py`、`clay_lehane2003_cpt_pile.py` | `05_工程应用/` 单场地对比（暂未编正式图号） |
 | `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py`、`reproduce_bd2018.py` | `00_卷积方法/` 中间底稿 |
 
 核心算法库（非单独成图）：`methods/prop_kernel.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、
@@ -167,9 +169,17 @@
     后者三桩 1:1 散点 + RMSE 柱状内嵌；偏差 −1.8% / +6.8% / +3.6%。
   - `Fig_clay_kou2018_cpt_pile.svg`（`clay_kou2018_cpt_pile.py`，2026-11-02 新增）：Kou 2018
     黏土场地，同样属砂土机构外推的边界检验，暂未编正式图号。
+  - `Fig_sand_bittar2022_cpt_pile.svg`（`sand_bittar2022_cpt_pile.py`，2026-11-02 新增）：
+    Bittar 2022 UWA 风积砂 65 mm 模型桩，实测 qp 为连续记录（55 点，曲线对曲线配对），
+    检验核尺度律在缩尺条件下是否成立（本文 −25.2%，LCPC −6.3% 最稳），暂未编正式图号。
+  - `Fig_clay_lehane2003_cpt_pile.svg`（`clay_lehane2003_cpt_pile.py`，2026-11-02 新增）：
+    Lehane 2003 Perth 冲积软土 0.35 m 方桩（D_eq = 0.395 m），实测 qp 连续记录 102 点，
+    大深度（35 m）软土机构外推；本文 +49.9% 高估，Koppejan −2.5% / LCPC +1.9% 最稳，
+    暂未编正式图号。
   - **全数据集 1:1 汇总图暂缺**：原 `Fig_dataset_summary.svg`（`dataset_summary.py`）只含
     T&L 双桩径 + Lehane + Zhang + Amaliahaven，缺 Bittar2022 / Lehane2003 / Kou2018，
-    汇总口径不成立，已随脚本归档 `trash_20261102_redundant/`；待场地补全后重做。
+    汇总口径不成立，已随脚本归档 `trash_20261102_redundant/`；
+    2026-11-02 起三场地数据与脚本已迁入正式目录，场地齐备，汇总图可重做。
   指标 CSV → `0Data/generated/validation/`。
 
 ---
@@ -249,6 +259,21 @@ Kim 2016 三组），统计 φ′ 越界比例。
 
 ## 7. 变更记录
 
+- **2026-11-02（迁移 Bittar2022 / Lehane2003）**：按 Kou2018 同一逻辑迁入正式目录——
+  数据 `0Data/Bittar2022/Bittar2022_Fig3.mat`、`0Data/Lehane2003/Lehane2003_Fig.mat`
+  （各配 README，来源为 `0Data/otherdata/2026_CEM_CPT_Pile/` 他人 JGGE 投稿配套材料）；
+  脚本 `3_apply/sand_bittar2022_cpt_pile.py`（UWA 风积砂 65 mm 模型桩，缩尺尺度律检验）、
+  `3_apply/clay_lehane2003_cpt_pile.py`（Perth 冲积软土 0.35 m 方桩 D_eq=0.395 m，
+  大深度软土机构外推）；图 `2Output/05_工程应用/` 同名 SVG，指标 CSV 入
+  `0Data/generated/validation/`。两者实测 qp 均为**连续贯入记录**（55/102 点），
+  与 Kou 的离散桩端点不同，预测-实测按曲线逐点配对。至此 §5 所述
+  "全数据集汇总图缺三场地"的问题已补齐，汇总图可重做。暂未编正式图号。
+- **2026-11-02（删除 η 敏感性图）**：原「图 7 · `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg`」
+  连同绘图代码一并删除。理由：η 在 Zhang 数据集不可辨识（RMSE 随 η 单调下降，
+  0.5/1/2 → 1.071/1.014/0.926 MPa），画敏感性图容易被读成"存在最优 η"；
+  连续扫描数值仍由 `3_apply/sand_zhang2020_cpt_pile.py` 写入
+  `0Data/generated/validation/Zhang_phi_eta_metrics.csv`（不画图）。图件归档
+  `.workbuddy/trash_20261102_zhang_eta/`（未删除）。当前正式图件由 7 张降为 **6 张**（另有图 5b）。
 - **2026-11-02（本文方案三件套加 `prop_` 前缀）**：`methods/` 中构成本文方案的三模块统一改名，
   使其在目录里成组可辨、且不与文献方法（bd2018 / tl2025 / begemann）混淆：
   `prandtl.py` → `prop_prandtl.py`（Prandtl 机构几何 → `χ(φ)`、`a_eff`、`d_d^P`）、
@@ -266,7 +291,7 @@ Kim 2016 三组），统计 φ′ 越界比例。
   `sand_kim2016_cpt.py`，图件仍留 `04_标定与验证/`）；Zhang (2020) 砂土场地脚本
   `validate_zhang_phi_eta.py` → `3_apply/sand_zhang2020_cpt_pile.py`，其两张图随脚本
   移入 `05_工程应用/` 并改名为 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`、
-  `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg`（**图号 6/7 不变**）。
+  `Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg`（**图号 6/7 不变**；其中图 7 已于同日删除，见本记录首条）。
 - **2026-11-02（命名统一）**：`3_apply/` 下**单场地**脚本统一为 `<土性>_<来源>_cpt[_pile]`
   规则，图件名与脚本同名（加 `Fig_` 前缀，库内惯例）。改名对照：
   `TL2025_comparison.py`→`other_tl2025_cpt_pile.py`（土性无记录，归"其他"）、

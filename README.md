@@ -113,12 +113,14 @@ python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # �
 
 python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
 python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
-python 3_apply/sand_zhang2020_cpt_pile.py                     # 图 6/7  Zhang φ′ 反演基线预测 + η 敏感性
+python 3_apply/sand_zhang2020_cpt_pile.py                     # 图 6    Zhang φ′ 反演基线预测（η 敏感性图已删）
 
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
 python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
 python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
 python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
+python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检验（Bittar 2022，暂未编正式图号）
+python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）
 ```
 
 `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py` 为对照核曲线的**中间调试脚本**，`reproduce_bd2018.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
@@ -143,9 +145,9 @@ python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（脚本在 `5_parameter_analysis/`） |
-| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6/7：Fig_sand_zhang2020_cpt_pile_phi_inversion、Fig_sand_zhang2020_cpt_pile_eta_sensitivity；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile |
+| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_sand_zhang2020_cpt_pile_phi_inversion；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile |
 
-当前 `2Output/` 下共 **16 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 7 张（图 6、图 7 + 5 张单场地对比）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
+当前 `2Output/` 下共 **17 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 8 张（图 6 + 7 张单场地对比）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
 
 - `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
 - `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）
@@ -162,6 +164,9 @@ python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检�
 | `0Data/T&L2025/qp_65mm_raw.xlsx`、`qp_100mm_raw.xlsx` | T&L2025 65 mm / 100 mm 双桩径桩端阻力实测 |
 | `0Data/Lehane_1994/Lehane1994.xlsx` | Lehane (1994) **黏土**场地 `qt`、`u2`、`su` 与实测 `qb` |
 | `0Data/2020_zhang/data.xlsx` | Zhang (2020) 桩端阻力算例：`qc` 剖面 + 59 点实测 `qp` |
+| `0Data/Kou2018/Kou2018_Fig10.mat` | Kou (2018) 东南沿海黏土场地：`qc` 剖面（127 点）+ 两试桩实测 `qp` 各 5 点（D = 0.40 m） |
+| `0Data/Bittar2022/Bittar2022_Fig3.mat` | Bittar (2022) UWA 风积砂模型桩：`qc` 剖面（67 点）+ 实测 `qp` 连续记录 55 点（D = 65 mm） |
+| `0Data/Lehane2003/Lehane2003_Fig.mat` | Lehane (2003) Perth 冲积软土：`qc` 剖面（252 点）+ 实测 `qp` 连续记录 102 点（0.35 m 方桩，D = 0.395 m） |
 | `4_literature/begemann/Begemann.xlsx` | Begemann (1969) `fs–qc` 图解数据 |
 | `4_literature/uwa05/UWA-05.xlsx` | UWA-05 砂土 `δf′–d50` 关系数据 |
 ---

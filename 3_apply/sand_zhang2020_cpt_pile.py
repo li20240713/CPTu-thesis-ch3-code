@@ -1,20 +1,18 @@
 """
 3_apply/sand_zhang2020_cpt_pile.py
-Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏感性分析（两张图）。
+Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证。
 
 链条（本文方法 2026-10-23 起）
 -----------------------------
     qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --Prandtl 几何--> χ(z)
     --> a_eff = χ·D/2 --> Boussinesq 核加权平均 q_c,avg --> ×α=0.70 --> qp
 
-图 1  Fig_sand_zhang2020_cpt_pile_phi_inversion.svg（φ′ 反演与基线预测，1×2）
+图  Fig_sand_zhang2020_cpt_pile_phi_inversion.svg（φ′ 反演与基线预测，1×2）
     (a) 实测 qc 剖面（下轴）+ 反演 φ′(z)（上轴）
     (b) η=1、χ 由反演 φ′ 的预测曲线 + 实测 qp 点
 
-图 2  Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg（η 敏感性，1×2）
-    (a) η=1 预测线 + η∈[0.5, 2] 预测包络条带 + 实测 qp 点
-    (b) η = 0.5 / 1.0 / 2.0 三档的均方根误差（左轴，柱）与
-        判定系数（右轴，柱），不画偏差
+（原「η 敏感性」图已于 2026-11-02 删除：η 在该数据集不可辨识，RMSE 随 η 单调下降，
+ 画成敏感性图会被误读为"存在最优 η"；连续扫描结果仍以 CSV 留存。）
 
 三条必须写进论文的假设（详见 methods/prop_phi_cpt.py）
 ----------------------------------------------
@@ -34,8 +32,7 @@ Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证 + η 敏�
 输出
 ----
     图   2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_phi_inversion.svg
-         2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg
-    数据 0Data/generated/validation/Zhang_phi_eta_metrics.csv
+    数据 0Data/generated/validation/Zhang_phi_eta_metrics.csv（η 连续扫描指标，不画图）
 """
 from __future__ import annotations
 
@@ -55,8 +52,7 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 
 OUT_DIR = paths.output("05_工程应用")
-OUT_FIG1 = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")
-OUT_FIG2 = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_eta_sensitivity.svg")
+OUT_FIG = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")
 OUT_CSV = paths.generated("validation", "Zhang_phi_eta_metrics.csv")
 
 D = 0.4                      # 桩径（m），Zhang 数据集
@@ -64,12 +60,17 @@ ALPHA = P.ALPHA_NEN          # 0.70
 GAMMA_PRIMARY = PH.GAMMA_EFF_DRY   # 17.0 kN/m³（主算：水位以上/干燥）
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑宽度（m）
 ETA_1 = 1.0                  # 基线上/下尺度比
-ETA_BAND = (0.5, 2.0)        # 图2(a) 包络条带的 η 范围
-ETA_BARS = [0.5, 1.0, 2.0]   # 图2(b) 柱状图的 η 档位
+ETA_BARS = [0.5, 1.0, 2.0]   # 控制台对照档位
 ETA_SCAN = np.linspace(0.4, 3.0, 27)   # CSV 记录用的连续扫描
 STEP = 0.05
 
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
+
+# 图面配色与线型（2026-11-02 用户指定）
+C_QC = "#2878B5"      # 实测 qc：实线
+C_PHI = "#168C83"     # 反演 φ′：虚线
+C_QP = "#174A7E"      # 预测 qp（qb）：实线
+C_OBS = "#2693A5"     # 实测 qp（qb）：空心圆
 
 
 def metrics(yt, yp):
@@ -102,12 +103,12 @@ def style_profile_axes(ax):
 
 
 def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
-    """图 1：(a) qc + 反演 φ′；(b) η=1 预测 vs 实测。"""
+    """(a) qc + 反演 φ′；(b) η=1 预测 vs 实测。"""
     fig, axs = ps.new_figure(10.0, 5.0, nrows=1, ncols=2)
 
     # ---------------- (a) 实测 qc + 反演 φ′（双 x 轴） ----------------
     ax = axs[0]
-    ax.plot(qc, zq, color="#0288D1", lw=1.5, label=r"实测 $q_c$")
+    ax.plot(qc, zq, "-", color=C_QC, lw=1.5, label=r"实测 $q_c$")
     ax.set_xlim(0, 10)
     ax.set_xlabel(r"锥尖阻力  $q_c$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
@@ -116,7 +117,7 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     ax.set_ylim(14, 0)
 
     ax2 = ax.twiny()
-    ax2.plot(phi, z_phi, "--", color=ps.PALETTE["teal"], lw=1.5,
+    ax2.plot(phi, z_phi, "--", color=C_PHI, lw=1.5,
              label=r"反演 $\varphi'$")
     ax2.set_xlim(20, 45)
     ax2.set_xlabel(r"反演内摩擦角  $\varphi'$  ($^{\circ}$)", fontsize=12,
@@ -139,119 +140,31 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     ax = axs[1]
     zs, qp1 = P.scan_qp(zq, qc, D, alpha=ALPHA, eta=ETA_1, step=STEP,
                         chi_of_z=chi_of_z)
-    ax.plot(qp1, zs, color=ps.PALETTE["navy"], lw=1.8,
+    ax.plot(qp1, zs, "-", color=C_QP, lw=1.8,
             label=r"预测 $q_p$（$\eta=1$）")
-    ax.plot(qm, zm, "o", mfc="none", mec=ps.PALETTE["red"], mew=1.4, ms=5.5,
+    ax.plot(qm, zm, "o", mfc="none", mec=C_OBS, mew=1.4, ms=5.5,
             label=r"实测 $q_p$", zorder=5)
     ax.set_xlim(0, 5.5)
     ax.set_xlabel(r"桩端阻力  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
                   fontname=ps.FONT_CN, labelpad=10)
     style_profile_axes(ax)
-    leg = ax.legend(loc="lower right", frameon=True, prop=FONT_CN)
+    leg = ax.legend(loc="upper right", frameon=True, prop=FONT_CN)
     leg.get_frame().set_linewidth(1.0)
     ps.label_panel(ax, "(b)")
 
     fig.tight_layout()
-    ps.save(fig, OUT_FIG1, bbox=None)
+    ps.save(fig, OUT_FIG, bbox=None)
     plt.close(fig)
 
 
-def fig2_eta_sensitivity(zq, qc, zm, qm, chi_of_z):
-    """图 2：(a) η 包络条带；(b) 三档 η 的 RMSE 与 R² 柱状。"""
-    fig, axs = ps.new_figure(11.0, 4.7, nrows=1, ncols=2)
-
-    # ---------------- (a) η=1 线 + η∈[0.5,2] 包络条带 ----------------
-    ax = axs[0]
-    curves = {}
-    for k in (ETA_1,) + tuple(ETA_BAND):
-        zk, qp_k = P.scan_qp(zq, qc, D, alpha=ALPHA, eta=k, step=STEP,
-                             chi_of_z=chi_of_z)
-        curves[k] = (zk, qp_k)
-    z1, qp1 = curves[ETA_1]
-    lo_e, hi_e = ETA_BAND
-    # 各 η 的扫描网格不同（上侧窗口范围随 η 变化），统一插值到 η=1 的网格；
-    # 超出各自有效范围（含 coverage 过滤的 nan 段）的部分置 nan 留空。
-    zk5, qp5 = curves[lo_e]
-    zk2, qp2 = curves[hi_e]
-    m5, m2 = np.isfinite(qp5), np.isfinite(qp2)
-    band_lo = np.interp(z1, zk5[m5], qp5[m5])
-    band_hi = np.interp(z1, zk2[m2], qp2[m2])
-    valid = ((z1 >= zk5[m5].min()) & (z1 <= zk5[m5].max())
-             & (z1 >= zk2[m2].min()) & (z1 <= zk2[m2].max()))
-    band_lo = np.where(valid, band_lo, np.nan)
-    band_hi = np.where(valid, band_hi, np.nan)
-    band_lo, band_hi = np.fmin(band_lo, band_hi), np.fmax(band_lo, band_hi)
-    z_band = z1
-
-    ax.fill_betweenx(z_band, band_lo, band_hi,
-                     color=ps.PALETTE["teal"], alpha=0.25, lw=0,
-                     label=r"预测范围（$\eta=%.1f\sim%.1f$）" % ETA_BAND)
-    ax.plot(qp1, z1, color=ps.PALETTE["navy"], lw=1.8,
-            label=r"预测 $q_p$（$\eta=1$）")
-    ax.plot(qm, zm, "o", mfc="none", mec=ps.PALETTE["red"], mew=1.4, ms=5.5,
-            label=r"实测 $q_p$", zorder=5)
-    ax.set_xlim(0, 5.5)
-    ax.set_xlabel(r"桩端阻力  $q_p$  ($\mathrm{MPa}$)", fontsize=12,
-                  fontname=ps.FONT_CN, labelpad=10)
-    style_profile_axes(ax)
-    # 与图 1(a) 一致：深度 0–14 m、0 在顶部
-    ax.set_ylim(14, 0)
-    leg = ax.legend(loc="lower right", frameon=True, prop=FONT_CN)
-    leg.get_frame().set_linewidth(1.0)
-    ps.label_panel(ax, "(a)")
-
-    # ---------------- (b) 三档 η 的 RMSE / R² 分组柱状 ----------------
-    rows, rmse_b, r2_b = [], [], []
+def write_eta_scan_csv(zq, qc, zm, qm, chi_of_z):
+    """η 连续扫描指标写 CSV（不画图；η 在本数据集不可辨识，仅留存数值证据）。"""
+    rows = []
     for k in ETA_SCAN:
         mp = metrics(qm, P.predict_qp_profile(zq, qc, zm, D, alpha=ALPHA,
                                               eta=k, chi_of_z=chi_of_z))
         rows.append({"eta": k, "chi_mode": "phi_inverted", **mp})
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
-    for k in ETA_BARS:
-        i = int(np.argmin(np.abs(ETA_SCAN - k)))
-        rmse_b.append(rows[i]["RMSE"])
-        r2_b.append(rows[i]["R2"])
-
-    ax = axs[1]
-    x = np.arange(len(ETA_BARS), dtype=float)
-    w = 0.32
-    b1 = ax.bar(x - w / 2, rmse_b, w, color=ps.PALETTE["navy"],
-                label=r"均方根误差  ($\mathrm{MPa}$)")
-    ax.set_ylim(0, 1.4)
-    ax.set_xlabel(r"上下尺度比  $\eta$", fontsize=12, fontname=ps.FONT_CN,
-                  labelpad=10)
-    ax.set_ylabel(r"均方根误差  ($\mathrm{MPa}$)", fontsize=12,
-                  fontname=ps.FONT_CN, labelpad=10)
-    ps.apply_base_style(ax, invert_y=False, add_tip_label=False)
-    ax.set_xticks(x, [f"{k:g}" for k in ETA_BARS])
-    ax.bar_label(b1, fmt="%.2f", padding=2, fontsize=10,
-                 fontname=ps.FONT_EN)
-
-    ax2 = ax.twinx()
-    b2 = ax2.bar(x + w / 2, r2_b, w, color=ps.PALETTE["teal"],
-                 label="判定系数")
-    ax2.set_ylim(0, 1.0)
-    ax2.set_ylabel("判定系数", fontsize=12, fontname=ps.FONT_CN,
-                   labelpad=10, color=ps.PALETTE["teal"])
-    ax2.tick_params(axis="y", colors=ps.PALETTE["teal"], labelsize=12,
-                    direction="out", width=1.5, length=6)
-    for s in ax2.spines.values():
-        s.set_linewidth(1.5)
-    for lbl in ax2.get_yticklabels():
-        lbl.set_fontname(ps.FONT_EN)
-    ax2.bar_label(b2, fmt="%.2f", padding=2, fontsize=10,
-                  fontname=ps.FONT_EN, color=ps.PALETTE["teal"])
-
-    h = ax.get_legend_handles_labels()
-    h2 = ax2.get_legend_handles_labels()
-    leg = ax.legend(h[0] + h2[0], h[1] + h2[1], loc="upper right",
-                    frameon=True, prop=FONT_CN)
-    leg.get_frame().set_linewidth(1.0)
-    ps.label_panel(ax, "(b)")
-
-    fig.tight_layout()
-    ps.save(fig, OUT_FIG2, bbox=None)
-    plt.close(fig)
 
 
 def main():
@@ -269,7 +182,7 @@ def main():
         zq, qc, smooth_window=SMOOTH_WIN, gamma_eff=GAMMA_PRIMARY)
 
     fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z)
-    fig2_eta_sensitivity(zq, qc, zm, qm, chi_of_z)
+    write_eta_scan_csv(zq, qc, zm, qm, chi_of_z)
 
     # ---------------- 控制台摘要 ----------------
     base = metrics(qm, P.predict_qp_profile(zq, qc, zm, D, alpha=ALPHA,
@@ -288,7 +201,7 @@ def main():
                                               eta=k, chi_of_z=chi_of_z))
         print(f"  η={k:g}    ：RMSE={mp['RMSE']:.3f}  R2={mp['R2']:.3f}")
     print(f"  ⚠ 59 点为同一根桩连续贯入记录（非独立样本），见 docstring")
-    print(f"  保存 → {OUT_FIG1}\n  保存 → {OUT_FIG2}\n  保存 → {OUT_CSV}")
+    print(f"  保存 → {OUT_FIG}\n  保存 → {OUT_CSV}")
 
 
 if __name__ == "__main__":

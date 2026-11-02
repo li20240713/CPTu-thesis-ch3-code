@@ -15,8 +15,11 @@
 
 面板
 ----
-    图 1（1×3，15×4.5）：(a)(b)(c) 三桩，六方法沿深度 qp 预测曲线 + 实测桩端值标注
+    图 1（1×3，8.0×10.0 竖长方形）：(a)(b)(c) 三桩，六方法沿深度 qp 预测曲线
+        + 实测桩端值（红色空心星 + 桩端横虚线 + 右上角数值，仅面板内标注）
         坐标：x 15–40 MPa / 步长 5；y 深度 28–34 m / 步长 2（28 在上、34 在下）
+        三面板共享深度轴（仅最左显示刻度）
+        整张图共享一个图例（图底一行 7 项，含实测点）
     图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×三桩
         坐标：x、y 均 0–40 MPa / 步长 10，等比例（1:1 线呈 45°）
         右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，n=3）
@@ -70,22 +73,29 @@ Y_STEP = 2.0
 ERR_LIM = (0.0, 40.0)      # 图 2 两轴：0–40 MPa，步长 10
 ERR_STEP = 10.0
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
+# 图底一行 7 项共享图例（字号压到 9.5 才能在一行内放下）
+FONT_LEG = FontProperties(family="SimSun", size=9.5, math_fontfamily="stix")
 # inset 柱状图小字号（FontProperties 必须在创建时锁定 math_fontfamily="stix"）
 FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
 FONT_NUM = FontProperties(family="Times New Roman", size=8.0,
                           math_fontfamily="stix")
 PILE_COLORS = {"P02": "#1C4D8D", "P09": "#088395", "P10": "#C0504D"}
 
-# 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker
+# 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker（2026-11-02 冷色调科研配色）
 METHODS = [
-    ("koppejan",  r"$\mathrm{Koppejan}$法",    "#088395", "--",  1.5, "s"),
-    ("lcpc",      r"$\mathrm{LCPC}$法",        "#E8A33D", "-.",  1.5, "^"),
-    ("de_border", r"$\mathrm{de\,Boorder}$法", "#6B4C9A", "--",  1.3, "D"),
-    ("de_beer",   r"$\mathrm{De\,Beer}$法",    "#7f7f7f", ":",   1.5, "v"),
-    ("tl2025",    r"$\mathrm{T&L2025}$法",    "#C0504D", "-.",  1.5, "*"),
-    ("proposed",  "本文方法",                  "#1C4D8D", "-",   1.8, "o"),
+    ("koppejan",  r"$\mathrm{Koppejan}$",    "#2693A5", "--",  1.0, "s"),
+    ("lcpc",      r"$\mathrm{LCPC}$",        "#56A6C8", "-.",  1.0, "^"),
+    ("de_border", r"$\mathrm{de\,Boorder}$", "#756BB1", "--",  1.0, "D"),
+    ("de_beer",   r"$\mathrm{De\,Beer}$",    "#8296AA", ":",   1.0, "v"),
+    ("tl2025",    r"$\mathrm{T&L2025}$",    "#168C83", "-.",  1.2, "*"),
+    ("proposed",  "本文方法",                 "#174A7E", "-",   2.0, "o"),
 ]
 STYLE = {m[0]: m[1:] for m in METHODS}
+OBS_LABEL = r"实测 $q_p$"          # 实测点（空心星，红）
+# 共享图例一行排列顺序（末尾追加实测点）：
+#   Koppejan  LCPC  de Boorder  De Beer  T&L2025  本文方法  实测 q_p
+LEGEND_ORDER = ["koppejan", "lcpc", "de_border", "de_beer", "tl2025",
+                "proposed"]
 # inset 柱状图横轴简写（mathtext 内 \& 非法，用裸 &）
 SHORT_NAME = {
     "koppejan":  r"$\mathrm{Koppejan}$",
@@ -182,7 +192,10 @@ def load_amaliahaven():
 
 # ---------------------------------------------------------------- 图 1
 def plot_profiles(recs):
-    fig, axs = ps.new_figure(15, 4.5, nrows=1, ncols=3)
+    fig, axs = ps.new_figure(8.0, 10.0, nrows=1, ncols=3)
+    # 三面板同一深度轴：只在最左显示深度刻度，其余共享
+    axs[1].sharey(axs[0])
+    axs[2].sharey(axs[0])
     for ax, r in zip(axs, recs):
         p = r["pile"]
         # 六方法沿深度预测曲线
@@ -191,16 +204,18 @@ def plot_profiles(recs):
             m = np.isfinite(qp)
             ax.plot(qp[m], zz[m], ls=ls, color=color, lw=lw, label=label,
                     zorder=3)
-        # 实测桩端值：桩端深度处标一个红点 + 横虚线 + 数值
-        ax.plot([r["measured"]], [r["z_tip"]], "o", mfc="none", mec="red",
-                mew=1.6, ms=8, zorder=6, label=r"实测 $q_p$")
+        # 实测桩端值：桩端深度处标一个红空心星 + 横虚线 + 数值（面板内标注，不进图例）
+        ax.plot([r["measured"]], [r["z_tip"]], marker="*", ls="none",
+                mfc="none", mec="red", mew=1.3, ms=13, zorder=6)
         ax.axhline(r["z_tip"], color="red", lw=0.8, ls="--", alpha=0.5,
                    zorder=2)
-        ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
+        ax.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=10.5,
                       fontname=ps.FONT_CN, labelpad=7)
         if ax is axs[0]:
             ax.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
                           fontname=ps.FONT_CN, labelpad=7)
+        else:
+            ax.tick_params(labelleft=False)
         ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
         # ⚠ 坐标限必须放在 apply_base_style 之后：其内部的 invert_yaxis()
         #    会覆盖先前设置的 ylim。set_ylim(35, 30) 在已反转轴上 = 30 在上。
@@ -208,17 +223,29 @@ def plot_profiles(recs):
         ax.set_xticks(np.arange(X_LIM[0], X_LIM[1] + 1e-9, X_STEP))
         ax.set_ylim(Y_LIM[1], Y_LIM[0])
         ax.set_yticks(np.arange(Y_LIM[0], Y_LIM[1] + 1e-9, Y_STEP))
-        # 实测值标注（右上角）
-        ax.text(0.97, 0.96,
+        # 实测值标注：与 (a)(b)(c) 标号同一行、左对齐排在标号右侧（窄面板防重叠）
+        ax.text(0.33, 0.982,
                 rf"实测 $q_p={r['measured']:.1f}$ $\mathrm{{MPa}}$",
-                transform=ax.transAxes, ha="right", va="top", fontsize=10,
+                transform=ax.transAxes, ha="left", va="top", fontsize=9,
                 color="red", fontproperties=FONT_CN)
-        leg = ax.legend(loc="lower left", frameon=True, prop=FONT_CN,
-                        fontsize=8.5)
-        leg.get_frame().set_linewidth(1.0)
+
+    # ---- 整张图共享一个图例（图底一行 7 项，含实测点）----
+    h0, l0 = axs[0].get_legend_handles_labels()
+    by_label = dict(zip(l0, h0))
+    obs_proxy = plt.Line2D([], [], marker="*", ls="none", mfc="none",
+                           mec="red", mew=1.3, ms=11)
+    handles = [by_label[STYLE[k][0]] for k in LEGEND_ORDER] + [obs_proxy]
+    labels = [STYLE[k][0] for k in LEGEND_ORDER] + [OBS_LABEL]
+    leg = fig.legend(handles, labels, loc="lower center", ncol=7,
+                     bbox_to_anchor=(0.5, 0.004), frameon=True,
+                     prop=FONT_LEG, handlelength=1.9, columnspacing=1.5,
+                     handletextpad=0.6, borderpad=0.5)
+    leg.get_frame().set_linewidth(1.5)
+    leg.get_frame().set_edgecolor("black")
+
     for ax, r, tag in zip(axs, recs, ["(a) P02", "(b) P09", "(c) P10"]):
         ps.label_panel(ax, tag)
-    fig.tight_layout(pad=1.0, w_pad=1.4)
+    fig.tight_layout(pad=0.9, w_pad=0.9, rect=(0, 0.055, 1, 1))
     ps.save(fig, OUT_FIG1, dpi=300, bbox=None)
     print(f"已保存 {OUT_FIG1}")
 
