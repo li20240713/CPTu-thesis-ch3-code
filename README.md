@@ -111,8 +111,8 @@ python 4_literature/begemann/begemann.py                     # 图 2
 python 4_literature/uwa05/uwa05.py                           # 图 3
 python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
-python 1_method/plot_boussinesq_kernel.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
-python 1_method/plot_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
+python 1_method/prop_kernel_shape.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
+python 1_method/prop_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
 python 3_apply/sand_zhang2020_cpt_pile.py                     # 图 6    Zhang φ′ 反演基线预测（η 敏感性图已删）
 
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
@@ -123,7 +123,7 @@ python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检�
 python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）
 ```
 
-`1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py` 为对照核曲线的**中间调试脚本**，`reproduce_bd2018.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 
@@ -143,7 +143,7 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 |---|---|---|
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
-| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_Boussinesq_kernel、Fig_chi_phi |
+| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_prop_kernel_shape、Fig_prop_chi_phi |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（脚本在 `5_parameter_analysis/`） |
 | `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_sand_zhang2020_cpt_pile_phi_inversion；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile |
 
@@ -178,3 +178,9 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 3. **备份**：迭代大改动前保留 `*_backup_YYYYMMDD.py` 副本；确认新版稳定后应删除备份，避免与正式脚本混淆。
 4. **输出不入库**：`2Output/`、`__pycache__/`、`.idea/` 已在 `.gitignore` 中排除，图件可由脚本随时重新生成。
 5. **绘图风格**：字体、刻度、线宽、图例位置全部由 `methods/plot_style.py` 接管，脚本内不做个性化设置。
+6. **命名**：每个目录一套固定规则，新增文件照办——
+   - `methods/`：本文方案组件统一 `prop_` 前缀（`prop_prandtl` / `prop_kernel` / `prop_phi_cpt`），文献方法用 `bd2018` / `tl2025` / `begemann`；不与 `3_apply` 的土性前缀混用。
+   - `3_apply/`：`<土性>_<来源>_cpt[_pile]`（砂土 `sand` / 黏土 `clay` / 无记录 `other`；无桩端数据省略 `_pile`）。
+   - `5_parameter_analysis/`：同上命名，但只放**无桩端**的锥尺度验证。
+   - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
+   - **正式编号图件名 = `Fig_` + 脚本名**；`2Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。

@@ -43,7 +43,7 @@
 
 ---
 
-## 1. 图件编号总表（当前 6 张，另有图 5b `Fig_chi_phi`）
+## 1. 图件编号总表（当前 6 张，另有图 5b `Fig_prop_chi_phi`）
 
 | 图 | 文件 | 输出目录 | 代码 | 功能 |
 |---|---|---|---|---|
@@ -51,14 +51,14 @@
 | 图 2 | `Fig02_Begemann_fs-qc.svg` | `01_文献分类/begemann` | `4_literature/begemann/begemann.py` | Begemann (1969) fs–qc 图解法 + 折减系数 |
 | 图 3 | `Fig03_UWA05_interface_friction.svg` | `01_文献分类/uwa05` | `4_literature/uwa05/uwa05.py` | UWA-05 砂土临界摩擦角 δf′–d50 关系 |
 | 图 4 | `Fig04_Hammer_sensing_developing_distance.svg` | `01_文献分类/hammer_2022` | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | Hammer (2022) 感知/发展距离示意 |
-| 图 5 | `Fig_Boussinesq_kernel.svg` | `02_本文卷积核` | `1_method/plot_boussinesq_kernel.py` | 本文核形状：(a) χ 尺度 (b) η 非对称 |
+| 图 5 | `Fig_prop_kernel_shape.svg` | `02_本文卷积核` | `1_method/prop_kernel_shape.py` | 本文核形状：(a) χ 尺度 (b) η 非对称 |
 | 图 6 | `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg` | `05_工程应用` | `3_apply/sand_zhang2020_cpt_pile.py` | Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测 |
 
 > 原「图 7 · η 敏感性」已于 2026-11-02 删除（图与代码一并移除，见图 6 说明）。
 
 不计入正式编号的中间底稿（`2Output/00_卷积方法/`）：
-`1_Fig_BD2018_engineering_kernel.svg`、`2_Fig_BD2018_reproduction.svg`（`1_method/plot_bd2018_kernel.py`、`reproduce_bd2018.py`）、
-`Comparison_Kernel.svg`（`1_method/plot_tl2025_kernel.py`）。这些是 B&D2018 / T&L2025 对照核的调试曲线，属对照基准，不是本文方法。
+`1_Fig_BD2018_engineering_kernel.svg`、`2_Fig_BD2018_reproduction.svg`（`1_method/bd2018_kernel_shape.py`、`bd2018_fig5_reproduction.py`）、
+`Comparison_Kernel.svg`（`1_method/tl2025_vs_bd2018_kernel.py`）。这些是 B&D2018 / T&L2025 对照核的调试曲线，属对照基准，不是本文方法。
 
 ---
 
@@ -129,10 +129,10 @@
 | `4_literature/begemann/begemann.py` | 图 2 |
 | `4_literature/uwa05/uwa05.py` | 图 3 |
 | `4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py` | 图 4 |
-| `1_method/plot_boussinesq_kernel.py` | 图 5 |
+| `1_method/prop_kernel_shape.py` | 图 5 |
 | `3_apply/sand_zhang2020_cpt_pile.py` | 图 6 + `Zhang_phi_eta_metrics.csv`（η 扫描数值，不画图） |
 | `3_apply/other_tl2025_cpt_pile.py`、`clay_lehane1994_cpt_pile.py`、`sand_amaliahaven_cpt_pile.py`、`clay_kou2018_cpt_pile.py`、`sand_bittar2022_cpt_pile.py`、`clay_lehane2003_cpt_pile.py` | `05_工程应用/` 单场地对比（暂未编正式图号） |
-| `1_method/plot_bd2018_kernel.py`、`plot_tl2025_kernel.py`、`reproduce_bd2018.py` | `00_卷积方法/` 中间底稿 |
+| `1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py`、`bd2018_fig5_reproduction.py` | `00_卷积方法/` 中间底稿 |
 
 核心算法库（非单独成图）：`methods/prop_kernel.py`（本文核与预测）、`methods/utils.py`（`get_weights` 多方法分发）、
 `methods/{bd2018,tl2025,begemann}.py`（对照滤波）、`methods/{koppejan,lcpc,de_border,de_beer}.py`（传统桩端平均技术）、
@@ -149,7 +149,7 @@
 
 已落地（2026-10-22 补）：
 
-- **χ(φ) 关系图** `Fig_chi_phi.svg`（`1_method/plot_chi_phi.py`）：χ = d_d(φ)/d_d(30°)，
+- **χ(φ) 关系图** `Fig_prop_chi_phi.svg`（`1_method/prop_chi_phi.py`）：χ = d_d(φ)/d_d(30°)，
   几何单一真相源 `methods/prop_prandtl.py`。原硬编码四点表因重复计入楔形深 h 已废弃，
   **图中不再画其对照线**（2026-10-22 删）；变量字母一律斜体（mathtext，中文走 SimSun）。
   (b) 2026-10-23 改版：不再画横向延伸 L/D（核只沿深度加权，横向尺寸与 1D 卷积无关），
@@ -215,7 +215,7 @@
 **可留用的文字结论（两条）**：
 
 1. 本文核的窗口总跨度为 `d_s + d_d = 1.585(1+η)D`，η = 1 时 **3.17 D**；且 ξ_max 处**硬截断**，
-   权重由 `w(ξ_max) = 0.133` 直接跳为 0——在 `Fig_Boussinesq_kernel` 上可直接看到这个台阶。
+   权重由 `w(ξ_max) = 0.133` 直接跳为 0——在 `Fig_prop_kernel_shape` 上可直接看到这个台阶。
    这是核的已知物理缺陷（真实影响区应缓变衰退），论文"局限性"节应主动声明。
 2. 线性核（本文）的硬层与软层 R 严格相等（CSV 自洽校验通过）；B&D2018 因 ρ 的非线性，
    软层响应反而更强（H/D = 1 时 0.337 vs 0.174）——说明**非线性核不满足叠加性**，
@@ -253,12 +253,46 @@ Kim 2016 三组），统计 φ′ 越界比例。
    Kim 序列），唯一独有内容只有 Lee 的两格——不值得为两格单独出一张图。
 
 > 关联：`6_method_analysis/thin_layer_sensing_developing_distance.md` §3.2（Hammer 距离唯一真相源）；
-> `Fig_chi_phi.svg`（χ(φ) 与上下作用范围）、`Fig_sand_kim2016_cpt.svg`（Kim 的 χ(z)）。
+> `Fig_prop_chi_phi.svg`（χ(φ) 与上下作用范围）、`Fig_sand_kim2016_cpt.svg`（Kim 的 χ(z)）。
 
 ---
 
 ## 7. 变更记录
 
+- **2026-11-03（`Fig_sand_bittar2022_cpt_pile` 版式同步）**：按 Lehane2003 定稿版式改造——
+  (a) 只画实测 qc（浅蓝 `#5B9BD5` 实线 lw=1，0–8 MPa 步长 2）+ 上轴反演 φ′（青绿
+  `#168C83` 虚线，30–42° 步长 3，数据 34.6–40.0°），图例两项；删去原「实测 qp 深度
+  区间参考线」；(b) 六方法换深海军蓝系配色线型（同 Lehane2003 表），试验数据改
+  空心圆无连线，0–8 MPa 步长 2，图例单框 7 项右上角。布局同款（top=0.915 /
+  bottom=0.110）。指标与方法口径不变（重跑逐项一致）：本文 −25.2%，LCPC −6.3% 最稳。
+
+- **2026-11-03（`Fig_clay_lehane2003_cpt_pile` 版式重做）**：当天先试 12×10 / 2×2 四图
+  （(a) qc+qp 双 x 轴、(b) 六方法、(c) 相对误差剖面、(d) 方法×深度误差热力图），
+  经用户审定后**改回 1×2 双子图**（12×6 in；面板布局在参考位置 top=0.89 / bottom=0.085
+  基础上**整体上移约 0.025**，即 top=0.915 / bottom=0.110，上下留白 0.023 / 0.012 in）
+  并删去 (c)(d)。最终版式：
+  (a) **双 x 轴**——下轴实测 qc（浅蓝 `#5B9BD5` 实线 lw=1，0–15 MPa 步长 3）+
+  上轴反演 φ′（青绿 `#168C83` 虚线 lw=1.3，25–42° 刻度 5，曲线来自
+  `chi_interpolator` 的 φ 剖面、经 0.30 m 深度窗平滑），图例两项「实测 qc / 反演 φ′」；
+  (b) 六方法配色线型换为用户指定的深海军蓝系（De Beer 长虚线、T&L2025 短点划线用
+  自定义 dash），试验数据空心圆无连线，0–10 MPa 步长 2，图例 (b) 内单框 7 项
+  （黑框 1.5，右上角）。⚠ 双 x 轴必须用 `twiny()`（共享深度轴）：`twinx()` 共享 x，
+  会把下轴 qc 的 0–15 压成上轴范围、qc 曲线整个跑出视野——上一版 2×2 的 qp 上轴
+  即有此隐性 bug。指标与方法口径不变（重跑逐项一致）：本文 +49.9%，
+  Koppejan −2.5% / LCPC +1.9% 最稳。
+
+- **2026-11-03（`1_method/` 脚本与图件统一改名）**：确立本目录命名规则
+  `<方法归属>_<主题>.py`，去掉无信息量的 `plot_` / `reproduce_` 动词前缀；
+  正式编号图件名同步为 `Fig_` + 脚本名。改名清单：`plot_boussinesq_kernel.py` →
+  `prop_kernel_shape.py`（图 5，图件 `Fig_Boussinesq_kernel` → `Fig_prop_kernel_shape`）、
+  `plot_chi_phi.py` → `prop_chi_phi.py`（图 5b，图件 `Fig_chi_phi` → `Fig_prop_chi_phi`）、
+  `plot_bd2018_kernel.py` → `bd2018_kernel_shape.py`、`plot_tl2025_kernel.py` →
+  `tl2025_vs_bd2018_kernel.py`、`reproduce_bd2018.py` → `bd2018_fig5_reproduction.py`
+  （后三者输出 `00_卷积方法/` 底稿，图件名不变）。**图号 5 / 5b 不变**，
+  五个脚本重跑后图件内容与改名前逐项一致（SVG 仅 `<dc:date>` 渲染时间戳不同）；
+  `prop_kernel_shape.py` 的输出路径顺手由硬编码改为 `paths.output()`。
+  至此全库三层命名闭环：`methods/` 看方法归属（`prop_`）、`3_apply/` 与
+  `5_parameter_analysis/` 看场地数据（土性_来源）、`1_method/` 看方法归属 + 主题。
 - **2026-11-02（迁移 Bittar2022 / Lehane2003）**：按 Kou2018 同一逻辑迁入正式目录——
   数据 `0Data/Bittar2022/Bittar2022_Fig3.mat`、`0Data/Lehane2003/Lehane2003_Fig.mat`
   （各配 README，来源为 `0Data/otherdata/2026_CEM_CPT_Pile/` 他人 JGGE 投稿配套材料）；
@@ -322,5 +356,5 @@ Kim 2016 三组），统计 φ′ 越界比例。
   `Fig15~Fig21`（旧口径工程应用）。对应脚本 11 个一并移出，存档 `.workbuddy/trash_20261022_legacy/`。
 - **2026-10-22（晚）**：① 脚本生成的数据文件统一迁入 `0Data/generated/<主题>/`
   （method_geometry / validation / application，经 `paths.generated()`，与来源数据分开）；
-  ② `Fig_chi_phi.svg` 版式修订：变量字母改斜体、删除旧四点表对照线、
+  ② `Fig_chi_phi.svg`（今 `Fig_prop_chi_phi`）版式修订：变量字母改斜体、删除旧四点表对照线、
   图例/公式避让面板标号 (a)(b)。

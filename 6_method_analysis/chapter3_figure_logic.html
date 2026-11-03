@@ -430,7 +430,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td class="center">图 2</td><td><span class="mono">Fig02_Begemann_fs-qc.svg</span></td><td>01_文献分类/begemann</td><td><span class="mono">4_literature/begemann/begemann.py</span></td><td>Begemann (1969) fs–qc 图解法 + 折减系数</td></tr>
   <tr><td class="center">图 3</td><td><span class="mono">Fig03_UWA05_interface_friction.svg</span></td><td>01_文献分类/uwa05</td><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>UWA-05 砂土临界摩擦角 δf′–d50 关系</td></tr>
   <tr><td class="center">图 4</td><td><span class="mono">Fig04_Hammer_sensing_developing_distance.svg</span></td><td>01_文献分类/hammer_2022</td><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>Hammer (2022) 感知/发展距离示意</td></tr>
-  <tr><td class="center">图 5</td><td><span class="mono">Fig_Boussinesq_kernel.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
+  <tr><td class="center">图 5</td><td><span class="mono">Fig_prop_kernel_shape.svg</span></td><td>02_本文卷积核</td><td><span class="mono">1_method/prop_kernel_shape.py</span></td><td>本文核形状：(a) χ 尺度 (b) η 非对称</td></tr>
   <tr><td class="center">图 6</td><td><span class="mono">Fig_sand_zhang2020_cpt_pile_phi_inversion.svg</span></td><td>05_工程应用</td><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>Zhang (2020)：(a) 实测 qc + 反演 φ′（双 x 轴）(b) η=1 基线预测 vs 实测</td></tr>
 </table>
 
@@ -499,7 +499,7 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
 </div>
 
 <div class="card">
-  <div class="head"><span class="fig-no" style="background:var(--navy-2)">图 5</span><span class="fig-title">本文卷积核形状</span><span class="fig-tag">1_method/plot_boussinesq_kernel.py</span></div>
+  <div class="head"><span class="fig-no" style="background:var(--navy-2)">图 5</span><span class="fig-title">本文卷积核形状</span><span class="fig-tag">1_method/prop_kernel_shape.py</span></div>
   <div class="body">
     <p class="kv"><span class="k">功能</span><span class="v">(a) χ=0.85/1.00/1.48 的尺度效应；(b) η=0.5/1.0/2.0 的上下非对称。</span></p>
     <p class="kv"><span class="k">读数</span><span class="v">χ=1、D=0.4 m 时 <span class="mono">a_eff = 0.200 m</span>，窗口 ±0.840 m（±2.10 D），半高宽 0.652 D，等效半宽 0.940 D。</span></p>
@@ -539,9 +539,9 @@ $$z_{\mathrm{tip}}-d_{s}\ \le\ z\ \le\ z_{\mathrm{tip}}+d_{d}$$
   <tr><td><span class="mono">4_literature/begemann/begemann.py</span></td><td>图 2</td></tr>
   <tr><td><span class="mono">4_literature/uwa05/uwa05.py</span></td><td>图 3</td></tr>
   <tr><td><span class="mono">4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py</span></td><td>图 4</td></tr>
-  <tr><td><span class="mono">1_method/plot_boussinesq_kernel.py</span></td><td>图 5</td></tr>
+  <tr><td><span class="mono">1_method/prop_kernel_shape.py</span></td><td>图 5</td></tr>
   <tr><td><span class="mono">3_apply/sand_zhang2020_cpt_pile.py</span></td><td>图 6 + <span class="mono">Zhang_phi_eta_metrics.csv</span>（η 扫描数值，不画图）</td></tr>
-  <tr><td><span class="mono">1_method/plot_bd2018_kernel.py</span>、<span class="mono">plot_tl2025_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
+  <tr><td><span class="mono">1_method/bd2018_kernel_shape.py</span>、<span class="mono">tl2025_vs_bd2018_kernel.py</span>、<span class="mono">bd2018_fig5_reproduction.py</span></td><td><span class="mono">00_卷积方法/</span> 中间底稿</td></tr>
 </table>
 
 <p>核心算法库（非单独成图）：<span class="mono">methods/prop_kernel.py</span>（本文核与预测）、<span class="mono">methods/utils.py</span>（<span class="mono">get_weights</span> 多方法分发）、
@@ -593,7 +593,7 @@ H/D = 0.25–4 的锐界面矩形层（×2 硬 / ×0.5 软，加性常幅值）�
 <p class="kv"><span class="k">可留用</span><span class="v">① 本文核窗口总跨度
 <span class="mono">d_s + d_d = 1.585(1+η)D</span>，η = 1 时 <b>3.17 D</b>；ξ<sub>max</sub> 处<b>硬截断</b>，
 权重由 <span class="mono">w(ξ_max) = 0.133</span> 直接跳为 0——在
-<span class="mono">Fig_Boussinesq_kernel</span> 上可见该台阶，属已知物理缺陷，须在"局限性"节声明。</span></p>
+<span class="mono">Fig_prop_kernel_shape</span> 上可见该台阶，属已知物理缺陷，须在"局限性"节声明。</span></p>
 <p class="kv"><span class="k">可留用</span><span class="v">② 线性核（本文）硬/软层 R 严格相等（自洽校验通过）；
 B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0.174）→ <b>非线性核不满足叠加性</b>，
 可作"为何本文取线性弹性权重"的旁证。</span></p>
@@ -628,6 +628,42 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
 </div>
 
 <div class="callout">
+  <b>变更记录 · 2026-11-03（<span class="mono">Fig_sand_bittar2022_cpt_pile</span> 版式同步）</b>：
+  按 Lehane2003 定稿版式改造——(a) 只画实测 qc（浅蓝实线 lw=1，0–8 MPa 步长 2）+ 上轴反演 φ′
+  （青绿虚线，30–42° 步长 3），图例两项，删去「实测 qp 深度区间参考线」；(b) 六方法换深海军蓝系
+  配色线型，试验数据改空心圆无连线，0–8 MPa 步长 2，图例单框 7 项。布局同款（top=0.915 /
+  bottom=0.110）。指标与方法口径不变（重跑逐项一致）：本文 −25.2%，LCPC −6.3% 最稳。
+</div>
+
+<div class="callout">
+  <b>变更记录 · 2026-11-03（<span class="mono">Fig_clay_lehane2003_cpt_pile</span> 版式重做）</b>：
+  当天先试 12×10 / 2×2 四图，经用户审定后<b>改回 1×2 双子图</b>（12×6 in，面板布局在参考位置
+  基础上整体上移约 0.025）并删去残差剖面与误差热力图。
+  最终版式：(a) <b>双 x 轴</b>——下轴实测 qc（浅蓝实线 lw=1，0–15 MPa 步长 3）+ 上轴反演 φ′
+  （青绿虚线，25–42° 刻度 5，来自 <span class="mono">chi_interpolator</span> 的 φ 剖面），
+  图例两项；(b) 六方法深海军蓝系配色线型（De Beer 长虚线、T&amp;L2025 短点划线自定义 dash），
+  试验数据空心圆无连线，0–10 MPa 步长 2，图例 (b) 内单框 7 项（黑框 1.5）。
+  ⚠ 双 x 轴必须用 <span class="mono">twiny()</span>：<span class="mono">twinx()</span> 共享 x，
+  会把下轴范围压成上轴、qc 曲线跑出视野。指标与方法口径不变（重跑逐项一致）。
+</div>
+
+<div class="callout">
+  <b>变更记录 · 2026-11-03（<span class="mono">1_method/</span> 脚本与图件统一改名）</b>：
+  确立本目录命名规则 <span class="mono">&lt;方法归属&gt;_&lt;主题&gt;.py</span>，去掉无信息量的
+  <span class="mono">plot_</span> / <span class="mono">reproduce_</span> 动词前缀；正式编号图件名同步为
+  <span class="mono">Fig_</span> + 脚本名。改名清单：<span class="mono">plot_boussinesq_kernel.py</span> →
+  <span class="mono">prop_kernel_shape.py</span>（图 5，图件 → <span class="mono">Fig_prop_kernel_shape</span>）、
+  <span class="mono">plot_chi_phi.py</span> → <span class="mono">prop_chi_phi.py</span>（图 5b，图件 →
+  <span class="mono">Fig_prop_chi_phi</span>）、<span class="mono">plot_bd2018_kernel.py</span> →
+  <span class="mono">bd2018_kernel_shape.py</span>、<span class="mono">plot_tl2025_kernel.py</span> →
+  <span class="mono">tl2025_vs_bd2018_kernel.py</span>、<span class="mono">reproduce_bd2018.py</span> →
+  <span class="mono">bd2018_fig5_reproduction.py</span>（后三者输出 <span class="mono">00_卷积方法/</span>
+  底稿，图件名不变）。<b>图号 5 / 5b 不变</b>，五脚本重跑后图件内容与改名前一致（SVG 仅
+  <span class="mono">&lt;dc:date&gt;</span> 时间戳不同）；<span class="mono">prop_kernel_shape.py</span>
+  的输出路径顺手由硬编码改为 <span class="mono">paths.output()</span>。至此全库三层命名闭环：
+  <span class="mono">methods/</span> 看方法归属（<span class="mono">prop_</span>）、
+  <span class="mono">3_apply/</span> 与 <span class="mono">5_parameter_analysis/</span> 看场地数据
+  （土性_来源）、<span class="mono">1_method/</span> 看方法归属 + 主题。<br>
   <b>变更记录 · 2026-11-02（迁移 Bittar2022 / Lehane2003）</b>：按 Kou2018 同一逻辑迁入正式目录——
   数据 <span class="mono">0Data/Bittar2022/Bittar2022_Fig3.mat</span>、<span class="mono">0Data/Lehane2003/Lehane2003_Fig.mat</span>
   （各配 README，来源为 <span class="mono">0Data/otherdata/2026_CEM_CPT_Pile/</span> 他人 JGGE 投稿配套材料）；
@@ -687,7 +723,7 @@ B&amp;D2018 因 ρ 非线性，软层响应反而更强（H/D = 1 时 0.337 vs 0
   <span class="mono">Fig15~Fig21</span>（旧口径工程应用）；对应脚本 11 个一并移出，存档 <span class="mono">.workbuddy/trash_20261022_legacy/</span>。<br>
   <b>同日晚</b>：① 脚本生成的数据文件统一迁入 <span class="mono">0Data/generated/&lt;主题&gt;/</span>
   （method_geometry / validation / application，经 <span class="mono">paths.generated()</span>）；
-  ② <span class="mono">Fig_chi_phi.svg</span> 版式修订：变量字母改斜体、删除旧四点表对照线、图例避让面板标号。
+  ② <span class="mono">Fig_chi_phi.svg</span>（今 <span class="mono">Fig_prop_chi_phi</span>）版式修订：变量字母改斜体、删除旧四点表对照线、图例避让面板标号。
   ③ (b) 改版：删除横向延伸 L/D（核只沿深度加权），改画上/下作用范围（纵轴距桩端距离，
   向下为正；上侧 <span class="mono">η·d_d</span> 为待标定示意带 η∈[0.5,1.5]；<b>2026-10-26 起该带改称"敏感性示意带"，η 固定取 1</b>）。
   ④ 接入 CPT 反演 φ′（<span class="mono">methods/prop_phi_cpt.py</span>，Kulhawy–Mayne 1990）；原

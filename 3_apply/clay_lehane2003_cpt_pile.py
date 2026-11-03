@@ -41,9 +41,10 @@
 输出
 ----
     图   2Output/05_工程应用/Fig_clay_lehane2003_cpt_pile.svg（12×6 双子图）
-         (a) 实测 qc–深度剖面（灰线）+ 桩端记录深度区间参考线（点线）
-         (b) 六方法 qp 预测曲线 + 实测 qp 剖面（黑空心圆 + 细线）
-         图例为黑色方框（线宽 1.5）：左「试验数据」，右「预测方法」+「试验数据」
+         (a) 实测 qc（下 x 轴，浅蓝实线 lw=1，0–15 MPa 步长 3）
+             + 反演 φ′（上 x 轴，青绿虚线，25–42° 步长 5）；图例 2 项
+         (b) 六方法 qp 预测曲线 + 试验数据空心圆（无连线），0–10 MPa 步长 2
+         两图共用 15–35 m 深度轴；图例黑框线宽 1.5
     数据 0Data/generated/validation/clay_lehane2003_metrics.csv
 """
 from __future__ import annotations
@@ -80,24 +81,33 @@ ALPHA_TL2025 = 0.70
 Z_RANGE = (14.9, 35.1)         # 实测 qp 15.04–35.04 m，两端各留少量余量
 STEP = 0.02
 
-# 图面规格（与 clay_kou2018_cpt_pile.py 保持一致）
+# 图面规格（12×6 双子图，两图共用 15–35 m 深度轴）
 FIG_SIZE = (12, 6)             # 画布尺寸（英寸）
 Z_LIM = (15.0, 35.0)           # 深度轴范围（浅在上）
 Z_TICK = 5.0                   # 深度刻度间隔
 LEG_FRAME_LW = 1.5             # 图例框线宽
 LEG_FRAME_EC = "black"         # 图例框颜色
 
-FONT_CN = FontProperties(family="SimSun", size=10.5, math_fontfamily="stix")
-FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
+FONT_CN = FontProperties(family="SimSun", size=10.0, math_fontfamily="stix")
+FONT_LEG = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
 
-# 六方法配色（与 clay_kou2018_cpt_pile.py 保持一致）
+C_QC = "#5B9BD5"               # 实测 qc：浅蓝实线
+C_PHI = "#168C83"              # 反演 φ′：青绿虚线（与 Zhang2020 图 φ′ 同色）
+C_OBS = "black"                # 实测 qp：空心圆
+
+QC_LIM = (0.0, 15.0)           # (a) 下 x 轴 qc 范围，刻度步长 3
+PHI_LIM = (25.0, 42.0)         # (a) 上 x 轴 φ′ 范围（数据 26.5–39.6°），刻度 5
+QP_LIM = (0.0, 10.0)           # (b) x 轴 qp 范围，刻度步长 2
+
+# 六方法：配色 / 线型 / 线宽（2026-11-03 用户指定，深海军蓝冷色系）
+# 长虚线、短点划线用 matplotlib 自定义 dash，与标准 '--' / '-.' 明确区分
 METHODS = [
-    ("proposed",  "本文方法",                  "#174A7E", "-",  1.8),
-    ("koppejan",  r"$\mathrm{Koppejan}$",      "#6BAED6", "--", 1.4),
-    ("lcpc",      r"$\mathrm{LCPC}$",          "#E69F00", "-.", 1.4),
-    ("de_border", r"$\mathrm{de\,Boorder}$",   "#9B85B5", "--", 1.3),
-    ("de_beer",   r"$\mathrm{De\,Beer}$",      "#999999", ":",  1.5),
-    ("tl2025",    r"$\mathrm{T&L2025}$",       "#C65B5B", "-.", 1.4),
+    ("proposed",  "本文方法",                  "#163A5F", "-",                1.8),
+    ("koppejan",  r"$\mathrm{Koppejan}$",      "#3977A8", "--",               1.3),
+    ("lcpc",      r"$\mathrm{LCPC}$",          "#159A9C", "-.",               1.3),
+    ("de_border", r"$\mathrm{de\,Boorder}$",   "#8174B5", ":",                1.3),
+    ("de_beer",   r"$\mathrm{De\,Beer}$",      "#7295B5", (0, (8, 3)),        1.3),
+    ("tl2025",    r"$\mathrm{T&L2025}$",       "#526D82", (0, (4, 1, 1, 1)),  1.3),
 ]
 
 
@@ -135,7 +145,7 @@ def load_lehane2003():
 
 # ------------------------------------------------------------- 预测
 def curves_all(zg, qg, sv):
-    """六方法 + 本文 χ(z) 的 qp(z) 曲线。返回 {key: (z, qp)} 与 χ 插值函数。"""
+    """六方法 + 本文 χ(z) 的 qp(z) 曲线。返回 {key: (z, qp)}、χ 插值函数、φ′ 剖面。"""
     out = {}
 
     zz, qp = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
@@ -158,11 +168,11 @@ def curves_all(zg, qg, sv):
     out["tl2025"] = (zz, ALPHA_TL2025 * qa)
 
     # 本文 χ(z)：φ′(z) 由 qc 反演，χ 取桩端所在深度处的值（层内为常数）
-    f_chi, _ = PH.chi_interpolator(zg, qg, smooth_window=0.30, sigma_v=sv)
+    f_chi, phi_info = PH.chi_interpolator(zg, qg, smooth_window=0.30, sigma_v=sv)
     zz, qp2 = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, eta=1.0,
                         z_range=Z_RANGE, step=STEP, chi_of_z=f_chi)
     out["proposed_chi"] = (zz, qp2)
-    return out, f_chi
+    return out, f_chi, phi_info
 
 
 def stat(pred, obs):
@@ -184,85 +194,87 @@ def stat(pred, obs):
 
 # ----------------------------------------------------------------- 图
 def plot_profiles(rec):
-    """双子图 12×6：(a) 实测 qc–深度剖面，(b) 六方法 qp 曲线 + 实测 qp 剖面。
+    """12×6 双子图，两图共用 15–35 m 深度轴（浅在上）。
 
-    图例分两块：左图「试验数据（qc 剖面 / 实测 qp 深度区间）」，右图「预测方法」+「试验数据」。
+    (a) 实测 qc–深度剖面（浅蓝实线 lw=1）：只画 qc，不叠 qp、无参考线、无图例；
+    (b) 六方法 qp 预测曲线 + 试验数据空心圆（无连线），图例单框 7 项。
     """
-    z, qc, curves, obs = rec["z"], rec["qc"], rec["curves"], rec["obs"]
-    obs_z = rec["obs_z"]
+    z, qc = rec["z"], rec["qc"]
+    curves, obs = rec["curves"], rec["obs"]
+    obs_qp = rec["obs_qp"]
 
     fig, (ax_qc, ax_qp) = ps.new_figure(*FIG_SIZE, nrows=1, ncols=2)
-    fig.subplots_adjust(wspace=0.08)
+    # 画布 12×6 in；面板在参考布局（top=0.89 / bottom=0.085）基础上整体上移，
+    # 上移后实测底部 x 轴标签超出画布下沿 0.018 in，故再让 0.005 in：
+    # top=0.915 / bottom=0.110（上下余量 0.023 / 0.012 in，均不裁切）
+    fig.subplots_adjust(left=0.075, right=0.975, top=0.915, bottom=0.11,
+                        wspace=0.10)
 
-    # 两图共用的实测 qp 深度区间端线（点线），把左右两栏对起来
     for ax in (ax_qc, ax_qp):
-        for z0 in (obs_z.min(), obs_z.max()):
-            ax.axhline(z0, color="0.45", ls=":", lw=0.8, zorder=1)
         ax.set_ylim(Z_LIM[1], Z_LIM[0])
         ax.set_yticks(np.arange(Z_LIM[0], Z_LIM[1] + 1e-9, Z_TICK))
 
-    # ---- (a) qc 剖面 ----
-    ax_qc.plot(qc, z, "-", color="0.55", lw=1.0, zorder=2,
+    # ---- (a) 实测 qc（下轴）+ 反演 φ′（上轴） ----
+    ax_qc.plot(qc, z, "-", color=C_QC, lw=1.0, zorder=2,
                label=r"实测 $q_c$")
-    ax_qc.plot([], [], ls=":", color="0.45", lw=0.8, label="实测 $q_p$ 深度区间")
+    ax_qc.set_xlim(*QC_LIM)
+    ax_qc.set_xticks(np.arange(QC_LIM[0], QC_LIM[1] + 1e-9, 3.0))
     ax_qc.set_xlabel(r"$q_c$ ($\mathrm{MPa}$)", fontsize=11,
                      fontname=ps.FONT_CN, labelpad=7)
     ax_qc.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
                      fontname=ps.FONT_CN, labelpad=7)
-    ps.apply_base_style(ax_qc, invert_y=False, add_tip_label=False)
-    ps.label_panel(ax_qc, "(a)")
-    m = (z >= Z_LIM[0]) & (z <= Z_LIM[1])
-    ax_qc.set_xlim(0, float(np.nanmax(qc[m])) * 1.10)
-    ax_qc.set_xticks(np.arange(0, np.nanmax(qc[m]) * 1.10, 2.0))
 
-    # ---- (b) 六方法 qp ----
+    z_phi, phi = rec["phi_z"], rec["phi"]
+    # 共享深度轴、独立 x 轴必须用 twiny()：twinx() 共享 x，会把 qc 轴压成 φ 范围
+    ax_phi = ax_qc.twiny()
+    mz = (z_phi >= Z_LIM[0]) & (z_phi <= Z_LIM[1])
+    ax_phi.plot(phi[mz], z_phi[mz], "--", color=C_PHI, lw=1.3, zorder=3,
+                label=r"反演 $\varphi'$")
+    ax_phi.set_xlim(*PHI_LIM)
+    ax_phi.set_xticks(np.arange(PHI_LIM[0], PHI_LIM[1] + 1e-9, 5.0))
+    ax_phi.xaxis.tick_top()
+    ax_phi.xaxis.set_label_position("top")
+    ax_phi.set_xlabel(r"$\varphi'$ ($^{\circ}$)", fontsize=11,
+                      fontname=ps.FONT_CN, labelpad=8)
+    ax_phi.tick_params(axis="x", labelsize=12, pad=5)
+
+    # ---- (b) 六方法 qp 预测 + 试验数据 ----
     for key, lab, col, ls, lw in METHODS:
         zz, qp = curves[key]
         mm = np.isfinite(qp)
         ax_qp.plot(qp[mm], zz[mm], ls=ls, color=col, lw=lw, label=lab, zorder=3)
     for zo, qo, lab in obs:
-        ax_qp.plot(qo, zo, "-", color="black", lw=0.8, marker="o", mfc="none",
-                   mec="black", mew=0.9, ms=3.2, zorder=5, label=lab)
+        ax_qp.plot(qo, zo, linestyle="None", marker="o", mfc="none",
+                   mec=C_OBS, mew=1.0, ms=3.6, zorder=5, label=lab)
     ax_qp.set_xlabel(r"桩端阻力 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
                      fontname=ps.FONT_CN, labelpad=7)
-    ps.apply_base_style(ax_qp, invert_y=False, add_tip_label=False)
-    ps.label_panel(ax_qp, "(b)")
+    ax_qp.set_xlim(*QP_LIM)
+    ax_qp.set_xticks(np.arange(QP_LIM[0], QP_LIM[1] + 1e-9, 2.0))
+
+    # ---- 统一风格 / 面板标号 ----
+    for ax in (ax_qc, ax_qp):
+        ps.apply_base_style(ax, invert_y=False, add_tip_label=False)
+    for sp in ax_phi.spines.values():
+        sp.set_linewidth(1.5)
     ax_qp.tick_params(labelleft=False)
+    ps.label_panel(ax_qc, "(a)")
+    ps.label_panel(ax_qp, "(b)")
 
-    vals = [rec["obs_qp"]]
-    for key, *_ in METHODS:
-        zz, qp = curves[key]
-        mm = (zz >= Z_LIM[0]) & (zz <= Z_LIM[1]) & np.isfinite(qp)
-        vals.append(qp[mm])
-    ax_qp.set_xlim(0, float(np.nanmax(np.concatenate(vals))) * 1.10)
-    ax_qp.set_xticks(np.arange(0, ax_qp.get_xlim()[1], 1.0))
+    # ---- 图例：(a) qc / φ′ 两项，(b) 六方法 + 试验数据 ----
+    h1, l1 = ax_qc.get_legend_handles_labels()
+    h2, l2 = ax_phi.get_legend_handles_labels()
+    lg_a = ax_qc.legend(h1 + h2, l1 + l2, loc="upper right", prop=FONT_LEG,
+                        frameon=True, edgecolor=LEG_FRAME_EC, facecolor="white",
+                        framealpha=1.0, handlelength=2.4, labelspacing=0.32,
+                        borderpad=0.5)
+    lg_a.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg_a.get_frame().set_edgecolor(LEG_FRAME_EC)
 
-    # ---- 图例：左「试验数据」，右「预测方法」+「试验数据」 ----
-    lg_qc = ax_qc.legend(loc="lower right", prop=FONT_CN, frameon=True,
-                         edgecolor=LEG_FRAME_EC, facecolor="white",
-                         framealpha=1.0, handlelength=2.4)
-    lg_qc.set_title("试验数据", prop=FONT_CN)
-    lg_qc.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_qc.get_frame().set_edgecolor(LEG_FRAME_EC)
-
-    h, l = ax_qp.get_legend_handles_labels()
-    # 前 6 项为方法，其后为实测 qp
-    lg_m = ax_qp.legend(h[:6], l[:6], loc="upper right", prop=FONT_CN,
-                        frameon=True, edgecolor=LEG_FRAME_EC,
-                        facecolor="white", framealpha=1.0,
-                        handlelength=2.6, labelspacing=0.35)
-    lg_m.set_title("预测方法", prop=FONT_CN)
-    lg_m.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_m.get_frame().set_edgecolor(LEG_FRAME_EC)
-    ax_qp.add_artist(lg_m)
-
-    lg_o = ax_qp.legend(h[6:], l[6:], loc="lower right", prop=FONT_CN,
-                        frameon=True, edgecolor=LEG_FRAME_EC,
-                        facecolor="white", framealpha=1.0,
-                        handlelength=2.6, labelspacing=0.35)
-    lg_o.set_title("试验数据", prop=FONT_CN)
-    lg_o.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_o.get_frame().set_edgecolor(LEG_FRAME_EC)
+    lg = ax_qp.legend(loc="upper right", prop=FONT_LEG, frameon=True,
+                      edgecolor=LEG_FRAME_EC, facecolor="white", framealpha=1.0,
+                      handlelength=2.4, labelspacing=0.32, borderpad=0.5)
+    lg.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg.get_frame().set_edgecolor(LEG_FRAME_EC)
 
     ps.save(fig, OUT_FIG, bbox=None)
     print("已保存", OUT_FIG)
@@ -273,12 +285,13 @@ def plot_profiles(rec):
 def main():
     z, qc, zg, qg, obs = load_lehane2003()
     sv = sigma_v_eff(zg)
-    curves, f_chi = curves_all(zg, qg, sv)
+    curves, f_chi, phi_info = curves_all(zg, qg, sv)
 
     obs_z = np.concatenate([o[0] for o in obs])
     obs_qp = np.concatenate([o[1] for o in obs])
     rec = dict(z=z, qc=qc, curves=curves, obs=obs,
-               obs_z=obs_z, obs_qp=obs_qp, f_chi=f_chi)
+               obs_z=obs_z, obs_qp=obs_qp, f_chi=f_chi,
+               phi_z=phi_info["z"], phi=phi_info["phi"])
 
     rows = []
     for k, lab in [("proposed", "本文"), ("koppejan", "Koppejan"),
