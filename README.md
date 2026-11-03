@@ -48,7 +48,7 @@ Code/
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
 ├─ 4_literature/             阶段①：文献方法复现（Unicone / Begemann / UWA-05 / Hammer 2022）
 ├─ 5_parameter_analysis/     阶段③④：标定与验证（当前仅 Boussinesq 基线验证）
-├─ 6_method_analysis/        方法说明文档（公式汇总、逻辑关系、图件索引）
+├─ 6_doc/                    文档与文献（图件逻辑、口径备忘、文献原文）
 ├─ methods/                  ★ 核心算法库，公式的唯一真相源
 ├─ paths.py                  统一管理 0Data / 2Output 路径，脚本内不写死相对路径
 └─ README.md
@@ -93,7 +93,7 @@ Code/
 | 参数 | 含义 | 取值 | 来源 |
 |---|---|---|---|
 | `χ` | 尺度因子，基线 1.0 | 区间 [0.85, 1.48]（φ 25–40°） | Prandtl 机构几何（`methods/prop_prandtl.py`）：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48 |
-| `η` | 上/下侧（感知/发展）距离比 | **固定 1.0**（非拟合值） | 桩端上方为侧阻耦合（荷载传递），无解析解，故感知距离写成 `d_s = η·d_d`；取 1 由**线性保持性**确定：核为归一化加权平均，一阶矩 `μ₁ = 0.2603(1−η)D`，均匀线性剖面上 `δ = 0 ⟺ η = 1`（Randolph 2004 实证 δ=+0.04%、RMSE 1.50 kPa），且桩端尺度上该参数不可辨识。Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，照搬会给出黏土 ≈1/6 并被该数据排除（数值口径见 `6_method_analysis/thin_layer_sensing_developing_distance.md` §3.2） |
+| `η` | 上/下侧（感知/发展）距离比 | **固定 1.0**（非拟合值） | 桩端上方为侧阻耦合（荷载传递），无解析解，故感知距离写成 `d_s = η·d_d`；取 1 由**线性保持性**确定：核为归一化加权平均，一阶矩 `μ₁ = 0.2603(1−η)D`，均匀线性剖面上 `δ = 0 ⟺ η = 1`（Randolph 2004 实证 δ=+0.04%、RMSE 1.50 kPa），且桩端尺度上该参数不可辨识。Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，照搬会给出黏土 ≈1/6 并被该数据排除（数值口径见 `6_doc/note_thin_layer_distance.md` §3.2） |
 | `ξ_max` | 距离 / 半径之比 | 固定 3.17 | 由锚定 a_eff(30°)=D/2 确定：ξ_max ≡ 2·d_d^P(30°)/D = d_d/a_eff，与 φ 无关 |
 | `α` | 端阻折减 | 0.70 | NEN 9997-1 |
 
@@ -149,8 +149,8 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 
 当前 `2Output/` 下共 **17 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 8 张（图 6 + 7 张单场地对比）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
 
-- `6_method_analysis/chapter3_figure_logic.md`（Markdown 版）
-- `6_method_analysis/chapter3_figure_logic.html`（网页版，MathJax 渲染公式）
+- `6_doc/ch3_figure_logic.md`（Markdown 版）
+- `6_doc/ch3_figure_logic.html`（网页版，MathJax 渲染公式）
 
 尚未落地的图件（Amaliahaven 验证、六方法对比、η 标定、T&L2025 双桩径）列在上述文档 §5「待补图件」。
 

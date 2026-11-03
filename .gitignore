@@ -27,4 +27,4 @@ __pycache__/
 0Data/otherdata/
 
 # ===== 大体量文献 PDF（不进版本库，避免仓库膨胀）=====
-6_method_analysis/Master_thesis*.pdf
+6_doc/ref_master_thesis_hammer2022.pdf
