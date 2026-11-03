@@ -1,5 +1,5 @@
 """
-reproduce_bd2018.py — 复现 Boulanger & DeJong (2018) 论文 Figure 5
+1_method/bd2018_fig5_reproduction.py — 复现 Boulanger & DeJong (2018) 论文 Figure 5
 ==================================================================
 
 文献依据

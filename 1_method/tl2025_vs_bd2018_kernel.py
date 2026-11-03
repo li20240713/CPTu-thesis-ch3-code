@@ -1,5 +1,5 @@
 """
-plot_tl2025_kernel.py — T&L2025 与 B&D2018 核函数对比（ρ=1）。
+1_method/tl2025_vs_bd2018_kernel.py — T&L2025 与 B&D2018 核函数对比（ρ=1）。
 核函数来自 methods.tl2025 / methods.bd2018。
 """
 import sys

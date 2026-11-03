@@ -1,12 +1,12 @@
 """
-1_method/plot_boussinesq_kernel.py — 本文方法卷积核形状（Boussinesq 弹性加权）。
+1_method/prop_kernel_shape.py — 本文方法卷积核形状（Boussinesq 弹性加权）。
 
 两个面板：
     (a) 尺度：χ = 0.87 / 1.00 / 1.40 三种破坏区尺度
     (b) 非对称：η = d_s/a_eff = 0.5 / 1.0 / 2.0（χ=1，d_s 为上侧感知距离）
 
 横轴统一为 z/D（相对桩端的物理距离，正=桩端以下），纵轴为峰值归一化权重。
-输出 2Output/02_本文卷积核/Fig_Boussinesq_kernel.svg
+输出 2Output/02_本文卷积核/Fig_prop_kernel_shape.svg（图 5）
 """
 from __future__ import annotations
 
@@ -18,10 +18,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
 
-OUT = os.path.join("2Output", "02_本文卷积核", "Fig_Boussinesq_kernel.svg")
+OUT = paths.output("02_本文卷积核", "Fig_prop_kernel_shape.svg")
 D = 0.40                      # 作图用桩径 (m)
 Z = np.linspace(-3.0, 3.0, 2401) * D   # 物理距离 (m)
 

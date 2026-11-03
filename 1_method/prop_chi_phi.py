@@ -1,5 +1,5 @@
 """
-1_method/plot_chi_phi.py — 破坏区尺度因子 χ 随内摩擦角 φ 的关系。
+1_method/prop_chi_phi.py — 破坏区尺度因子 χ 随内摩擦角 φ 的关系。
 
 几何来源见 `methods/prop_prandtl.py`：χ(φ) = a_eff(φ) / a_eff(30°)，
 a_eff(φ) ≡ d_d^P(φ)/ξ_max 为 Prandtl 对数螺旋滑裂面最大竖向深度 d_d^P 除以
@@ -13,7 +13,7 @@ a_eff(φ) ≡ d_d^P(φ)/ξ_max 为 Prandtl 对数螺旋滑裂面最大竖向深�
         ⚠ 横向（水平）延伸 L/D 不再画出：核只沿深度方向加权，与横向尺寸无关。
 
 输出
-    图  2Output/02_本文卷积核/Fig_chi_phi.svg
+    图  2Output/02_本文卷积核/Fig_prop_chi_phi.svg（图 5b）
     数据 0Data/generated/method_geometry/chi_phi_table.csv
 
 字体约定：字母（变量符号）一律斜体，走 mathtext；中文非公式部分走 SimSun。
@@ -37,7 +37,7 @@ from methods import plot_style as ps
 from methods import prop_prandtl as PR
 from methods import prop_kernel as P
 
-OUT_FIG = paths.output("02_本文卷积核", "Fig_chi_phi.svg")
+OUT_FIG = paths.output("02_本文卷积核", "Fig_prop_chi_phi.svg")
 OUT_CSV = paths.generated("method_geometry", "chi_phi_table.csv")
 
 PHI_SHOW = np.linspace(20.0, 45.0, 501)
