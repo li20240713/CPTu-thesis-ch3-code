@@ -183,4 +183,5 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
    - `3_apply/`：`<土性>_<来源>_cpt[_pile]`（砂土 `sand` / 黏土 `clay` / 无记录 `other`；无桩端数据省略 `_pile`）。
    - `5_parameter_analysis/`：同上命名，但只放**无桩端**的锥尺度验证。
    - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
+   - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_figure_logic`）、`note_` 自撰口径备忘与索引（`note_thin_layer_distance`、`note_deboorder_appB_index`）、`ref_<作者年份>_<主题>` 外部文献原文（`ref_hammer2022_thin_layer_detection`）；同一文档的 `.md` 与 `.html` 必须同 stem。
    - **正式编号图件名 = `Fig_` + 脚本名**；`2Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。
