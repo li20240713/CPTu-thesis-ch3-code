@@ -121,6 +121,7 @@ python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahav
 python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
 python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检验（Bittar 2022，暂未编正式图号）
 python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）
+python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：分土性逐场地偏差柱状 + 本文 1:1（砂/黏）+ 分土性汇总（T&L2025 不参与）
 ```
 
 `1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `2Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
@@ -145,9 +146,9 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_prop_kernel_shape、Fig_prop_chi_phi |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（脚本在 `5_parameter_analysis/`） |
-| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_sand_zhang2020_cpt_pile_phi_inversion；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile |
+| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_sand_zhang2020_cpt_pile_phi_inversion；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
 
-当前 `2Output/` 下共 **17 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 8 张（图 6 + 7 张单场地对比）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
+当前 `2Output/` 下共 **18 张 SVG**：文献复现 4 张（图 1–4）、本文核 2 张（图 5、图 5b）、锥尺度验证 3 张、工程应用 9 张（图 6 + 7 张单场地对比 + 1 张全数据集汇总）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
 
 - `6_doc/ch3_figure_logic.md`（Markdown 版）
 - `6_doc/ch3_figure_logic.html`（网页版，MathJax 渲染公式）

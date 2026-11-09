@@ -217,6 +217,12 @@ def ticks_025(ax, axis: str = "both", step: float = 10.0) -> None:
 # ----------------------------------------------------------------------
 # 5. 导出
 # ----------------------------------------------------------------------
+def _has_cjk(text: str) -> bool:
+    """判断字符串是否含中日韩字符（含全角标点）。"""
+    return any("\u2e80" <= ch <= "\u9fff" or "\uff00" <= ch <= "\uffef"
+               for ch in text)
+
+
 def save(fig, path: str, dpi: int = 300, bbox: str | None = "tight") -> None:
     """导出 SVG（300 DPI）。自动创建父目录。
 
@@ -224,9 +230,12 @@ def save(fig, path: str, dpi: int = 300, bbox: str | None = "tight") -> None:
     bbox=None 保留画布原始尺寸（如需严格 8×6 英寸输出时使用）。"""
     # 强制所有坐标轴刻度标签字体为 Times New Roman——不依赖字体回退链顺序，
     # 保证每张图（无论由哪个脚本生成）的刻度数字均为新罗马。
+    # 例外：含中文的刻度标签（如「本文」）保留自身字体，否则会变豆腐块。
     fig.canvas.draw()
     for ax in fig.axes:
         for lbl in list(ax.get_xticklabels()) + list(ax.get_yticklabels()):
+            if _has_cjk(lbl.get_text()):
+                continue
             lbl.set_fontname(FONT_EN)
     parent = os.path.dirname(path)
     if parent:
