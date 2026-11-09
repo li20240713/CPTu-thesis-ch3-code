@@ -2,10 +2,11 @@
 methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘图格式）。
 所有分析脚本统一从此处 import，禁止在脚本内重复定义核函数或平均公式。
 
-三层结构
---------
-1. 本文方法（桩径 D 尺度，Boussinesq 弹性加权，2026-10-22 起）：
-   prop_kernel —— `proposed_kernel` / `qc_avg` / `predict_qp_boussinesq` / `scan_qp`
+feat/cavity-expansion-window 分支结构
+-------------------------------------
+1. 本文方法（统一 Boussinesq 权重 a=D/2 + 小孔扩张理论窗口）：
+   prop_kernel —— `weight_s` / `qc_avg_window` / `predict_qp_window` / `scan_qp_window`
+   （窗口公式：砂土 Yang 2006 / 黏土 Mo & Yu 2017，实现在 1_method 两个脚本）
 2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
    bd2018 / tl2025 / begemann
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
@@ -13,27 +14,12 @@ methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘�
 """
 from .prop_kernel import (
     ALPHA_NEN,
-    CHI_BOUNDS,
-    CHI_DEFAULT,
-    ETA_DEFAULT,
-    XI_MAX,
-    a_effective,
     boussinesq_weight,
-    chi_from_phi,
-    kernel_extent,
-    predict_qp as predict_qp_boussinesq,
-    predict_qp_profile,
-    proposed_kernel,
-    qc_avg,
-    scan_qp,
-)
-from .prop_prandtl import (
-    REF_PHI,
-    chi_from_phi as chi_from_phi_prandtl,
-    d_developing,
-    phi_from_chi,
-    spiral_geometry,
-    xi_max_from_phi,
+    predict_qp_window as predict_qp_boussinesq,
+    predict_qp_window,
+    qc_avg_window,
+    scan_qp_window,
+    weight_s,
 )
 from .bd2018 import (
     bd2018_filter_weights,
@@ -55,10 +41,9 @@ from .prop_phi_cpt import (
     GAMMA_EFF_SAT,
     PA_KPA,
     PHI_CLIP,
-    chi_interpolator,
-    chi_profile,
     phi_clip_report,
     phi_from_cpt,
+    phi_interpolator,
     phi_kulhawy_mayne,
     sigma_v_eff,
 )
@@ -73,13 +58,9 @@ from .utils import (
 )
 
 __all__ = [
-    # 本文方法（Boussinesq）
-    "proposed_kernel", "boussinesq_weight", "a_effective", "chi_from_phi",
-    "kernel_extent", "qc_avg", "predict_qp_boussinesq", "scan_qp",
-    "CHI_DEFAULT", "ETA_DEFAULT", "XI_MAX", "CHI_BOUNDS", "ALPHA_NEN",
-    # Prandtl 机构几何（χ(φ) 的唯一真相源）
-    "REF_PHI", "chi_from_phi_prandtl", "d_developing", "phi_from_chi",
-    "spiral_geometry", "xi_max_from_phi",
+    # 本文方法（Boussinesq 权重 + 小孔扩张窗口，本分支）
+    "boussinesq_weight", "weight_s", "qc_avg_window",
+    "predict_qp_boussinesq", "predict_qp_window", "scan_qp_window", "ALPHA_NEN",
     # 锥尺度滤波
     "bd2018_filter_weights", "bd2018_forward_filter", "bd2018_inverse_filter",
     "tl2025_filter_weights", "tl2025_forward_filter", "tl2025_inverse_filter",

@@ -83,15 +83,12 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
     if method == "bd2018":
         return bd2018.bd2018_filter_weights(z_prime, rho)
     if method == "proposed":
-        kw = {}
-        if chi is not None:
-            kw["chi"] = chi
-        if eta is not None:
-            kw["eta"] = eta
-        if xi_max is not None:
-            kw["xi_max"] = xi_max
-        # 新核吃物理距离 dist(m) 与桩径 D(m)，与 dc 无关
-        return prop_kernel.proposed_kernel(dist, D, normalize="integral", **kw)
+        # 本分支（feat/cavity-expansion-window）：本文方法已改为「理论窗口 +
+        # 统一权重」制，见 methods/prop_kernel.py 的 qc_avg_window / weight_s；
+        # 旧的 χ/η 参数化 proposed_kernel 已随 prop_prandtl 移除。
+        raise NotImplementedError(
+            "proposed 权重请改用 prop_kernel.qc_avg_window（窗口制）；"
+            "get_weights 仅保留文献对照（bd2018/tl2025/begemann）。")
     return np.zeros_like(dist)
 
 

@@ -1,11 +1,12 @@
 """
-methods/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′，为本文核的尺度因子 χ 提供土性输入。
+methods/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′（小孔扩张窗口的土性输入）。
 
-链条位置（2026-10-23 接入）
---------------------------
-    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --prop_prandtl.chi_from_phi--> χ(z)
-                                                        ↓
-                                          a_eff = χ·D/2（核的下侧特征尺度）
+feat/cavity-expansion-window 分支（2026-11-09 起）
+--------------------------------------------------
+    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --Yang(2006) η_f/I_r--> 砂土窗口
+
+φ′ 在本分支的唯一用途：砂土 Yang (2006) 窗口闭式的输入（η_f、tanφ′、I_r）。
+master 上的 χ(z) 链（chi_profile / chi_interpolator）随 prop_prandtl 一并移除。
 
 反演公式（用户指定，Kulhawy & Mayne 1990）
 
@@ -23,27 +24,18 @@ methods/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′，为本文核的�
 2. **σ′ᵥ 的取值依赖重度与水位**：多数数据集未给。本模块支持两种给法——
    直接给有效重度 γ′（`gamma_eff`），或给天然重度 + 水位（`gamma` / `gamma_sat` /
    `zw`）。σ′ᵥ 在 log 内开根号，**γ′ 差一倍只使 φ′ 差 11·log₁₀√2 ≈ 1.66°**，
-   对 χ 的影响约 0.07，属次要不确定源（脚本里用两条 γ′ 画包络带量化）。
-3. **φ′ 夹断于 [25°, 40°]**：χ 的几何定义域由 Prandtl 机构给出（见
-   `prop_kernel.CHI_BOUNDS`），超出该区间 χ 无几何依据。极密砂反演常超 40°，
-   必须夹断，夹断点在图中应显式标出。
-
-⚠ 循环论证提醒（方法层面，非代码问题）
---------------------------------------
-χ 经 φ′(q_c) 依赖被卷积的信号本身，与废弃的旧 λ 体系（ρ 由 q_c 定）同源。
-缓解办法：**φ′ 取桩端深度处的值（而非窗口内平均）**，并用深度窗平滑抑制
-逐点抖动；层内 χ 仍为常数，算子保持线性。论文表述应收敛为"分层自适应"。
+   属次要不确定源（脚本里用两条 γ′ 画包络带量化）。
+3. **φ′ 夹断于 [25°, 40°]**：本分支夹断定位为「反演稳健性护栏」（极密砂
+   反演常超 40°、松砂常低于 25°，超出即外推），而非 master 上的 χ 几何
+   定义域要求。夹断点在图中应显式标出。
 """
 from __future__ import annotations
 
 import numpy as np
 
-from . import prop_prandtl as _pr
-from .prop_kernel import chi_from_phi
-
 # ---- 常数 ----
 PA_KPA = 100.0            # 大气压 p_a（kPa）
-PHI_CLIP = (25.0, 40.0)   # χ 几何定义域对应的 φ′ 区间（= prop_kernel.CHI_BOUNDS 的逆）
+PHI_CLIP = (25.0, 40.0)   # 反演稳健性护栏（非 χ 几何定义域；见模块 docstring 假设 3）
 GAMMA_W = 9.81            # 水的重度（kN/m³）
 GAMMA_EFF_DRY = 17.0      # 无水位信息时的默认有效重度（砂，地下水位以上）
 GAMMA_EFF_SAT = 9.0       # 饱和砂的有效重度（用于敏感性包络）
@@ -75,7 +67,7 @@ def phi_kulhawy_mayne(qt_kpa, sigma_v_eff_kpa, pa=PA_KPA, clip=True):
 
     qt_kpa : 锥尖阻力（kPa）。无孔压数据时用 q_c 代替（见模块 docstring 假设 1）。
     sigma_v_eff_kpa : 有效上覆压力（kPa）。
-    clip   : True 时夹断于 PHI_CLIP（默认；χ 的几何定义域要求）。
+    clip   : True 时夹断于 PHI_CLIP（默认；反演稳健性护栏）。
     """
     qt = np.asarray(qt_kpa, dtype=float)
     sv = np.asarray(sigma_v_eff_kpa, dtype=float)
@@ -138,32 +130,22 @@ def phi_from_cpt(depth, qc_mpa, smooth_window=0.30, clip=True,
     return z, phi_raw, phi
 
 
-def chi_profile(depth, qc_mpa, smooth_window=0.30, sigma_v=None, **sigma_kw):
-    """由 qc 剖面给 χ(z)（已夹断于 CHI_BOUNDS）。
+def phi_interpolator(depth, qc_mpa, smooth_window=0.30, sigma_v=None, **sigma_kw):
+    """返回按桩端深度取 φ′ 的插值函数 f(z_tip) → φ′（度）。
 
-    返回 (z, phi, chi)。
+    φ′ 取**桩端所在深度**的土性（而非窗口内平均）：窗口尺度由桩端处土的
+    刚度/强度决定，且这样可把"φ′ 依赖 q_c"限制在单点取值上，窗口内参数
+    冻结、算子保持线性（与 master「χ 层内冻结」同一条纪律）。
     """
-    z, _raw, phi = phi_from_cpt(depth, qc_mpa, smooth_window=smooth_window,
-                                sigma_v=sigma_v, **sigma_kw)
-    chi = np.array([chi_from_phi(p) for p in phi])
-    return z, phi, chi
-
-
-def chi_interpolator(depth, qc_mpa, smooth_window=0.30, **sigma_kw):
-    """返回按桩端深度取 χ 的插值函数 f(z_tip) → χ。
-
-    φ′ 取**桩端所在深度**的土性（而非窗口内平均）：破坏区尺度由桩端处土的
-    强度决定，且这样可把"χ 依赖 q_c"限制在单点取值上，层内仍为常数。
-    """
-    z, phi, chi = chi_profile(depth, qc_mpa, smooth_window=smooth_window,
-                              **sigma_kw)
+    z, phi_raw, phi = phi_from_cpt(depth, qc_mpa, smooth_window=smooth_window,
+                                   sigma_v=sigma_v, **sigma_kw)
     z_min, z_max = float(z.min()), float(z.max())
 
     def f(z_tip):
         zt = float(np.clip(float(z_tip), z_min, z_max))
-        return float(np.interp(zt, z, chi))
+        return float(np.interp(zt, z, phi))
 
-    return f, {"z": z, "phi": phi, "chi": chi}
+    return f, {"z": z, "phi_raw": phi_raw, "phi": phi}
 
 
 def phi_clip_report(phi_raw):
