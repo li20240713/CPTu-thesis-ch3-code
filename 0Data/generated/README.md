@@ -9,7 +9,7 @@
 
 | 目录 | 内容 | 由谁生成 |
 | --- | --- | --- |
-| `method_geometry/` | 核与破坏机构的几何参数表：χ–φ 关系、d_d/D、L/D、ξ_max | `1_method/prop_chi_phi.py` |
+| `method_geometry/` | 核与窗口的几何参数表：核特征数值（半宽、截断权重、等效半宽）、两条窗口的 H/D、I_r、ζ 与截断质量损失 | `1_method/prop_kernel_shape.py`（kernel_table）、`1_method/prop_window_law.py`（window_table） |
 | `validation/` | 标定与验证的评价指标：RMSE / bias / R² / MAPE、逐桩预测值 | `3_apply/sand_zhang2020_cpt_pile.py`<br>`3_apply/other_tl2025_cpt_pile.py`、`3_apply/clay_lehane1994_cpt_pile.py`<br>`3_apply/sand_amaliahaven_cpt_pile.py`、`3_apply/clay_kou2018_cpt_pile.py`<br>`3_apply/sand_bittar2022_cpt_pile.py`、`3_apply/clay_lehane2003_cpt_pile.py`<br>`3_apply/all_sites_cpt_pile.py`（all_sites_metrics / all_sites_points）<br>`5_parameter_analysis/sand_kim2016_cpt.py`、`5_parameter_analysis/clay_randolph2004_cpt_linearity.py` |
 | `application/` | 工程应用算例的逐桩结果 | `3_apply/` 下脚本 |
 
@@ -17,7 +17,7 @@
 
 ```python
 import paths
-csv = paths.generated("method_geometry", "chi_phi_table.csv")
+csv = paths.generated("method_geometry", "window_table.csv")
 ```
 
 新增主题时在 `paths.generated()` 的 docstring 里补一行说明，并在这里登记。

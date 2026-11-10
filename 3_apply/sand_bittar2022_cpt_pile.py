@@ -21,8 +21,8 @@
     de Boorder  阻尼余弦 × 刚度比                α = 0.74（Alternative 含残余）
     De Beer     五步逐层修正                     不乘 α（输出即 qb）
     T&L2025     锥尺度滤波                       α = 0.70
-    本文        χ = η = 1 无参数基线             α = 0.70
-    另跑一条"本文 χ(z)"（φ′ 由 qc 反演 → χ 随深度变），只进指标不进图。
+    本文        理论窗口（小孔扩张）              α = 0.70（砂土，NEN 9997-1）
+    本文方法：Boussinesq 权重（a=D/2）+ 小孔扩张理论窗口，见 methods/prop_window.py。
 
 两个必须交代的处理
 ------------------
@@ -60,6 +60,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
+from methods import prop_window as W
+
+SOIL = "sand"   # 窗口土性分支（methods/prop_window.window_fn）
 from methods import prop_phi_cpt as PH
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
@@ -70,7 +73,8 @@ OUT_CSV = paths.generated("validation", "sand_bittar2022_metrics.csv")
 
 D_PILE = 0.065                 # 模型桩直径（源 .m B_Pile = 0.065）
 GAMMA = 16.7                   # kN/m³（源 .m rhow = 1670 kg/m³，无水位）
-ALPHA_NEN = P.ALPHA_NEN        # 0.70
+# 本文 α 由 W.proposed_* 按土性自动取（砂土 0.70、黏土 α_LCPC(D)），
+# 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
@@ -139,11 +143,11 @@ def load_bittar2022():
 
 # ------------------------------------------------------------- 预测
 def curves_all(zg, qg, sv):
-    """六方法 + 本文 χ(z) 的 qp(z) 曲线。返回 {key: (z, qp)}、χ 插值函数、φ′ 剖面。"""
+    """六方法 qp(z) 曲线。返回 {key: (z, qp)} 与 φ′ 剖面信息。"""
     out = {}
 
-    zz, qp = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
-                       z_range=Z_RANGE, step=STEP)
+    zz, qp = W.proposed_curves(zg, qg, D_PILE, SOIL, sigma_v_eff,
+                               z_range=Z_RANGE, step=STEP)
     out["proposed"] = (zz, qp)
 
     zz, qa = K.koppejan_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
@@ -161,12 +165,10 @@ def curves_all(zg, qg, sv):
     zz, qa = scan_cone(qg, zg, D_PILE, "tl2018", z_range=Z_RANGE)
     out["tl2025"] = (zz, ALPHA_TL2025 * qa)
 
-    # 本文 χ(z)：φ′(z) 由 qc 反演，χ 取桩端所在深度处的值（层内为常数）
-    f_chi, phi_info = PH.chi_interpolator(zg, qg, smooth_window=0.30, sigma_v=sv)
-    zz, qp2 = P.scan_qp(zg, qg, D_PILE, alpha=ALPHA_NEN, eta=1.0,
-                        z_range=Z_RANGE, step=STEP, chi_of_z=f_chi)
-    out["proposed_chi"] = (zz, qp2)
-    return out, f_chi, phi_info
+    # φ′ 反演剖面供面板 (a) 上轴使用（窗口函数内部另做一次同样的反演）
+    _f_phi, phi_info = PH.phi_interpolator(zg, qg, smooth_window=0.30,
+                                            sigma_v=sv)
+    return out, phi_info
 
 
 def stat(pred, obs):
@@ -279,19 +281,18 @@ def plot_profiles(rec):
 def main():
     z, qc, zg, qg, obs = load_bittar2022()
     sv = sigma_v_eff(zg)
-    curves, f_chi, phi_info = curves_all(zg, qg, sv)
+    curves, phi_info = curves_all(zg, qg, sv)
 
     obs_z = np.concatenate([o[0] for o in obs])
     obs_qp = np.concatenate([o[1] for o in obs])
     rec = dict(z=z, qc=qc, curves=curves, obs=obs,
-               obs_z=obs_z, obs_qp=obs_qp, f_chi=f_chi,
+               obs_z=obs_z, obs_qp=obs_qp,
                phi_z=phi_info["z"], phi=phi_info["phi"])
 
     rows = []
     for k, lab in [("proposed", "本文"), ("koppejan", "Koppejan"),
                    ("lcpc", "LCPC"), ("de_border", "de Boorder"),
-                   ("de_beer", "De Beer"), ("tl2025", "T&L2025"),
-                   ("proposed_chi", "本文 χ(z)")]:
+                   ("de_beer", "De Beer"), ("tl2025", "T&L2025")]:
         zz, qp = curves[k]
         po = np.interp(obs_z, zz, qp, left=np.nan, right=np.nan)
         s = stat(po, obs_qp)
@@ -299,9 +300,7 @@ def main():
                          rmse_mpa=s["rmse"], mape_pct=s["mape"],
                          r2=s["r2"], ratio=s["ratio"]))
 
-    chi_obs = np.array([f_chi(v) for v in obs_z])
-    print(f"== Bittar 2022  D={D_PILE:.3f} m  n_qc={z.size}  n_obs={obs_z.size}  "
-          f"χ(z_obs) {chi_obs.min():.2f}–{chi_obs.max():.2f}")
+    print(f"== Bittar 2022  D={D_PILE:.3f} m  n_qc={z.size}  n_obs={obs_z.size}")
     for r in rows:
         print(f"   {r['method']:<12s} n={r['n']:3d}  偏差={r['bias_pct']:+7.1f}%"
               f"  RMSE={r['rmse_mpa']:6.3f} MPa  MAPE={r['mape_pct']:6.1f}%"

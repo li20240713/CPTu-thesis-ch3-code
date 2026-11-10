@@ -10,7 +10,8 @@
 
 口径
 ----
-    本文方法：χ = η = 1 无参数基线，qp = α·qc,avg，α = 0.70（NEN 9997-1 打入桩）。
+    本文方法：Boussinesq 权重（a = D/2）+ 小孔扩张理论窗口，qp = α·q_c,avg；
+    砂土 α = 0.70（NEN 9997-1），黏土自 2026-11-10 起改取 α_LCPC(D)。
     六方法：Koppejan / LCPC / de Boorder / De Beer / T&L2025 / 本文。
 
 面板
@@ -45,6 +46,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
+from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
@@ -57,7 +59,8 @@ OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_profil
 OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_error.svg")
 OUT_CSV = paths.generated("validation", "Amaliahaven_metrics.csv")
 
-ALPHA_NEN = P.ALPHA_NEN
+# 本文 α 由 W.proposed_* 按土性自动取（砂土 0.70、黏土 α_LCPC(D)），
+# 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
@@ -125,8 +128,8 @@ def method_curves(z, qc, D, z_range, step=STEP):
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))
-    zz, qp = P.scan_qp(z, qc, D, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
-                       z_range=z_range, step=step)
+    zz, qp = W.proposed_curves(z, qc, D, "sand", W.sigma_v_amaliahaven,
+                               z_range=z_range, step=step)
     out.append(("proposed", zz, qp))
     return out
 
@@ -183,6 +186,9 @@ def load_amaliahaven():
         preds = {}
         for key, zz, qp in curves:
             preds[key] = float(np.interp(z_tip, zz, qp))
+        # 桩端单点预测直接算，避免扫描曲线端点覆盖率不足导致 NaN
+        preds["proposed"] = W.proposed_at(
+            z, qc, z_tip, D, "sand", W.sigma_v_amaliahaven)
         recs.append({
             "pile": p, "D": D, "z_tip": z_tip, "measured": measured,
             "z": z, "qc": qc, "curves": curves, "preds": preds,

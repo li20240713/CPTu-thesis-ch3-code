@@ -7,27 +7,34 @@
 
     权重：w(s) = 1 − [s²/(s² + (D/2)²)]^(3/2)   （a = D/2，与土性无关）
     窗口：砂土 Yang (2006) / 黏土 Mo & Yu (2017)
-    qp = α · q_c,avg，α = 0.70（NEN 9997-1，同 master 口径）
+    qp = α · q_c,avg，砂土 α = 0.70（NEN 9997-1，与 P.alpha_for("sand", D) 一致）；
+    黏土自 2026-11-10 起改取 α_LCPC(D)，本脚本只验证砂土，不受影响。
 
 本脚本（砂土半边）：
-    1. 实现 Yang (2006) 窗口闭式（见 yang_window）；
+    1. 实现 Yang (2006) 窗口闭式（见 yang_window），其中 Δ 由 Yang 原文的
+       体积应变—刚度经验关系 Δ = 50·I_r^(−1.8) 直接给出（**非独立参数**）；
     2. 对 3 个砂土场地（Zhang2020 / Amaliahaven 三桩 / Bittar2022）逐点预测
        qp 并与实测对比，输出 bias / MAPE / 窗口尺度表；
-    3. 扫描两个经验入口：Δ（塑性区平均体积应变）与 kG（G/qc 比）。
+    3. 扫描唯一剩余经验入口 kG（G/qc 比）；Δ 随 I_r 逐桩端自动变化，不再扫描。
 
-Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1099-0241(2006)132:9(1229)）
+Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)132:9(1229)）
 
     η_f = 3·cosφ′ / (3 − sinφ′)
     I_r = G / (p′₀·tanφ′)
+    Δ   = 50·I_r^(−1.8)                    （Yang 原文：塑性区平均体积应变，非拟合参数）
     ζ   = [ (1 + Δ) / (η_f/I_r + Δ) ]^(1/3)
+        = [ (I_r^1.8 + 50) / (η_f·I_r^0.8 + 50) ]^(1/3)   ← 代入后 Δ 完全消去
     H_u = (D/2)·(ζ − 1)·tanφ′          （上方影响深度）
     H_d = (D/2)·(tanφ′ + ζ/cosφ′)      （下方影响深度）
+
+⚠ Δ 与 I_r 共线：I_r 已含 G、p′₀、φ′，故砂窗口的入口只剩 φ′、G、p′₀ 三个量，
+   独立经验入口只有 kG 一个。旧版把 Δ 当自由参数扫描（0.001–0.05）属口径错误，
+   2026-11-10 修正。
 
 参数估算链（本脚本口径，全部显式给出、可扫描）：
     φ′   Kulhawy–Mayne 反演（qc 代替 qt；平滑 0.30 m；夹断 [25°,40°] 作护栏）
     G    = kG · qc(z_tip)（kG 扫描；砂土 G/qc 经验比量级 2–5）
     p′₀  = (1 + 2K₀)/3 · σ′v(z_tip)，K₀ = 0.5（正常固结砂）
-    Δ    Yang 模型材料参数（塑性区平均体积应变），扫描 0.001–0.05
 
 ⚠ φ′ / G / p′₀ 均取**桩端深度处**的值，窗口内冻结——与 master「χ 层内冻结」
 同一条纪律（否则核失去平移不变性，算子非线性）。
@@ -42,7 +49,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1099-0241(2006)
 产物
 ----
     0Data/generated/validation/yang2006_sand_metrics.csv
-    （site × (kG, Δ) 的 n / bias / MAPE / H_u/D / H_d/D / ζ / I_r / φ′）
+    （site × kG 的 n / bias / MAPE / H_u/D / H_d/D / ζ / I_r / Δ(派生) / φ′）
 
 运行
 ----
@@ -62,38 +69,21 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import prop_kernel as P
 from methods import prop_phi_cpt as PH
+from methods.prop_window import delta_from_ir, yang_window  # 窗口真相源
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                   "3_apply")
 OUT_CSV = paths.generated("validation", "yang2006_sand_metrics.csv")
-BASELINE = paths.generated("validation", "all_sites_metrics.csv")  # master 口径对照
+BASELINE = paths.generated("validation", "all_sites_metrics_master.csv")  # master 口径对照
 
-ALPHA = P.ALPHA_NEN          # 0.70
+# 本文 α 由 methods/prop_kernel.alpha_for 按土性+桩径给出（砂土 0.70），
+# 在 evaluate() 内逐场地求值。
 K0 = 0.5                     # 正常固结砂静止土压力系数（p′₀ = (1+2K₀)/3·σ′v）
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑（m，同 master）
 MIN_COV = 0.8                # 窗口覆盖率下限（低于则该点不计入指标）
 
-DELTA_SCAN = (0.001, 0.005, 0.01, 0.02, 0.05)   # Yang 材料参数 Δ
-KG_SCAN = (2.5, 5.0)                            # G / qc 经验比
-
-
-# ------------------------------------------------------------ Yang (2006)
-def yang_window(phi_deg, G_kpa, p0_kpa, D, delta):
-    """Yang (2006) 桩端影响区窗口，返回 (H_u, H_d, ζ, I_r)。
-
-    phi_deg : 内摩擦角（度）
-    G_kpa   : 剪切模量（kPa）
-    p0_kpa  : 初始平均有效应力（kPa）
-    D       : 桩径（m）
-    delta   : Yang 材料参数 Δ（塑性区平均体积应变）
-    """
-    ph = np.deg2rad(float(phi_deg))
-    eta = 3.0 * np.cos(ph) / (3.0 - np.sin(ph))
-    ir = float(G_kpa) / (float(p0_kpa) * np.tan(ph))
-    zeta = ((1.0 + float(delta)) / (eta / ir + float(delta))) ** (1.0 / 3.0)
-    H_u = 0.5 * float(D) * (zeta - 1.0) * np.tan(ph)
-    H_d = 0.5 * float(D) * (np.tan(ph) + zeta / np.cos(ph))
-    return float(H_u), float(H_d), float(zeta), float(ir)
+KG_SCAN = (2.5, 5.0)           # 唯一的独立经验入口：G / qc 经验比
+# Yang (2006) 窗口公式已下沉 methods/prop_window.py（本脚本只保留扫描与评估）
 
 
 # ------------------------------------------------------------ 工具
@@ -165,15 +155,16 @@ def load_sites():
 
 
 # ------------------------------------------------------------ 逐配置评估
-def evaluate(sites, delta, kG):
-    """一组 (Δ, kG) 下逐场地预测，返回 (rows, pooled_obs, pooled_pred)。"""
+def evaluate(sites, kG, delta_override=None):
+    """一组 kG 下逐场地预测（Δ 由 I_r 派生），返回 (rows, pooled_obs, pooled_pred)。"""
     rows, pooled_obs, pooled_pred = [], [], []
     for s in sites:
+        alpha = P.alpha_for("sand", s["D"])
         sv = s["sv_fn"](s["zg"])
         f_phi, _ = PH.phi_interpolator(s["zg"], s["qg"],
                                        smooth_window=SMOOTH_WIN, sigma_v=sv)
         preds, obs = [], []
-        hu, hd, zetas, irs, phis = [], [], [], [], []
+        hu, hd, zetas, irs, phis, deltas = [], [], [], [], [], []
         for zt, ob in zip(s["z_tips"], s["obs"]):
             if not np.isfinite(ob) or ob <= 0:
                 continue
@@ -182,17 +173,19 @@ def evaluate(sites, delta, kG):
             qc_tip = float(np.interp(zt, s["zg"], s["qg"])) * 1000.0   # kPa
             G = kG * qc_tip
             p0 = (1.0 + 2.0 * K0) / 3.0 * sv_tip
-            H_u, H_d, zeta, ir = yang_window(phi, G, p0, s["D"], delta)
+            H_u, H_d, zeta, ir, d = yang_window(phi, G, p0, s["D"],
+                                                delta=delta_override)
             qa, cov = P.qc_avg_window(s["zg"], s["qg"], zt, s["D"], H_u, H_d)
             if cov < MIN_COV or not np.isfinite(qa):
                 continue
-            preds.append(ALPHA * qa)
+            preds.append(alpha * qa)
             obs.append(float(ob))
             hu.append(H_u / s["D"])
             hd.append(H_d / s["D"])
             zetas.append(zeta)
             irs.append(ir)
             phis.append(phi)
+            deltas.append(d)
         obs = np.asarray(obs)
         preds = np.asarray(preds)
         if obs.size:
@@ -203,13 +196,13 @@ def evaluate(sites, delta, kG):
                 mape=float(np.mean(np.abs(err)) * 100.0),
                 Hu_D=float(np.mean(hu)), Hd_D=float(np.mean(hd)),
                 zeta=float(np.mean(zetas)), Ir=float(np.mean(irs)),
-                phi=float(np.mean(phis))))
+                delta=float(np.mean(deltas)), phi=float(np.mean(phis))))
             pooled_obs.append(obs)
             pooled_pred.append(preds)
         else:
             rows.append(dict(site=s["site"], n=0, bias=np.nan, mape=np.nan,
                              Hu_D=np.nan, Hd_D=np.nan, zeta=np.nan, Ir=np.nan,
-                             phi=np.nan))
+                             delta=np.nan, phi=np.nan))
     po = np.concatenate(pooled_obs) if pooled_obs else np.array([])
     pp = np.concatenate(pooled_pred) if pooled_pred else np.array([])
     return rows, po, pp
@@ -223,32 +216,32 @@ def main():
 
     all_rows = []
     for kG in KG_SCAN:
-        for delta in DELTA_SCAN:
-            rows, po, pp = evaluate(sites, delta, kG)
-            for r in rows:
-                r.update(kG=kG, delta=delta)
-            all_rows.extend(rows)
-            err = (pp - po) / po if po.size else np.array([np.nan])
-            print(f"[kG={kG:<4} Δ={delta:<5}] 合并 n={po.size:3d}  "
-                  f"bias={np.mean(err)*100:+6.1f}%  "
-                  f"MAPE={np.mean(np.abs(err))*100:5.1f}%")
+        rows, po, pp = evaluate(sites, kG)
+        for r in rows:
+            r.update(kG=kG, delta_rule="50*Ir^-1.8")
+        all_rows.extend(rows)
+        err = (pp - po) / po if po.size else np.array([np.nan])
+        print(f"[kG={kG:<4}] 合并 n={po.size:3d}  "
+              f"bias={np.mean(err)*100:+6.1f}%  "
+              f"MAPE={np.mean(np.abs(err))*100:5.1f}%  "
+              f"Δ={np.nanmin([r['delta'] for r in rows]):.5f}"
+              f"–{np.nanmax([r['delta'] for r in rows]):.5f}")
 
     df = pd.DataFrame(all_rows)
     df.to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
     print("\n已保存", OUT_CSV)
 
-    # ---- 主表：kG=2.5 时各场地随 Δ 的 bias ----
-    print("\n== 分场地 bias（%，kG=2.5，列=Δ） ==")
-    sub = df[df.kG == 2.5]
-    piv = sub.pivot(index="site", columns="delta", values="bias").round(1)
-    piv["n"] = sub[np.isclose(sub.delta, 0.005)].set_index("site")["n"]
+    # ---- 主表：各场地随 kG 的 bias ----
+    print("\n== 分场地 bias（%，列=kG） ==")
+    piv = df.pivot(index="site", columns="kG", values="bias").round(1)
+    piv["n"] = df[df.kG == 2.5].set_index("site")["n"]
     print(piv.to_string())
 
-    # ---- 窗口尺度参考（kG=2.5, Δ=0.005）----
-    print("\n== 窗口尺度（kG=2.5, Δ=0.005） ==")
-    ref = df[(df.kG == 2.5) & (np.isclose(df.delta, 0.005))]
-    print(ref[["site", "n", "Hu_D", "Hd_D", "zeta", "Ir", "phi"]]
-          .round(3).to_string(index=False))
+    # ---- 窗口尺度参考（kG=2.5）----
+    print("\n== 窗口尺度与派生量（kG=2.5） ==")
+    ref = df[df.kG == 2.5]
+    print(ref[["site", "n", "Hu_D", "Hd_D", "zeta", "Ir", "delta", "phi"]]
+          .round(4).to_string(index=False))
 
     # ---- master（Prandtl/χ）口径对照 ----
     try:

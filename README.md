@@ -111,8 +111,9 @@ python 4_literature/begemann/begemann.py                     # 图 2
 python 4_literature/uwa05/uwa05.py                           # 图 3
 python 4_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
-python 1_method/prop_kernel_shape.py                    # 图 5  本文核形状（χ 尺度 + η 非对称）
-python 1_method/prop_chi_phi.py                              # 图 5b χ(φ) 关系（Prandtl 几何）
+python 1_method/prop_kernel_shape.py                    # 图 3-1  本文核形状（Boussinesq 权重 + 窗口截断）
+python 1_method/prop_window_law.py                           # 图 3-2  窗口随土性的变化律（砂 Yang / 黏 Mo & Yu）
+python 1_method/prop_window_schematic.py                     # 图 3-3  小孔扩张机构与窗口几何示意
 python 3_apply/sand_zhang2020_cpt_pile.py                     # 图 6    Zhang φ′ 反演基线预测（η 敏感性图已删）
 
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
@@ -144,7 +145,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 |---|---|---|
 | `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
-| `02_本文卷积核` | 本文 Boussinesq 核形状（χ 尺度、η 非对称）+ χ(φ) 关系 | Fig_prop_kernel_shape、Fig_prop_chi_phi |
+| `02_本文卷积核` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 小孔扩张机构示意 | Fig_prop_kernel_shape、Fig_prop_window_law、Fig_prop_window_schematic |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（脚本在 `5_parameter_analysis/`） |
 | `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_sand_zhang2020_cpt_pile_phi_inversion；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
 

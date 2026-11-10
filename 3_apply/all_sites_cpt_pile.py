@@ -7,10 +7,12 @@
 - **不在本脚本重算方法**：逐场地复用各单场地脚本的加载函数与曲线函数
   （`load_*` / `curves_all` / `method_curves`），保证汇总数值与各单场地图
   逐点一致；本脚本只做「取点 → 配对 → 汇总」。
-- 本文方法取各场地脚本 `main()` 中出图的那条曲线（Zhang2020 为 χ(z) 反演版，
-  其余场地为 χ=1、η=1 版），与各单场地图口径严格一致。
+- 本文方法取各场地脚本的六方法曲线（Boussinesq 权重 + 小孔扩张理论窗口，
+  见 methods/prop_window.py），与各单场地图口径严格一致。
 - 六方法折减系数：Koppejan 0.70 / LCPC 1−0.5·log10(D/36 mm) /
-  de Boorder 0.74 / De Beer 不乘 α / T&L2025 0.70 / 本文 0.70。
+  de Boorder 0.74 / De Beer 不乘 α / T&L2025 0.70 /
+  本文：黏土 α(D) = 1−0.5·log10(D/36mm)（ICP-05/LCPC，2026-11-10 定），
+  砂土 0.70（NEN 9997-1）；由 methods/prop_kernel.alpha_for 统一给出。
 
 图
 --
@@ -47,8 +49,7 @@ sys.path.insert(0, ROOT)
 
 import paths
 from methods import plot_style as ps
-from methods import prop_phi_cpt as PH
-from methods import prop_kernel as P
+from methods import prop_window as W
 from methods import koppejan as K, lcpc as L
 from methods import de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
@@ -65,10 +66,13 @@ ALPHA_TL2025 = 0.70
 FIG_SIZE = (13.0, 10.9)
 LOG_LIM = (0.1, 100.0)
 LOG_TICKS = [0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0]
-# 纵轴：刻度首末（±60）正好压在上下框线上，不留空白；上侧仅留 0.2 给柱顶描边
+# 纵轴：刻度首末正好压在上下框线上，不留空白；上侧仅留 0.2 给柱顶描边。
+# 2026-11-10 上午曾因 Kou2018 本文偏差 +70.1% 把上界抬至 80.2；
+# 下午黏土改用 α_LCPC(D) 后 Kou 降至 +15.9%，全场最大正偏差 +46.0%（de_border Kou），
+# 故上界恢复 60.2。下界 −60、主刻度 20、次刻度 10 与贴边规则均不变。
 BIAS_LIM = (-60.0, 60.2)
-BIAS_TICKS = list(range(-60, 61, 20))       # 主刻度：7 个标签，首末贴框
-BIAS_MINOR = list(range(-60, 61, 10))       # 次刻度：10% 短刻度，不标数字
+BIAS_TICKS = list(range(-60, 81, 20))       # 主刻度：8 个标签，首末贴框
+BIAS_MINOR = list(range(-60, 81, 10))       # 次刻度：10% 短刻度，不标数字
 GRP_LIM = (-60.0, 60.2)
 GRP_TICKS = list(range(-60, 61, 20))
 GRP_MINOR = list(range(-60, 61, 10))
@@ -140,18 +144,17 @@ def _mod(alias, fname):
 
 # ------------------------------------------------------------ 逐场地取点
 def site_zhang2020():
-    """Zhang (2020) 砂土：φ′ 反演 χ(z) 版本文曲线 + 五文献方法。"""
+    """Zhang (2020) 砂土：理论窗口版本文曲线 + 五文献方法。"""
     m = _mod("_s_zhang2020", "sand_zhang2020_cpt_pile.py")
     d = pd.read_excel(paths.data("2020_zhang", "data.xlsx"))
     zq, qc = d[["depth_m_1", "qc_Mpa"]].dropna().values.T
     zm, qm = d[["depth_m_2", "qp_Mpa"]].dropna().values.T
     D = m.D
-    chi_of_z, _ = PH.chi_interpolator(zq, qc, smooth_window=m.SMOOTH_WIN,
-                                      gamma_eff=m.GAMMA_PRIMARY)
     zr = (float(zm.min()), float(zm.max()))
 
-    pred = {"proposed": P.predict_qp_profile(
-        zq, qc, zm, D, alpha=m.ALPHA, eta=1.0, chi_of_z=chi_of_z)}
+    pred = {"proposed": np.array([
+        W.proposed_at(zq, qc, zt, D, "sand", W.sigma_v_default)
+        for zt in zm])}
     zz, qa = K.koppejan_profile(zq, qc, D, z_range=zr)
     pred["koppejan"] = ALPHA_KOPPEJAN * np.interp(zm, zz, qa)
     zz, qa = L.lcpc_profile(zq, qc, D, z_range=zr)

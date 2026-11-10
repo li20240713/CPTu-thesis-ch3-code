@@ -16,7 +16,11 @@ Prandtl/χ 尺度体系：
     H_u = H_d = c − D/2（上下对称）。
   窗口公式实现在 `1_method/prop_sand_yang2006.py` 与
   `1_method/prop_clay_moyu2017.py`（调用本模块的 `qc_avg_window` 完成平均）。
-* **折减**：q_p = α·q_c,avg，α = 0.70（NEN 9997-1，与 master 同口径）。
+* **折减**：q_p = α·q_c,avg。2026-11-10 起按土性分口径（本模块 `alpha_for`
+  为唯一真相源）：砂土/未记录土性 α = 0.70（NEN 9997-1，与 master 同口径）；
+  黏土 α(D) = 1 − 0.5·log₁₀(D/36mm)（ICP-05 / LCPC 桩径折减）。
+  ⚠ α 必须与具体 q_c,avg 平均技术配套：此处 LCPC 式只作为本文黏土口径的
+  经验折减，理由与适用边界见 6_doc/ch3_s2_parameter_analysis.md。
 
 master 上的 χ/η/ξ_max 尺度层级（prop_prandtl）与本分支的分歧：
 master 用 Prandtl 机构锚定核的长度尺度 a_eff = χ·D/2；本分支将「权重形状
@@ -36,7 +40,32 @@ import numpy as np
 _trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
 # ---- 折减系数（文献值，非拟合量）----
-ALPHA_NEN = 0.70       # NEN 9997-1 打入桩（不沿用其 15 MPa 截断）
+ALPHA_NEN = 0.70         # NEN 9997-1 打入桩（不沿用其 15 MPa 截断）
+D_REF_LCPC = 0.036       # ICP-05 / LCPC 参考直径 36 mm（≈ CPT 锥径）
+ALPHA_LCPC_SLOPE = 0.5   # α(D) = 1 − 0.5·log10(D / 36mm)
+
+
+def alpha_lcpc(D):
+    """ICP-05 / LCPC 桩径折减 α(D) = 1 − 0.5·log₁₀(D/36mm)（D 单位 m）。
+
+    ⚠ D > 1.44 m 时该式给出 α < 0；本文仅在已有场地的 D ∈ [0.10, 0.45] m
+    范围内使用，外推须另给适用区间，见参数分析文档 §6。
+    """
+    return 1.0 - ALPHA_LCPC_SLOPE * np.log10(float(D) / D_REF_LCPC)
+
+
+def alpha_for(soil, D):
+    """本文方法的 α 唯一真相源：按土性 + 桩径分口径。
+
+        clay            → alpha_lcpc(D)（2026-11-10 定）
+        sand / other    → ALPHA_NEN = 0.70
+
+    「other」（无土性记录）临时按砂土处理，不进汇总图、不作论文定量依据。
+    显式传入数值 α 的调用（参数扫描、历史口径对照）不受此函数影响。
+    """
+    if str(soil).strip().lower() in ("clay", "黏", "黏土", "clayey"):
+        return float(alpha_lcpc(D))
+    return float(ALPHA_NEN)
 
 
 def boussinesq_weight(z_rel, a):
@@ -106,7 +135,11 @@ def qc_avg_window(depth, qc, z_tip, D, h_up, h_dn, min_points=5):
 
 def predict_qp_window(depth, qc, z_tip, D, h_up, h_dn, alpha=ALPHA_NEN,
                       return_coverage=False):
-    """单点预测：qp = α · q_c,avg（窗口制）。返回 qp（缺测时 nan）。"""
+    """单点预测：qp = α · q_c,avg（窗口制）。返回 qp（缺测时 nan）。
+
+    底层默认 α=0.70；正式口径请由 prop_window.proposed_* 传入
+    `alpha_for(soil, D)`（黏土 α_LCPC(D)），不要依赖本默认值。
+    """
     qa, cov = qc_avg_window(depth, qc, z_tip, D, h_up, h_dn)
     qp = float(alpha) * qa
     return (qp, cov) if return_coverage else qp
@@ -121,6 +154,9 @@ def scan_qp_window(depth, qc, D, window_fn, alpha=ALPHA_NEN, z_range=None,
                 算子保持线性——与 master「χ 层内冻结」同一条纪律）。
     z_range   : 默认 None 时取数据全域（覆盖率不足的点自动置 nan）。
     min_coverage : 低于此覆盖率的点置 nan（不画）。
+
+    α 底层默认 0.70；正式口径由 prop_window.proposed_* 按土性传入，
+    见 alpha_for(soil, D)。
     """
     z = np.asarray(depth, dtype=float)
     q = np.asarray(qc, dtype=float)

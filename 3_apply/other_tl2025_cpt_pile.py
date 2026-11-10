@@ -14,7 +14,7 @@
     de Boorder  阻尼余弦 × 刚度比                α = 0.74（Alternative 含残余）
     De Beer     五步逐层修正                     不乘 α（输出即 qb）
     T&L2025     锥尺度滤波                       α = 0.70
-    本文        χ=η=1 无参数基线                 α = 0.70
+    本文        理论窗口（土性未记录，临时按砂土）  α = 0.70（砂土口径；黏土改 α_LCPC(D)）
 
 面板（2×2，10×10 英寸）
 ------------------------
@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
+from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone          # 锥尺度法统一入口
 
@@ -52,7 +53,8 @@ OUT_CSV = paths.generated("validation", "TL2025_metrics.csv")
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
-ALPHA_NEN = P.ALPHA_NEN
+# 本文 α 由 W.proposed_* 按土性自动取（黏土 α_LCPC(D)、砂土/other 0.70），
+# 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。
 Z_RANGE = (3.0, 4.9)          # 应用窗，沿用原 predict_qp.py（Fig15）口径（该脚本已归档）
 STEP = 0.05
 FONT_CN = FontProperties(family="SimSun", size=10, math_fontfamily="stix")
@@ -91,8 +93,9 @@ def method_curves(z, qc, D, z_range=Z_RANGE, step=STEP):
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))
-    zz, qp = P.scan_qp(z, qc, D, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
-                       z_range=z_range, step=step)
+    # 「other」临时按砂土窗口：本场地不进汇总图、不作论文定量依据（见 prop_window）
+    zz, qp = W.proposed_curves(z, qc, D, "other", W.sigma_v_default,
+                               z_range=z_range, step=step)
     out.append(("proposed", zz, qp))
     return out
 

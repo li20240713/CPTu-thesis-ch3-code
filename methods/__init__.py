@@ -6,7 +6,10 @@ feat/cavity-expansion-window 分支结构
 -------------------------------------
 1. 本文方法（统一 Boussinesq 权重 a=D/2 + 小孔扩张理论窗口）：
    prop_kernel —— `weight_s` / `qc_avg_window` / `predict_qp_window` / `scan_qp_window`
-   （窗口公式：砂土 Yang 2006 / 黏土 Mo & Yu 2017，实现在 1_method 两个脚本）
+                  / `alpha_lcpc` / `alpha_for`（α 唯一真相源：黏土 α(D)，砂土 0.70）
+   prop_window —— 窗口公式唯一真相源：`yang_window` / `moyu_window` / `g0_from_casm`
+                 / `window_fn` / `proposed_curves` / `proposed_at`
+                 （砂土 Yang 2006 / 黏土 Mo & Yu 2017；1_method 验证脚本亦引用本模块）
 2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
    bd2018 / tl2025 / begemann
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
@@ -14,6 +17,10 @@ feat/cavity-expansion-window 分支结构
 """
 from .prop_kernel import (
     ALPHA_NEN,
+    ALPHA_LCPC_SLOPE,
+    D_REF_LCPC,
+    alpha_for,
+    alpha_lcpc,
     boussinesq_weight,
     predict_qp_window as predict_qp_boussinesq,
     predict_qp_window,
@@ -36,6 +43,7 @@ from .koppejan import koppejan_qcavg, koppejan_profile
 from .lcpc import lcpc_qcavg, lcpc_profile
 from .de_border import de_border_qcavg, de_border_profile
 from .de_beer import de_beer_qb, de_beer_profile
+from . import prop_window
 from .prop_phi_cpt import (
     GAMMA_EFF_DRY,
     GAMMA_EFF_SAT,
@@ -60,7 +68,9 @@ from .utils import (
 __all__ = [
     # 本文方法（Boussinesq 权重 + 小孔扩张窗口，本分支）
     "boussinesq_weight", "weight_s", "qc_avg_window",
-    "predict_qp_boussinesq", "predict_qp_window", "scan_qp_window", "ALPHA_NEN",
+    "predict_qp_boussinesq", "predict_qp_window", "scan_qp_window",
+    "ALPHA_NEN", "ALPHA_LCPC_SLOPE", "D_REF_LCPC", "alpha_lcpc", "alpha_for",
+    "prop_window",
     # 锥尺度滤波
     "bd2018_filter_weights", "bd2018_forward_filter", "bd2018_inverse_filter",
     "tl2025_filter_weights", "tl2025_forward_filter", "tl2025_inverse_filter",

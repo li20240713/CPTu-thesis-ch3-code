@@ -11,7 +11,9 @@
 六方法正式口径（α 按各方法原配文献，同 other_tl2025_cpt_pile.py）
 --------------------------------------------------------------
     Koppejan    α = 0.70；LCPC α = ICP-05（随桩径）；de Boorder α = 0.74；
-    De Beer 不乘 α；T&L2025 α = 0.70；本文 χ=η=1 基线 α = 0.70。
+    De Beer 不乘 α；T&L2025 α = 0.70；
+    本文（理论窗口）：黏土 α = α_LCPC(D) = 1−0.5·log10(D/36mm)（2026-11-10 定），
+    砂土 0.70。
 
 ⚠ 适用域说明：Lehane 场地为黏土（不排水条件），χ(φ) 的 Prandtl 机构
    定义于砂土排水承载力；本文方法此处为 χ=1 无参数基线外推，
@@ -44,6 +46,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
+from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
@@ -53,7 +56,8 @@ OUT_CSV = paths.generated("validation", "Lehane_metrics.csv")
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
-ALPHA_NEN = P.ALPHA_NEN
+# 本文 α 由 W.proposed_* 按土性自动取（黏土 α_LCPC(D)、砂土 0.70），
+# 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。
 D_LEHANE = 0.102
 STEP = 0.05
 XA_LIM = (0.0, 0.55)           # (a) 横轴范围（MPa），用户 2026-11-02 指定
@@ -90,8 +94,9 @@ def method_curves(z, qc, D, z_range, step=STEP):
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))
-    zz, qp = P.scan_qp(z, qc, D, alpha=ALPHA_NEN, chi=1.0, eta=1.0,
-                       z_range=z_range, step=step)
+    zz, qp = W.proposed_curves(z, qc, D, "clay",
+                               W.sigma_v_clay_lehane1994,
+                               z_range=z_range, step=step)
     out.append(("proposed", zz, qp))
     return out
 

@@ -2,37 +2,35 @@
 3_apply/sand_zhang2020_cpt_pile.py
 Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证。
 
-链条（本文方法 2026-10-23 起）
------------------------------
-    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z) --Prandtl 几何--> χ(z)
-    --> a_eff = χ·D/2 --> Boussinesq 核加权平均 q_c,avg --> ×α=0.70 --> qp
+链条（本文方法 2026-11-10 起，cavity-expansion-window 分支）
+------------------------------------------------------------
+    qc 剖面 --Kulhawy & Mayne(1990)--> φ′(z_tip)
+    --Yang(2006) 圆柱孔扩张--> (H_u, H_d) 窗口
+    --> Boussinesq 权重（a = D/2 恒定）加权平均 q_c,avg --> ×α（砂土 0.70） --> qp
 
 图  Fig_sand_zhang2020_cpt_pile_phi_inversion.svg（φ′ 反演与基线预测，1×2）
     (a) 实测 qc 剖面（下轴）+ 反演 φ′(z)（上轴）
-    (b) η=1、χ 由反演 φ′ 的预测曲线 + 实测 qp 点
+    (b) 理论窗口（Yang 2006）的预测曲线 + 实测 qp 点
 
-（原「η 敏感性」图已于 2026-11-02 删除：η 在该数据集不可辨识，RMSE 随 η 单调下降，
- 画成敏感性图会被误读为"存在最优 η"；连续扫描结果仍以 CSV 留存。）
+（原「η 敏感性」与 χ(z) 变体随 Prandtl/χ 体系一并移除；本分支改为
+ 窗口入口 kG 的敏感性 CSV，不画图，避免误读为"存在最优参数"。）
 
 三条必须写进论文的假设（详见 methods/prop_phi_cpt.py）
 ----------------------------------------------
 1. q_t ≈ q_c（无孔压通道，砂土中修正量 < 5%）；
 2. σ′ᵥ 按有效重度估算（本场地无水位资料）：主算 γ′=17 kN/m³；
-3. φ′ 夹断于 [25°, 40°]（χ 几何定义域），夹断比例见控制台输出。
+3. φ′ 夹断于 [25°, 40°]（反演稳健性护栏），夹断比例见控制台输出。
 
 ⚠ 样本独立性提醒
 ----------------
 本数据集的 59 个 qp 实测点来自**同一根桩的连续贯入记录**，相邻间距约 0.2 m，
-远小于核窗口总长（≈2·ξ_max·a_eff ≈ 1.3 m），窗口高度重叠。故 (b) 的指标是
-"轨迹拟合优度"，不是 59 个独立试桩的统计；η 的最优值不宜单独作为标定结论
-（实测结果：RMSE 随 η 单调下降，本场地无法内部标定 η；即 η 在此不可辨识，
-默认取 1.0，依据是线性保持性，见 methods/prop_kernel.py 与
-5_parameter_analysis/clay_randolph2004_cpt_linearity.py）。
+远小于窗口总长，窗口高度重叠。故 (b) 的指标是"轨迹拟合优度"，
+不是 59 个独立试桩的统计；不能用本场地单独标定窗口入口参数。
 
 输出
 ----
     图   2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_phi_inversion.svg
-    数据 0Data/generated/validation/Zhang_phi_eta_metrics.csv（η 连续扫描指标，不画图）
+    数据 0Data/generated/validation/Zhang_window_kg_metrics.csv（kG 敏感性，不画图）
 """
 from __future__ import annotations
 
@@ -50,18 +48,17 @@ import paths
 from methods import prop_phi_cpt as PH
 from methods import plot_style as ps
 from methods import prop_kernel as P
+from methods import prop_window as W
 
 OUT_DIR = paths.output("05_工程应用")
 OUT_FIG = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")
-OUT_CSV = paths.generated("validation", "Zhang_phi_eta_metrics.csv")
+OUT_CSV = paths.generated("validation", "Zhang_window_kg_metrics.csv")
 
 D = 0.4                      # 桩径（m），Zhang 数据集
-ALPHA = P.ALPHA_NEN          # 0.70
+ALPHA = P.alpha_for("sand", D)   # 砂土 0.70（黏土为 α_LCPC(D)，本脚本不涉及）
 GAMMA_PRIMARY = PH.GAMMA_EFF_DRY   # 17.0 kN/m³（主算：水位以上/干燥）
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑宽度（m）
-ETA_1 = 1.0                  # 基线上/下尺度比
-ETA_BARS = [0.5, 1.0, 2.0]   # 控制台对照档位
-ETA_SCAN = np.linspace(0.4, 3.0, 27)   # CSV 记录用的连续扫描
+KG_BARS = (2.5, 5.0)        # 窗口入口 kG 敏感性档位（G/qc 经验比）
 STEP = 0.05
 
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
@@ -102,8 +99,8 @@ def style_profile_axes(ax):
     ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
 
 
-def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
-    """(a) qc + 反演 φ′；(b) η=1 预测 vs 实测。"""
+def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi):
+    """(a) qc + 反演 φ′；(b) 理论窗口预测 vs 实测。"""
     fig, axs = ps.new_figure(10.0, 5.0, nrows=1, ncols=2)
 
     # ---------------- (a) 实测 qc + 反演 φ′（双 x 轴） ----------------
@@ -138,10 +135,10 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
 
     # ---------------- (b) η=1 预测（χ 由 φ′ 反演）vs 实测 ----------------
     ax = axs[1]
-    zs, qp1 = P.scan_qp(zq, qc, D, alpha=ALPHA, eta=ETA_1, step=STEP,
-                        chi_of_z=chi_of_z)
+    zs, qp1 = W.proposed_curves(zq, qc, D, "sand", W.sigma_v_default,
+                                step=STEP)
     ax.plot(qp1, zs, "-", color=C_QP, lw=1.8,
-            label=r"预测 $q_p$（$\eta=1$）")
+            label=r"预测 $q_p$（理论窗口）")
     ax.plot(qm, zm, "o", mfc="none", mec=C_OBS, mew=1.4, ms=5.5,
             label=r"实测 $q_p$", zorder=5)
     ax.set_xlim(0, 5.5)
@@ -157,13 +154,13 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z):
     plt.close(fig)
 
 
-def write_eta_scan_csv(zq, qc, zm, qm, chi_of_z):
-    """η 连续扫描指标写 CSV（不画图；η 在本数据集不可辨识，仅留存数值证据）。"""
+def write_kg_scan_csv(zq, qc, zm, qm):
+    """窗口入口 kG 敏感性写 CSV（不画图；结论对 kG 钝感，见 3.3）。"""
     rows = []
-    for k in ETA_SCAN:
-        mp = metrics(qm, P.predict_qp_profile(zq, qc, zm, D, alpha=ALPHA,
-                                              eta=k, chi_of_z=chi_of_z))
-        rows.append({"eta": k, "chi_mode": "phi_inverted", **mp})
+    for k in KG_BARS:
+        yp = np.array([W.proposed_at(zq, qc, zt, D, "sand",
+                                     W.sigma_v_default, kG=k) for zt in zm])
+        rows.append({"kG": k, **metrics(qm, yp)})
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
 
 
@@ -178,28 +175,27 @@ def main():
     z_phi, phi_raw, phi = PH.phi_from_cpt(
         zq, qc, smooth_window=SMOOTH_WIN, gamma_eff=GAMMA_PRIMARY)
     lo_clip, hi_clip = PH.phi_clip_report(phi_raw)
-    chi_of_z, chi_info = PH.chi_interpolator(
-        zq, qc, smooth_window=SMOOTH_WIN, gamma_eff=GAMMA_PRIMARY)
-
-    fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi, chi_of_z)
-    write_eta_scan_csv(zq, qc, zm, qm, chi_of_z)
+    fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi)
+    write_kg_scan_csv(zq, qc, zm, qm)
 
     # ---------------- 控制台摘要 ----------------
-    base = metrics(qm, P.predict_qp_profile(zq, qc, zm, D, alpha=ALPHA,
-                                            eta=ETA_1, chi_of_z=chi_of_z))
+    base = metrics(qm, np.array([
+        W.proposed_at(zq, qc, zt, D, "sand", W.sigma_v_default)
+        for zt in zm]))
     print(f"[Zhang] qc 剖面 {zq.size} 点（{zq.min():.2f}–{zq.max():.2f} m）"
           f" | 实测 qp {zm.size} 点")
     print(f"  φ′ 反演（γ′={GAMMA_PRIMARY}）：{phi.min():.1f}–{phi.max():.1f}°"
           f"，均值 {phi.mean():.1f}°")
     print(f"  夹断比例：低于 {PH.PHI_CLIP[0]}° {lo_clip*100:.1f}%，"
           f"高于 {PH.PHI_CLIP[1]}° {hi_clip*100:.1f}%")
-    print(f"  χ 区间：{chi_info['chi'].min():.2f}–{chi_info['chi'].max():.2f}")
-    print(f"  η=1 基线：RMSE={base['RMSE']:.3f}  bias={base['bias']:+.3f}"
+    print(f"  窗口基准：kG={W.KG}，α={ALPHA}")
+    print(f"  理论窗口基线：RMSE={base['RMSE']:.3f}  bias={base['bias']:+.3f}"
           f"  R2={base['R2']:.3f}  n={base['n']}")
-    for k in ETA_BARS:
-        mp = metrics(qm, P.predict_qp_profile(zq, qc, zm, D, alpha=ALPHA,
-                                              eta=k, chi_of_z=chi_of_z))
-        print(f"  η={k:g}    ：RMSE={mp['RMSE']:.3f}  R2={mp['R2']:.3f}")
+    for k in KG_BARS:
+        yp_k = np.array([W.proposed_at(zq, qc, zt, D, "sand",
+                                       W.sigma_v_default, kG=k) for zt in zm])
+        mp = metrics(qm, yp_k)
+        print(f"  kG={k:g}   ：RMSE={mp['RMSE']:.3f}  R2={mp['R2']:.3f}")
     print(f"  ⚠ 59 点为同一根桩连续贯入记录（非独立样本），见 docstring")
     print(f"  保存 → {OUT_FIG}\n  保存 → {OUT_CSV}")
 
