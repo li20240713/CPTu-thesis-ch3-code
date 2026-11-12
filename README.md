@@ -156,15 +156,16 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应 `5_parameter_analysis/` 脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
 | `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_clay_zhang2020_cpt_pile；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
 
-当前 `2Output/` 下共 **25 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 10 张（9 张现行 + 1 张已作废待归档的 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`）。编号暂定、整章重排时统一。完整对照、逐图功能与公式索引见：
+当前 `2Output/` 下共 **25 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 10 张（9 张现行 + 1 张已作废待归档的 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`）。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
-- `6_doc/ch3_figure_logic.md`（Markdown 版；方法章节为旧体系历史存档，数据条目已同步至 2026-11-12）
-- `6_doc/ch3_figure_logic.html`（网页版，MathJax 渲染；2026-11-09 旧快照，未同步）
+- `6_doc/ch3_outline.md`（大纲 v6：图件总表、逐图编号与待补清单）
+- `6_doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
+- `6_doc/ch3_s2_parameter_analysis.md`（3.3 参数口径与现行合并指标）
 - `6_doc/data_info.md`（七个场地的桩型 / 桩径 / 深度范围 / 场地位置 / 文献唯一清单）
-- `6_doc/ch3_outline.md`（大纲 v6）、`ch3_s2_derivation.md`、`ch3_s2_parameter_analysis.md`（现行方法与指标）
 
-单场地与汇总图均已落地；`ch3_figure_logic.md` §5 的「待补图件」表已标注完成/作废，
-余下待办见 `ch3_outline.md` §4 与 `data_info.md` §5。
+单场地与汇总图均已落地；余下待办见 `ch3_outline.md` §4 与 `data_info.md` §5。
+> 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `6_doc/`
+> （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
 
 ---
 
@@ -195,5 +196,5 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
    - `3_apply/`：`<土性>_<来源>_cpt[_pile]`（砂土 `sand` / 黏土 `clay` / 无记录 `other`；无桩端数据省略 `_pile`）。
    - `5_parameter_analysis/`：同上命名，但只放**无桩端**的锥尺度验证。
    - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
-   - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_figure_logic`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；同一文档的 `.md` 与 `.html` 必须同 stem。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
+   - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_outline`、`ch3_intro_avg_methods`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；如同时产出 `.html`，须与 `.md` 同 stem（当前 `6_doc/` 仅保留 Markdown）。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
    - **正式编号图件名 = `Fig_` + 脚本名**；`2Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。
