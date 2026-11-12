@@ -50,8 +50,9 @@ OUT = paths.output("02_本文卷积核", "Fig_prop_window_schematic.svg")
 
 D = 0.40                       # 算例桩径 (m)
 PHI = 35.0
-G = W.KG * 10.0 * 1000.0       # kG × q_c = 2.5 × 10 MPa
 P0 = 113.0                     # 算例 p′₀ (kPa)
+SV0 = 3.0 * P0 / (1.0 + 2.0 * W.K0)          # 对应 σ′v0 = 169.5 kPa
+G = W.g_from_cpt(10.0 * 1000.0, SV0)         # Rix & Stokoe：q_c=10 MPa
 MU, V, KAPPA, R0 = W.MU, W.V_SPEC, W.KAPPA, W.R0
 
 SHAFT_TOP = -4.6               # 桩身顶端（D 单位，负=桩端以上）

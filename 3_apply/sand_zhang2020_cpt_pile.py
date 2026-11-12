@@ -13,7 +13,7 @@ Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证。
     (b) 理论窗口（Yang 2006）的预测曲线 + 实测 qp 点
 
 （原「η 敏感性」与 χ(z) 变体随 Prandtl/χ 体系一并移除；本分支改为
- 窗口入口 kG 的敏感性 CSV，不画图，避免误读为"存在最优参数"。）
+ G 整体缩放 g_scale 的敏感性 CSV，不画图，避免误读为"存在最优参数"。）
 
 三条必须写进论文的假设（详见 methods/prop_phi_cpt.py）
 ----------------------------------------------
@@ -30,7 +30,7 @@ Zhang (2020) 砂土场地：接入 CPT 反演 φ′ 后的预测验证。
 输出
 ----
     图   2Output/05_工程应用/Fig_sand_zhang2020_cpt_pile_phi_inversion.svg
-    数据 0Data/generated/validation/Zhang_window_kg_metrics.csv（kG 敏感性，不画图）
+    数据 0Data/generated/validation/Zhang_window_gscale_metrics.csv（g_scale 敏感性，不画图）
 """
 from __future__ import annotations
 
@@ -52,13 +52,13 @@ from methods import prop_window as W
 
 OUT_DIR = paths.output("05_工程应用")
 OUT_FIG = os.path.join(OUT_DIR, "Fig_sand_zhang2020_cpt_pile_phi_inversion.svg")
-OUT_CSV = paths.generated("validation", "Zhang_window_kg_metrics.csv")
+OUT_CSV = paths.generated("validation", "Zhang_window_gscale_metrics.csv")
 
 D = 0.4                      # 桩径（m），Zhang 数据集
 ALPHA = P.alpha_for("sand", D)   # 砂土 0.70（黏土为 α_LCPC(D)，本脚本不涉及）
 GAMMA_PRIMARY = PH.GAMMA_EFF_DRY   # 17.0 kN/m³（主算：水位以上/干燥）
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑宽度（m）
-KG_BARS = (2.5, 5.0)        # 窗口入口 kG 敏感性档位（G/qc 经验比）
+G_SCALE_BARS = (0.15, 0.30, 0.50, 1.00)   # G 折减档敏感性（基准 0.30；非标定参数）
 STEP = 0.05
 
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
@@ -154,13 +154,13 @@ def fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi):
     plt.close(fig)
 
 
-def write_kg_scan_csv(zq, qc, zm, qm):
-    """窗口入口 kG 敏感性写 CSV（不画图；结论对 kG 钝感，见 3.3）。"""
+def write_gscale_scan_csv(zq, qc, zm, qm):
+    """G 整体缩放 g_scale 敏感性写 CSV（不画图；结论对 g_scale 钝感，见 3.3）。"""
     rows = []
-    for k in KG_BARS:
+    for k in G_SCALE_BARS:
         yp = np.array([W.proposed_at(zq, qc, zt, D, "sand",
-                                     W.sigma_v_default, kG=k) for zt in zm])
-        rows.append({"kG": k, **metrics(qm, yp)})
+                                     W.sigma_v_default, g_scale=k) for zt in zm])
+        rows.append({"g_scale": k, **metrics(qm, yp)})
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
 
 
@@ -176,7 +176,7 @@ def main():
         zq, qc, smooth_window=SMOOTH_WIN, gamma_eff=GAMMA_PRIMARY)
     lo_clip, hi_clip = PH.phi_clip_report(phi_raw)
     fig1_phi_inversion(zq, qc, zm, qm, z_phi, phi)
-    write_kg_scan_csv(zq, qc, zm, qm)
+    write_gscale_scan_csv(zq, qc, zm, qm)
 
     # ---------------- 控制台摘要 ----------------
     base = metrics(qm, np.array([
@@ -188,14 +188,14 @@ def main():
           f"，均值 {phi.mean():.1f}°")
     print(f"  夹断比例：低于 {PH.PHI_CLIP[0]}° {lo_clip*100:.1f}%，"
           f"高于 {PH.PHI_CLIP[1]}° {hi_clip*100:.1f}%")
-    print(f"  窗口基准：kG={W.KG}，α={ALPHA}")
+    print(f"  窗口基准：G=Rix&Stokoe（g_scale={W.G_SCALE}），α={ALPHA}")
     print(f"  理论窗口基线：RMSE={base['RMSE']:.3f}  bias={base['bias']:+.3f}"
           f"  R2={base['R2']:.3f}  n={base['n']}")
-    for k in KG_BARS:
+    for k in G_SCALE_BARS:
         yp_k = np.array([W.proposed_at(zq, qc, zt, D, "sand",
-                                       W.sigma_v_default, kG=k) for zt in zm])
+                                       W.sigma_v_default, g_scale=k) for zt in zm])
         mp = metrics(qm, yp_k)
-        print(f"  kG={k:g}   ：RMSE={mp['RMSE']:.3f}  R2={mp['R2']:.3f}")
+        print(f"  g_scale={k:g} ：RMSE={mp['RMSE']:.3f}  R2={mp['R2']:.3f}")
     print(f"  ⚠ 59 点为同一根桩连续贯入记录（非独立样本），见 docstring")
     print(f"  保存 → {OUT_FIG}\n  保存 → {OUT_CSV}")
 

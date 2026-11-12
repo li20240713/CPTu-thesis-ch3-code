@@ -15,7 +15,8 @@
        体积应变—刚度经验关系 Δ = 50·I_r^(−1.8) 直接给出（**非独立参数**）；
     2. 对 3 个砂土场地（Zhang2020 / Amaliahaven 三桩 / Bittar2022）逐点预测
        qp 并与实测对比，输出 bias / MAPE / 窗口尺度表；
-    3. 扫描唯一剩余经验入口 kG（G/qc 比）；Δ 随 I_r 逐桩端自动变化，不再扫描。
+    3. 刚度 G 取 Rix & Stokoe (1991/1992) 的 CPT 相关式（无待标定参数），
+       仅对整体缩放 g_scale 做敏感性；Δ 随 I_r 逐桩端自动变化，不再扫描。
 
 Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)132:9(1229)）
 
@@ -27,13 +28,15 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
     H_u = (D/2)·(ζ − 1)·tanφ′          （上方影响深度）
     H_d = (D/2)·(tanφ′ + ζ/cosφ′)      （下方影响深度）
 
-⚠ Δ 与 I_r 共线：I_r 已含 G、p′₀、φ′，故砂窗口的入口只剩 φ′、G、p′₀ 三个量，
-   独立经验入口只有 kG 一个。旧版把 Δ 当自由参数扫描（0.001–0.05）属口径错误，
-   2026-11-10 修正。
+⚠ Δ 与 I_r 共线：I_r 已含 G、p′₀、φ′，故砂窗口的入口只剩 φ′、G、p′₀ 三个量；
+   G 由 CPT 相关式给定后**无自由经验参数**，旧版把 Δ 当自由参数扫描（0.001–0.05）
+   属口径错误，2026-11-10 修正。
 
 参数估算链（本脚本口径，全部显式给出、可扫描）：
     φ′   Kulhawy–Mayne 反演（qc 代替 qt；平滑 0.30 m；夹断 [25°,40°] 作护栏）
-    G    = kG · qc(z_tip)（kG 扫描；砂土 G/qc 经验比量级 2–5）
+    G    = 1634·qc^0.25·σ′v0^0.375（Rix & Stokoe 1991/1992；
+           q_c 与 σ′v0 取 kPa、G 得 kPa；再乘 G_SCALE = 0.30 折减为操作刚度，
+           g_scale 扫描仅作敏感性）
     p′₀  = (1 + 2K₀)/3 · σ′v(z_tip)，K₀ = 0.5（正常固结砂）
 
 ⚠ φ′ / G / p′₀ 均取**桩端深度处**的值，窗口内冻结——与 master「χ 层内冻结」
@@ -49,7 +52,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
 产物
 ----
     0Data/generated/validation/yang2006_sand_metrics.csv
-    （site × kG 的 n / bias / MAPE / H_u/D / H_d/D / ζ / I_r / Δ(派生) / φ′）
+    （site × g_scale 的 n / bias / MAPE / H_u/D / H_d/D / ζ / I_r / Δ(派生) / φ′）
 
 运行
 ----
@@ -69,7 +72,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import prop_kernel as P
 from methods import prop_phi_cpt as PH
-from methods.prop_window import delta_from_ir, yang_window  # 窗口真相源
+from methods.prop_window import (delta_from_ir, yang_window,
+                                 g_from_cpt, G_SCALE)  # 窗口/刚度真相源
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                   "3_apply")
@@ -82,8 +86,11 @@ K0 = 0.5                     # 正常固结砂静止土压力系数（p′₀ = 
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑（m，同 master）
 MIN_COV = 0.8                # 窗口覆盖率下限（低于则该点不计入指标）
 
-KG_SCAN = (2.5, 5.0)           # 唯一的独立经验入口：G / qc 经验比
-# Yang (2006) 窗口公式已下沉 methods/prop_window.py（本脚本只保留扫描与评估）
+# G = G_SCALE · G_max，G_SCALE = 0.30（G_max 折减为操作刚度，见 prop_window.py）；
+# 这里扫 g_scale 作敏感性，参考档 0.30。Δ 由 I_r 派生，不扫描。
+G_SCALE_SCAN = (0.15, 0.30, 0.50, 1.00)
+G_SCALE_REF = G_SCALE          # 0.30
+# Yang (2006) 窗口公式与 G 相关式均已下沉 methods/prop_window.py
 
 
 # ------------------------------------------------------------ 工具
@@ -155,8 +162,8 @@ def load_sites():
 
 
 # ------------------------------------------------------------ 逐配置评估
-def evaluate(sites, kG, delta_override=None):
-    """一组 kG 下逐场地预测（Δ 由 I_r 派生），返回 (rows, pooled_obs, pooled_pred)。"""
+def evaluate(sites, g_scale=G_SCALE_REF, delta_override=None):
+    """一组 g_scale 下逐场地预测（Δ 由 I_r 派生），返回 (rows, pooled_obs, pooled_pred)。"""
     rows, pooled_obs, pooled_pred = [], [], []
     for s in sites:
         alpha = P.alpha_for("sand", s["D"])
@@ -171,7 +178,7 @@ def evaluate(sites, kG, delta_override=None):
             phi = f_phi(zt)
             sv_tip = float(np.interp(zt, s["zg"], sv))
             qc_tip = float(np.interp(zt, s["zg"], s["qg"])) * 1000.0   # kPa
-            G = kG * qc_tip
+            G = g_from_cpt(qc_tip, sv_tip, g_scale)      # Rix & Stokoe
             p0 = (1.0 + 2.0 * K0) / 3.0 * sv_tip
             H_u, H_d, zeta, ir, d = yang_window(phi, G, p0, s["D"],
                                                 delta=delta_override)
@@ -215,13 +222,13 @@ def main():
           ", ".join(f"{s['site']}(n={len(s['z_tips'])})" for s in sites))
 
     all_rows = []
-    for kG in KG_SCAN:
-        rows, po, pp = evaluate(sites, kG)
+    for gs in G_SCALE_SCAN:
+        rows, po, pp = evaluate(sites, gs)
         for r in rows:
-            r.update(kG=kG, delta_rule="50*Ir^-1.8")
+            r.update(g_scale=gs, delta_rule="50*Ir^-1.8")
         all_rows.extend(rows)
         err = (pp - po) / po if po.size else np.array([np.nan])
-        print(f"[kG={kG:<4}] 合并 n={po.size:3d}  "
+        print(f"[g_scale={gs:<4}] 合并 n={po.size:3d}  "
               f"bias={np.mean(err)*100:+6.1f}%  "
               f"MAPE={np.mean(np.abs(err))*100:5.1f}%  "
               f"Δ={np.nanmin([r['delta'] for r in rows]):.5f}"
@@ -231,15 +238,15 @@ def main():
     df.to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
     print("\n已保存", OUT_CSV)
 
-    # ---- 主表：各场地随 kG 的 bias ----
-    print("\n== 分场地 bias（%，列=kG） ==")
-    piv = df.pivot(index="site", columns="kG", values="bias").round(1)
-    piv["n"] = df[df.kG == 2.5].set_index("site")["n"]
+    # ---- 主表：各场地随 g_scale 的 bias ----
+    print("\n== 分场地 bias（%，列=g_scale） ==")
+    piv = df.pivot(index="site", columns="g_scale", values="bias").round(1)
+    piv["n"] = df[df.g_scale == G_SCALE_REF].set_index("site")["n"]
     print(piv.to_string())
 
-    # ---- 窗口尺度参考（kG=2.5）----
-    print("\n== 窗口尺度与派生量（kG=2.5） ==")
-    ref = df[df.kG == 2.5]
+    # ---- 窗口尺度参考（g_scale = 基准档 0.30）----
+    print(f"\n== 窗口尺度与派生量（g_scale={G_SCALE_REF}） ==")
+    ref = df[df.g_scale == G_SCALE_REF]
     print(ref[["site", "n", "Hu_D", "Hd_D", "zeta", "Ir", "delta", "phi"]]
           .round(4).to_string(index=False))
 

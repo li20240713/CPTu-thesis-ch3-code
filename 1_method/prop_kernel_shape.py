@@ -1,7 +1,7 @@
 """
 1_method/prop_kernel_shape.py — 本文卷积核形状（Boussinesq 圆盘载荷轴线解）。
 
-feat/cavity-expansion-window（2026-11-10 重建；旧 χ/η 版已随 Prandtl 体系废弃）
+feat/cavity-expansion-window（2026-11-10 重建；2026-11-11 拆图）
 --------------------------------------------------------------------------
 核函数（式 3-6，本分支恒定）：
 
@@ -10,17 +10,21 @@ feat/cavity-expansion-window（2026-11-10 重建；旧 χ/η 版已随 Prandtl �
 唯一尺度是桩端等效圆盘半径 a = D/2（载荷面积 πD²/4 的等效圆盘），
 不含任何土性参数；土性只通过窗口 [−H_u, +H_d] 进入（见 prop_window_law.py）。
 
-两联：
-    (a) 物理坐标：D = 0.2 / 0.4 / 0.6 m 三条 w(s)，标注 a = D/2
-        —— 核的宽度只由桩端尺寸决定，D 越大核越宽；
-    (b) 归一化 + 截断：w–s/D 三条完全重合（核形自相似，式 3-6 只依赖 s/D），
-        并叠砂土窗口 [−H_u, +H_d]（式 3-10、3-11）与黏土窗口 [±H]（式 3-15）
-        的代表值，标出式 (3-16) 的截断权重。
+三张独立图（不再用 (a)(b) 子图标注）
+------------------------------------
+    图 3-1  Fig_prop_kernel_shape        物理坐标：D = 0.2/0.4/0.6 m 三条 w(s)，
+                                         横轴 ±1 m 贴边、纵轴 0–1.1（刻度至 1.0）；
+                                         核宽只由桩端尺寸决定，D 越大核越宽。
+    图 3-2  Fig_prop_kernel_window       归一化 w–s/D 的两联：
+                                         (a) 砂土窗口 [−H_u, +H_d]（不对称）
+                                         (b) 黏土窗口 [±H]（对称）
+                                         截断点 ○ = 上界、△ = 下界，s/D = 0 处加竖虚线。
 
 产物
 ----
-    2Output/02_本文卷积核/Fig_prop_kernel_shape.svg   （图 3-1）
-    0Data/generated/method_geometry/kernel_table.csv  （核特征数值表）
+    2Output/02_本文卷积核/Fig_prop_kernel_shape.svg        （图 3-1）
+    2Output/02_本文卷积核/Fig_prop_kernel_window.svg       （图 3-2，两联）
+    0Data/generated/method_geometry/kernel_table.csv       （核特征数值表）
 
 运行
 ----
@@ -44,14 +48,15 @@ from methods import prop_kernel as P
 from methods import prop_window as W
 
 OUT = paths.output("02_本文卷积核", "Fig_prop_kernel_shape.svg")
+OUT_WIN = paths.output("02_本文卷积核", "Fig_prop_kernel_window.svg")
 OUT_CSV = paths.generated("method_geometry", "kernel_table.csv")
 
 D_LIST = (0.20, 0.40, 0.60)      # 作图用桩径 (m)
-Z_MAX = 1.20                     # 物理坐标横轴半幅 (m)
-XI_HALF = 0.6524                 # w = 0.5 的位置（单位 D）：s/a = 1.3048，a = D/2
+Z_MAX = 1.00                     # 物理坐标横轴半幅 (m)，刻度与边框同止于 ±1
 
 # 截断位置取 §4.1 / §4.2 的算例，保证图—文—公式三处数值一致
-SAND_CASE = dict(phi=35.0, G=25_000.0, p0=113.0, D=0.40)    # φ′=35°、q_c=10 MPa、kG=2.5、z=10 m
+SAND_CASE = dict(phi=35.0, G=W.g_from_cpt(10_000.0, 169.5), p0=113.0, D=0.40)
+# φ′=35°、q_c=10 MPa、σ′v0=169.5 kPa（z≈10 m）→ G 按 Rix & Stokoe ≈112 MPa
 CLAY_CASE = dict(mu=W.MU, v=W.V_SPEC, kappa=W.KAPPA, r0=W.R0, p0=113.0, D=0.40)
 
 
@@ -94,22 +99,23 @@ def cases():
     return sand, clay
 
 
-def main():
-    sand, clay = cases()
+# ---------------------------------------------------------------- 图 3-1 核形
+def fig_kernel():
+    """物理坐标下的核形：三条 w(s)，尺度只随 D 变，与土性无关。"""
     z = np.linspace(-Z_MAX, Z_MAX, 2401)
+    fig, ax = ps.new_figure(5.0, 4.1)
 
-    fig, axs = ps.new_figure(10.0, 4.6, nrows=1, ncols=2)
-
-    # ------------------------------------------------ (a) 物理坐标
-    ax = axs[0]
     for D, key in zip(D_LIST, ("navy", "teal", "amber")):
-        ax.plot(z, P.weight_s(z, D), color=ps.PALETTE[key], lw=1.7,
-                label=rf"$D$ = {D:.1f} m")
-    D0 = 0.40                                     # a = D/2 的标注取 D = 0.4
+        ax.plot(z, P.weight_s(z, D), color=ps.PALETTE[key], lw=1.8,
+                label=rf"$D = {D:.1f}\ \mathrm{{m}}$")
+
+    # 等效圆盘半径 a = D/2 标在 D = 0.4 曲线上
+    D0 = 0.40
     ax.annotate("", xy=(D0 / 2, 0.70), xytext=(0.0, 0.70),
                 arrowprops=dict(arrowstyle="<->", lw=1.0,
                                 color=ps.PALETTE["grey"]))
     ax.text(D0 / 4, 0.735, r"$a = D/2$", ha="center", va="bottom", fontsize=11)
+
     ax.set_xlim(-Z_MAX, Z_MAX)
     ax.set_ylim(0.0, 1.10)
     ax.set_xticks([-1.0, -0.5, 0.0, 0.5, 1.0])
@@ -118,58 +124,46 @@ def main():
         ax, invert_y=False, add_tip_label=False,
         xlabel=r"距桩端距离  $s$  ($\mathrm{m}$)",
         ylabel=r"权重  $w$")
+
     leg = ax.legend(loc="upper right", frameon=True, fontsize=10,
                     title=r"桩径 $D$", title_fontsize=10)
     leg.get_title().set_fontname(ps.FONT_CN)
     for t in leg.get_texts():
         t.set_fontname(ps.FONT_CN)
-    ps.label_panel(ax, "(a)")
 
-    # ------------------------------------------------ (b) 归一化 + 截断
-    ax = axs[1]
-    xx = np.linspace(-3.6, 5.6, 3001)
-    hu, hd, hc = sand["Hu"], sand["Hd"], clay["H"]
+    fig.tight_layout()
+    ps.save(fig, OUT, bbox=None)
+    plt.close(fig)
 
-    ax.axvspan(-hu, hd, color=ps.PALETTE["amber"], alpha=0.10, lw=0, zorder=0)
-    ax.axvspan(-hc, hc, color=ps.PALETTE["teal"], alpha=0.10, lw=0, zorder=0)
 
-    for D, key, lsty, mk, mks in zip(
-            D_LIST, ("navy", "teal", "amber"),
-            ("-", (0, (5, 2)), (0, (2, 2))),
-            (None, "o", "^"), (0, 9, 9)):
-        ax.plot(xx, w_of_sD(xx), color=ps.PALETTE[key], lw=1.7, ls=lsty,
-                marker=mk, markevery=380, markersize=mks,
-                markerfacecolor="none", markeredgewidth=1.1,
-                label=rf"$D$ = {D:.1f} m")
+# ------------------------------------------------ 图 3-2 窗口截断（两联）
+C_SAND = "#E64A19"      # 图 (a) 曲线与窗口带（用户指定色）
 
-    # 半宽 w = 0.5
-    ax.plot([0.0, XI_HALF], [0.5, 0.5], color=ps.PALETTE["grey"], lw=0.9, ls=":")
-    ax.plot([XI_HALF, XI_HALF], [0.0, 0.5], color=ps.PALETTE["grey"], lw=0.9, ls=":")
-    ax.text(XI_HALF + 0.10, 0.545, r"半宽  $s = 0.652\,D$", fontsize=9.5,
-            fontname=ps.FONT_CN, color=ps.PALETTE["grey"])
 
-    # 截断线
-    for xv, key, lsty in ((-hu, "amber", (0, (5, 2))), (hd, "amber", (0, (5, 2))),
-                          (-hc, "teal", (0, (1, 1))), (hc, "teal", (0, (1, 1)))):
-        ax.axvline(xv, color=ps.PALETTE[key], lw=1.1, ls=lsty, zorder=1)
+def _window_panel(ax, h_lo, h_hi, colour, curve_colour, marker, win_label,
+                  tag, xlim, xticks, marker_step=1.0):
+    """单个土性的归一化核形 + 截断窗口。
 
-    # 截断处的权重值（错位摆放，避免互相重叠）
-    w_hu, w_hd = float(w_of_sD(hu)), float(w_of_sD(hd))
-    w_hc = float(w_of_sD(hc))
-    for xv, wv, key in ((-hu, w_hu, "amber"), (hd, w_hd, "amber"),
-                        (-hc, w_hc, "teal"), (hc, w_hc, "teal")):
-        ax.plot([xv], [wv], marker="o", ms=5, mfc="white",
-                mec=ps.PALETTE[key], mew=1.2, zorder=4)
-    ax.text(-hu - 0.12, w_hu + 0.115, rf"$w(-H_u)={w_hu:.3f}$", ha="right",
-            fontsize=9.5, color=ps.PALETTE["amber"])
-    ax.text(hd + 0.12, w_hd + 0.035, rf"$w(+H_d)={w_hd:.3f}$", fontsize=9.5,
-            color=ps.PALETTE["amber"])
-    ax.text(hc - 0.15, w_hc + 0.155, rf"$w(\pm H)={w_hc:.3f}$", ha="right",
-            fontsize=9.5, color=ps.PALETTE["teal"])
+    曲线上按 s/D 等间隔取数据点，用空心标记（(a) ○ / (b) △）；s/D = 0 处加竖虚线。
+    """
+    xx = np.linspace(xlim[0], xlim[1], 3001)
 
-    ax.set_xlim(-3.6, 5.6)
+    ax.axvspan(h_lo, h_hi, color=colour, alpha=0.10, lw=0, zorder=0)
+    # 桩端位置：s/D = 0
+    ax.axvline(0.0, color=ps.PALETTE["grey"], lw=1.0, ls=(0, (4, 3)), zorder=1)
+    for xv in (h_lo, h_hi):
+        ax.axvline(xv, color=colour, lw=1.2, ls=(0, (5, 2)), zorder=1)
+
+    # 曲线上的取样点（空心标记）
+    xm = np.arange(np.ceil(xlim[0]), np.floor(xlim[1]) + 1e-9, marker_step)
+    idx = [int(np.argmin(np.abs(xx - xv))) for xv in xm]
+    ax.plot(xx, w_of_sD(xx), color=curve_colour, lw=1.8, marker=marker,
+            markevery=idx, ms=6.5, mfc="white", mec=curve_colour, mew=1.3,
+            zorder=3, label=r"权重  $w(s)$")
+
+    ax.set_xlim(*xlim)
     ax.set_ylim(0.0, 1.10)
-    ax.set_xticks([-2, 0, 2, 4])
+    ax.set_xticks(xticks)
     ax.set_yticks([0.0, 0.2, 0.5, 0.8, 1.0])
     ps.apply_base_style(
         ax, invert_y=False, add_tip_label=False,
@@ -177,27 +171,42 @@ def main():
         ylabel=r"权重  $w$")
 
     handles = [
-        plt.Line2D([], [], color=ps.PALETTE["navy"], lw=1.7, label=r"$D$ = 0.2 m"),
-        plt.Line2D([], [], color=ps.PALETTE["teal"], lw=1.7, ls=(0, (5, 2)),
-                   marker="o", markevery=[0], markersize=9,
-                   markerfacecolor="none", label=r"$D$ = 0.4 m"),
-        plt.Line2D([], [], color=ps.PALETTE["amber"], lw=1.7, ls=(0, (2, 2)),
-                   marker="^", markevery=[0], markersize=9,
-                   markerfacecolor="none", label=r"$D$ = 0.6 m"),
-        Patch(facecolor=ps.PALETTE["amber"], alpha=0.3,
-              label=r"砂窗口  $[-H_u,\;+H_d]$"),
-        Patch(facecolor=ps.PALETTE["teal"], alpha=0.3,
-              label=r"黏窗口  $[-H,\;+H]$"),
+        plt.Line2D([], [], color=curve_colour, lw=1.8, marker=marker, ms=6.5,
+                   mfc="white", mec=curve_colour, mew=1.3, label=r"权重  $w(s)$"),
+        Patch(facecolor=colour, alpha=0.3, label=win_label),
     ]
     leg = ax.legend(handles=handles, loc="upper right", frameon=True,
-                    fontsize=9.5, handlelength=2.4)
+                    fontsize=9.5, handlelength=2.4, borderpad=0.5,
+                    labelspacing=0.35, facecolor="white", framealpha=1.0)
     for t in leg.get_texts():
         t.set_fontname(ps.FONT_CN)
-    ps.label_panel(ax, "(b)")
+    ps.label_panel(ax, tag)
+
+
+def fig_window(hu, hd, hc):
+    """图 3-2：砂土（不对称）与黏土（对称）窗口截断并置。"""
+    fig, axs = ps.new_figure(10.0, 4.3, nrows=1, ncols=2)
+
+    # 砂：窗口上下不对称，正方向留出比负方向更宽的余量
+    _window_panel(axs[0], -hu, hd, C_SAND, C_SAND, "o",
+                  r"砂土窗口  $[-H_u,\;+H_d]$",
+                  "(a)", xlim=(-3.0, 5.5), xticks=[-2, 0, 2, 4])
+    # 黏：窗口对称，配色沿用深蓝曲线 + 青色窗口带；标记用倒三角
+    _window_panel(axs[1], -hc, hc, ps.PALETTE["teal"], ps.PALETTE["navy"], "v",
+                  r"黏土窗口  $[-H,\;+H]$",
+                  "(b)", xlim=(-4.0, 4.0), xticks=[-4, -2, 0, 2, 4])
 
     fig.tight_layout()
-    ps.save(fig, OUT, bbox=None)
+    ps.save(fig, OUT_WIN, bbox=None)
     plt.close(fig)
+
+
+def main():
+    sand, clay = cases()
+    hu, hd, hc = sand["Hu"], sand["Hd"], clay["H"]
+
+    fig_kernel()
+    fig_window(hu, hd, hc)
 
     # ------------------------------------------------ 数值表
     eq = mass_single_side(1e4)                    # ∫₀^∞ w dξ（单位 a）
@@ -206,7 +215,7 @@ def main():
         a = D / 2
         rows.append(dict(
             D=D, a=a,
-            half_width_over_D=XI_HALF,
+            half_width_over_D=0.6524,
             w_at_0p5D=float(P.boussinesq_weight(0.5 * D, a)),
             w_at_1D=float(P.boussinesq_weight(1.0 * D, a)),
             w_at_2D=float(P.boussinesq_weight(2.0 * D, a)),
@@ -215,8 +224,10 @@ def main():
 
     loss = 1.0 - (mass_single_side(2 * hu) + mass_single_side(2 * hd)) / 4.0
     loss_c = 1.0 - 2.0 * mass_single_side(2 * hc) / 4.0
+    w_hu, w_hd, w_hc = (float(w_of_sD(hu)), float(w_of_sD(hd)),
+                        float(w_of_sD(hc)))
 
-    print(f"[kernel] a = D/2；w = 0.5 于 s = {XI_HALF:.4f} D；"
+    print(f"[kernel] a = D/2；w = 0.5 于 s = 0.6524 D；"
           f"w(1D) = {rows[0]['w_at_1D']:.4f}、w(2D) = {rows[0]['w_at_2D']:.4f}")
     print(f"[kernel] 单侧核质量 ∫₀^∞ w ds = {eq:.4f} a ⇒ 等效半宽 = {eq:.4f} a = {eq:.3f} D")
     print(f"[kernel] 砂窗口（φ′=35°、q_c=10 MPa、p′₀=113 kPa）："
@@ -226,6 +237,7 @@ def main():
     print(f"[kernel] 截断权重：砂 {w_hu:.3f} / {w_hd:.3f}，黏 {w_hc:.3f}")
     print(f"[kernel] 截断质量损失：砂 {loss * 100:.1f}%，黏 {loss_c * 100:.1f}%")
     print(f"[kernel] 已保存 → {OUT}")
+    print(f"[kernel] 已保存 → {OUT_WIN}")
 
 
 if __name__ == "__main__":

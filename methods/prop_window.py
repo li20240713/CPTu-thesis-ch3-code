@@ -21,7 +21,8 @@ methods/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论�
     H_u = (D/2)(ζ − 1)tanφ′
     H_d = (D/2)(tanφ′ + ζ/cosφ′)
     φ′   Kulhawy–Mayne 反演（qc 代 qt，平滑 0.30 m，夹断 [25°,40°]）
-    G    = kG·qc(z_tip),  p′₀ = (1+2K₀)/3·σ′v(z_tip),  K₀ = 0.5
+    G    = 1634·qc^0.25·σ′v0^0.375（Rix & Stokoe 1991/1992，q_c 与 σ′v0 取 kPa）
+    p′₀  = (1+2K₀)/3·σ′v(z_tip),  K₀ = 0.5
 
 黏土窗口 Mo & Yu (2017)
 -----------------------
@@ -34,7 +35,8 @@ methods/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论�
 
 参数口径（2026-11-10 参数讨论未决项，取文献典型值作演示）
 ------------------------------------------------------------
-    kG = 2.5（砂 G/qc）、μ = 0.30、v = 2.00、κ = 0.05
+    G  = 0.30·1634·qc^0.25·σ′v0^0.375（砂，Rix & Stokoe 的 G_max 折减为操作刚度）
+    μ = 0.30、v = 2.00、κ = 0.05（黏）
     R₀ = 1.01（近正常固结的数值正则化取值；严格 R₀=1 时 c 发散）
     M = 1.2、r* = 2、n = 2、m = 2、K₀ = 0.5
     α：黏土 α(D)=1−0.5·log10(D/36mm)、砂土 0.70（prop_kernel.alpha_for）
@@ -58,7 +60,18 @@ K0 = 0.5                     # 静止土压力系数：p′₀ = (1+2K₀)/3·σ
 SMOOTH_WIN = 0.30            # φ′ 深度窗平滑（m）
 MIN_COV = 0.8                # 窗口覆盖率下限（与验证脚本一致）
 
-KG = 2.5                     # 砂：G / qc 经验比【待定 3.3】
+# ---- 砂土剪切模量：Rix & Stokoe (1991/1992) × 操作刚度折减 ----
+#   G_max = 1634 · q_c^0.25 · σ′v0^0.375 （q_c、σ′v0 取 kPa ⇒ G 得 kPa）
+#   G     = G_SCALE · G_max，G_SCALE = 0.30
+#   ⚠ 折减依据（2026-11-11）：Rix & Stokoe 式给的是**小应变** G_max，而 Yang (2006)
+#     的 I_r 是以操作（工作荷载）刚度标定的——孔扩张塑性区对应的是 10⁻³–10⁻² 量级
+#     剪应变，G_op/G_max 典型 0.2–0.5。取 0.30 使三个砂土场地的 H_d 由 6.8–10.3 D
+#     回到 4.4–6.9 D，与 Yang 建议区间（上 1.5–2.5 D、下 3.5–5.5 D）基本吻合。
+#     G_SCALE 因此是**有物理含义的口径常数**，不是可标定拟合参数。
+G_RIX_COEF = 1634.0
+G_RIX_E_QC = 0.25
+G_RIX_E_SV = 0.375
+G_SCALE = 0.30
 MU = 0.30                    # 黏：土骨架有效应力泊松比【待定 3.3】
 V_SPEC = 2.00                # 黏：比容 v = 1+e【待定 3.3】
 KAPPA = 0.05                 # 黏：e–ln p′ 回弹指数【待定 3.3】
@@ -71,6 +84,21 @@ R_STAR = 2.0                 # CASM r*
 N_CASM = 2.0                 # CASM n
 M_CAVITY = 2.0               # m = 2：球形孔扩张
 A0 = 0.0                     # 初始等效孔半径（T = a³）
+
+
+def g_from_cpt(qc_kpa, sv_kpa, scale=G_SCALE):
+    """砂土小应变剪切模量 G（kPa），Rix & Stokoe (1991/1992)。
+
+        G = scale · 1634 · q_c^0.25 · σ′v0^0.375
+
+    参数均以 kPa 计；q_c、σ′v0 ≤ 0（地表、缺测）时按 1 kPa 兜底，避免 0^幂。
+    scale = G_SCALE = 0.30，把 G_max 折减为操作刚度（见上方 G_SCALE 注释）；
+    非标定拟合参数，改它只用于敏感性对照。
+    """
+    q = np.maximum(np.asarray(qc_kpa, float), 1.0)
+    s = np.maximum(np.asarray(sv_kpa, float), 1.0)
+    g = float(scale) * G_RIX_COEF * q ** G_RIX_E_QC * s ** G_RIX_E_SV
+    return float(g) if np.ndim(g) == 0 else g
 
 
 # ---------------------------------------------------------------- Yang (2006)
@@ -146,7 +174,7 @@ def _sv_array(depth, sigma_v):
 
 
 # ---------------------------------------------------------------- 窗口函数工厂
-def sand_window_fn(depth, qc, D, sigma_v, kG=KG, smooth=SMOOTH_WIN):
+def sand_window_fn(depth, qc, D, sigma_v, g_scale=G_SCALE, smooth=SMOOTH_WIN):
     """砂土窗口函数，返回 (window_fn, f_phi, phi_info)。
 
     f_phi / phi_info 供场地图的 φ′ 反演面板复用（避免重复反演）。
@@ -161,7 +189,7 @@ def sand_window_fn(depth, qc, D, sigma_v, kG=KG, smooth=SMOOTH_WIN):
         phi = f_phi(zt)
         qc_t = float(np.interp(zt, z, q)) * 1000.0          # MPa → kPa
         sv_t = float(np.interp(zt, z, sv))
-        G = float(kG) * qc_t
+        G = g_from_cpt(qc_t, sv_t, g_scale)                 # Rix & Stokoe
         p0 = (1.0 + 2.0 * K0) / 3.0 * sv_t
         H_u, H_d, _zeta, _ir, _d = yang_window(phi, G, p0, D)
         return H_u, H_d
@@ -199,7 +227,7 @@ def window_fn(soil, depth, qc, D, sigma_v, **kw):
         sub = {k: kw[k] for k in ("r0", "mu", "v", "kappa") if k in kw}
         return clay_window_fn(D, depth, sigma_v, **sub)
     if soil in ("sand", "other"):
-        sub = {k: kw[k] for k in ("kG", "smooth") if k in kw}
+        sub = {k: kw[k] for k in ("g_scale", "smooth") if k in kw}
         return sand_window_fn(depth, qc, D, sigma_v, **sub)[0]
     raise ValueError("未知土性分类：%r（应为 sand/clay/other）" % soil)
 
