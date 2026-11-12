@@ -8,7 +8,9 @@
 qp(z_tip) = α · ∫ qc(z)·w(z − z_tip) dz / ∫ w(z − z_tip) dz
 ```
 
-其中权重 `w` 取 **Boussinesq 圆盘载荷轴线应力解**，尺度为**桩径 D**（不是锥径 d_c）；`α` 为文献折减系数。
+其中权重 `w` 取 **Boussinesq 圆盘载荷轴线应力解**（圆盘半径 `a = D/2`，与土性无关），
+积分窗口 `[z_tip − H_u, z_tip + H_d]` 由**小孔扩张理论**按土性给出，`α` 按土性取文献折减系数。
+现行公式链见 §3，推导与参数依据见 `6_doc/ch3_s2_derivation.md`。
 旧版"由层间强度比 ρ 逐点驱动核形状"的方案已整体移出仓库，存档 `.workbuddy/trash_20261022_legacy/`。
 
 ---
@@ -43,11 +45,11 @@ pip install numpy==1.26.4 pandas==1.4.2 matplotlib==3.9.4 scipy==1.11.3 openpyxl
 Code/
 ├─ 0Data/                    原始数据（qc 剖面、qp 实测、文献验证数据）
 │   └─ generated/            脚本生成的数据文件（几何参数表、验证指标 CSV，见其 README）
-├─ 1_method/                 阶段②：核形状对比（正/反滤波函数在 methods/）
+├─ 1_method/                 本文核/窗口图件脚本 + 文献核对照脚本
 ├─ 2Output/                  图件输出（按五阶段编号分目录，不入版本控制）
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
 ├─ 4_literature/             阶段①：文献方法复现（Unicone / Begemann / UWA-05 / Hammer 2022）
-├─ 5_parameter_analysis/     阶段③④：标定与验证（当前仅 Boussinesq 基线验证）
+├─ 5_parameter_analysis/     锥尺度验证（脚本已随 a69a94e 删除，目录暂无脚本）
 ├─ 6_doc/                    文档与文献（正文配套、data_info.md 场地清单、口径备忘、文献原文）
 ├─ methods/                  ★ 核心算法库，公式的唯一真相源
 ├─ paths.py                  统一管理 0Data / 2Output 路径，脚本内不写死相对路径
@@ -56,55 +58,55 @@ Code/
 
 ### `methods/` 各模块职责
 
-**本文方案的三个组件**统一加 `prop_` 前缀（2026-11-02 改名），组成一条链
-`q_c → φ′(prop_phi_cpt) → χ/几何(prop_prandtl) → 核(prop_kernel) → q_p`：
+**本文方案的组件**统一加 `prop_` 前缀，组成一条链
+`q_c(z), σ′ᵥ(z) → φ′(prop_phi_cpt) / G(prop_window) → H_u, H_d(prop_window) → q_c,avg(prop_kernel) → ×α(alpha_for) → q_p`：
 
 | 模块 | 职责 |
 |---|---|
-| `prop_kernel.py` | **本文方法主体**：Boussinesq 弹性加权核 `w(ξ)`、`a_eff/a_s/d_d/d_s`、`qc_avg` / `predict_qp` / `scan_qp` / `predict_qp_profile` |
-| `prop_prandtl.py` | Prandtl 对数螺旋破坏机构几何，`d_d^P(φ)`、`a_eff(φ)`、`χ(φ)` 的唯一真相源 |
-| `prop_phi_cpt.py` | Kulhawy–Mayne 由 `q_c` 反演 `φ′`，给核提供尺度因子 `χ` 的土性输入（`chi_profile` / `chi_interpolator`） |
-| `bd2018.py` | Boulanger & DeJong (2018) 核 + 正向/迭代反向滤波（对照基准） |
-| `tl2025.py` | Tian & Lehane (2025) 核 + 正向/迭代反向滤波（对照基准） |
-| `begemann.py` | Begemann (1969) 硬边界截断核（对照基准） |
-| `utils.py` | 数据平滑、`get_weights` 权重分配、`predict_qp` 多方法预测引擎、`DC_STANDARD` |
+| `prop_kernel.py` | **本文方法主体**：统一权重 `weight_s` / `boussinesq_weight`（`a = D/2`）、窗口内加权平均 `qc_avg_window`、`predict_qp_window` / `scan_qp_window`、`alpha_for`（α 唯一真相源） |
+| `prop_window.py` | **窗口唯一真相源**：`yang_window`（砂，圆柱孔）/ `moyu_window`（黏，球形孔）/ `g0_from_casm` / `g_from_cpt`（`G_max → 0.30·G_max`）/ `window_fn` / `proposed_curves` / `proposed_at` |
+| `prop_phi_cpt.py` | Kulhawy–Mayne 由 `q_c` 反演 `φ′`（`phi_from_cpt` / `phi_interpolator`）、有效应力 `sigma_v_eff`，为砂侧窗口提供土性输入 |
+| `bd2018.py` / `tl2025.py` / `begemann.py` | B&D (2018)、T&L (2025)、Begemann (1969) 锥尺度滤波核与正/反向滤波（对照基准） |
+| `koppejan.py` / `lcpc.py` / `de_border.py` / `de_beer.py` | 四种传统桩端平均技术（`qcavg` / `scan_qcavg` 统一分发，验证对比用） |
+| `utils.py` | 数据平滑、`sort_xy`、`get_weights`、`predict_qp` 多方法分发引擎、`DC_STANDARD`（仅服务锥尺度对比方法） |
 | `plot_style.py` | 全局绘图格式（字体、刻度、线宽、图例、保存） |
 
 ---
 
-## 3. 核心方法（公式链，【历史存档】2026-10-22 重构版）
+## 3. 核心方法（现行体系，2026-11-09 起）
 
-> ⚠ 本节为已废弃的 χ/η/Prandtl 体系存档（2026-11-10 起作废，不得誊写）。
-> 现行体系：Boussinesq 权重（a = D/2，与土性无关）+ 小孔扩张窗口
-> （砂 Yang 2006 / 黏 Mo & Yu 2017）+ 分土性 α；公式与常数见
-> `6_doc/ch3_s2_derivation.md`、`6_doc/ch3_s2_parameter_analysis.md`，
-> 场地信息见 `6_doc/data_info.md`。现行代码真相源为
-> `methods/prop_kernel.py`（权重 / 卷积 / α）与 `methods/prop_window.py`（窗口）。
+> 现行体系：**统一 Boussinesq 权重 + 小孔扩张窗口 + 分土性 α**；权重与窗口解耦
+> （权重形状与尺度均与土性无关，土性差异全部由窗口承载）。公式推导见
+> `6_doc/ch3_s2_derivation.md`，参数与取值依据见 `6_doc/ch3_s2_parameter_analysis.md`，
+> 正文组织见 `6_doc/ch3_outline.md` 3.2 / 3.3，场地清单见 `6_doc/data_info.md`。
+> 代码真相源：`methods/prop_kernel.py`（权重 / 卷积 / α）与
+> `methods/prop_window.py`（窗口 / G）。
 
-旧体系公式的实现曾在 `methods/prop_kernel.py`。
+**定位**：本文是 q_p 预测方法，不承担薄层分辨；链条为
+`实测 q_c(z) --窗口内正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> q_p`。
 
-**定位**：本文是 qp 预测方法，不承担薄层分辨。链条为
-`实测 qc --正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> qp`。
+```
+q_c,avg = ∫_{z_tip−H_u}^{z_tip+H_d} w(s)·q_c(z) dz / ∫_{z_tip−H_u}^{z_tip+H_d} w(s) dz,   s = z − z_tip
+q_p     = α·q_c,avg
+```
 
-| 步骤 | 表达式 |
-|---|---|
-| 一级尺度（Prandtl 锚定） | `a_eff = χ·D/2`（下侧）；`a_s = η·a_eff`（上侧）。`a_eff(φ) ≡ d_d^P(φ)/ξ_max`，`χ = a_eff(φ)/a_eff(30°)`；φ=30° 锚定 `a_eff = D/2`，`ξ_max = 3.17` |
-| 影响距离（派生，字母对称） | 下侧**发展距离** `d_d = ξ_max·a_eff = 1.585·χ·D`（数值上就是 Prandtl 破坏区深度）；上侧**感知距离** `d_s = η·d_d` |
-| Boussinesq 核（分段） | 下侧 `z ≥ z_tip`：`w = 1 − [(z−z_tip)² / ((z−z_tip)² + (d_d/ξ_max)²)]^1.5`；上侧 `z < z_tip`：`w = 1 − [(z_tip−z)² / ((z_tip−z)² + (d_s/ξ_max)²)]^1.5` |
-| 截断 | `z_tip − d_s ≤ z ≤ z_tip + d_d`（窗口端点就是两个距离本身）。圆盘半径属另一层级：`a_eff = d_d/ξ_max = χ·D/2`、`a_s = d_s/ξ_max = η·χ·D/2`，与距离恒差 `ξ_max = 3.17` 倍 |
-| 加权平均 | `q_c,avg = Σ w·qc / Σ w`（窗口内 trapz 积分） |
-| 折减 | `qp = α·q_c,avg`，`α = 0.70`（NEN 9997-1 打入桩） |
+| 组成 | 表达式 / 取值 | 依据 |
+|---|---|---|
+| 权重（所有土性通用） | `w(s) = 1 − [s²/(s² + (D/2)²)]^1.5`，圆盘半径 `a = D/2` 恒定；单侧闭式 `∫₀^∞ w ds = 2a`（勿用等距 trapz 直积，尾部高估约 6%） | Boussinesq 圆盘载荷轴线应力解；3/2 次幂来自弹性解，无自由指数 |
+| 窗口：砂土（上下不对称） | Yang (2006) 排水圆柱孔扩张，`I_r = G/(p′₀·tanφ′)`、`Δ = 50·I_r^(−1.8)`、`ζ` 闭式 → `H_u`、`H_d`；典型算例 `H_u = 2.00D / H_d = 4.45D` | `prop_window.py: yang_window / sand_window_fn` |
+| 窗口：黏土（上下对称） | Mo & Yu (2017) CASM 不排水球形孔扩张，弹塑性边界 `c`，`H_u = H_d = c − D/2 = 2.68D` 恒为常数倍 D（`p′₀` 在比值中约去） | `prop_window.py: moyu_window / clay_window_fn / g0_from_casm` |
+| 砂土剪切模量 | `G_max = 1634·q_c^0.25·σ′ᵥ0^0.375`（`q_c`、`σ′ᵥ0` 取 kPa）→ `G = G_SCALE·G_max`，`G_SCALE = 0.30`（操作刚度折减，属口径常数、非拟合参数）；`φ′` 由 Kulhawy–Mayne 反演（0.30 m 平滑、夹断 [25°, 40°]） | Rix & Stokoe (1991/1992)；0.30 的依据是窗口物理合理性，合并指标对 `g_scale` 钝感 |
+| 折减 | `q_p = α·q_c,avg`；砂 / 土性未记录 `α = 0.70`（NEN 9997-1），黏土 `α(D) = 1 − 0.5·log₁₀(D/36 mm)`（ICP-05 / LCPC），`D > 0.45 m` 不外推 | `prop_kernel.py: alpha_for`（唯一真相源） |
 
-参数（全部有物理来源，无自由拟合指数）：
+关键性质：核**不含 ρ**（w 与被卷积信号无关 ⇒ 层内线性算子）；权重跨土类统一，
+窗口端点由弹塑性闭式给出而非经验截断；`MIN_COV = 0.80` 为窗口覆盖率下限，
+覆盖率不足时 `proposed_at` 返回 `nan`，该点不进指标统计。本文核尺度是**桩径 D**，
+与 B&D2018 / T&L2025 的**锥径 d_c** 尺度不同；另两条形式差异是正向取代表值
+（而非反卷积识别薄层）、窗口端点有力学闭式而非经验标定。
 
-| 参数 | 含义 | 取值 | 来源 |
-|---|---|---|---|
-| `χ` | 尺度因子，基线 1.0 | 区间 [0.85, 1.48]（φ 25–40°） | Prandtl 机构几何（`methods/prop_prandtl.py`）：χ = a_eff(φ)/a_eff(30°) = d_d^P(φ)/d_d^P(30°)（深度比≡半径比），a_eff(30°)=D/2、d_d^P(30°)=1.59D；φ=25/35/40° → 0.85/1.20/1.48 |
-| `η` | 上/下侧（感知/发展）距离比 | **固定 1.0**（非拟合值） | 桩端上方为侧阻耦合（荷载传递），无解析解，故感知距离写成 `d_s = η·d_d`；取 1 由**线性保持性**确定：核为归一化加权平均，一阶矩 `μ₁ = 0.2603(1−η)D`，均匀线性剖面上 `δ = 0 ⟺ η = 1`（Randolph 2004 实证 δ=+0.04%、RMSE 1.50 kPa），且桩端尺度上该参数不可辨识。Hammer (2022) 的 d_s/d_d 是**锥尺度**薄层过渡量，照搬会给出黏土 ≈1/6 并被该数据排除（数值口径见 `6_doc/note_thin_layer_distance.md` §3.2） |
-| `ξ_max` | 距离 / 半径之比 | 固定 3.17 | 由锚定 a_eff(30°)=D/2 确定：ξ_max ≡ 2·d_d^P(30°)/D = d_d/a_eff，与 φ 无关 |
-| `α` | 端阻折减 | 0.70 | NEN 9997-1 |
-
-关键性质：核**不含 ρ**（w 与被卷积信号无关 ⇒ 层内线性算子）；k₂ 强度修正项已删除（归一化卷积中属双重计数）；与 B&D2018 的区别是**正向**使用（取代表值）而非反向（反卷积识别薄层）。
+> 旧 χ/η/Prandtl 体系（Prandtl 对数螺旋锚定 `a_eff = χ·D/2`、`ξ_max = 3.17` 等）
+> 自 2026-11-09 起整体废弃：模块 `prop_prandtl.py` 已删除，图件逻辑文档归档见 §5。
+> 旧体系公式不再维护、不得誊写，如需追溯可由 git 历史恢复。
 
 ---
 
