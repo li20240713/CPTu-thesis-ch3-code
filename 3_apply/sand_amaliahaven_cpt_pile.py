@@ -3,8 +3,8 @@
 
 数据
 ----
-    0Data/amaliahaven/（4TU, CC BY 4.0）：三根静压桩 P02/P09/P10 的
-    桩位 CPT + 光纤（FBG）荷载传递实测。
+    0Data/amaliahaven/（4TU, CC BY 4.0）：三根打入预制混凝土方桩
+    （pile_type = driven_precast）P02/P09/P10 的桩位 CPT + 光纤（FBG）荷载传递实测。
     实测 qp = 最大加载级末段（最后 35% 时段）最深光纤测点轴力均值 / 桩端面积。
     每桩仅一个实测/预测点（桩端单点，无连续曲线）。
 
@@ -23,7 +23,8 @@
         整张图共享一个图例（图底一行 7 项，含实测点）
     图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×三桩
         坐标：x、y 均 0–40 MPa / 步长 10，等比例（1:1 线呈 45°）
-        右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，n=3）
+        右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，按有效桩等权；
+        本文 P10 因窗口越出 CPT 被剔除，n=2，柱加斜线并标 *）
 
 输出
 ----
@@ -82,6 +83,8 @@ FONT_LEG = FontProperties(family="SimSun", size=9.5, math_fontfamily="stix")
 FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
 FONT_NUM = FontProperties(family="Times New Roman", size=8.0,
                           math_fontfamily="stix")
+# inset 内「有效桩数」注记（含中文，必须显式 SimSun）
+FONT_NOTE = FontProperties(family="SimSun", size=8.0, math_fontfamily="stix")
 PILE_COLORS = {"P02": "#1C4D8D", "P09": "#088395", "P10": "#C0504D"}
 
 # 六方法样式：key, 图例, 颜色, 线型, 线宽, 散点 marker（2026-11-02 冷色调科研配色）
@@ -257,9 +260,23 @@ def plot_profiles(recs):
 
 
 def rmse_by_method(recs):
-    """六方法 RMSE（三桩等权，n=3）。"""
-    return {k: float(np.sqrt(np.mean([(r["preds"][k] - r["measured"]) ** 2
-                                      for r in recs]))) for k in STYLE}
+    """各方法 RMSE（按有效桩等权），返回 {key: (rmse, n_valid)}。
+
+    本文方法在 P10 桩因窗口下界 z_tip + H_d = 33.77 m 越出该桩位 CPT 末端
+    33.15 m（覆盖率 0.794 < MIN_COV = 0.80）而被剔除，preds["proposed"] = nan。
+    早期版本用 np.mean 直接含 nan ⇒ 本文 RMSE = nan ⇒ inset 里整根柱子不绘制。
+    此处跳过缺失点、按有效桩计算并回传 n，供 inset 标注；与
+    `all_sites_cpt_pile.py` 的逐点口径一致（本文在 Amaliahaven 有效 n = 2），
+    不改动 MIN_COV，也不对外延拓 qc 剖面。
+    """
+    out = {}
+    for k in STYLE:
+        err = np.asarray([r["preds"][k] - r["measured"] for r in recs], float)
+        ok = np.isfinite(err)
+        val = (float(np.sqrt(np.mean(err[ok] ** 2)))
+               if ok.any() else float("nan"))
+        out[k] = (val, int(ok.sum()))
+    return out
 
 
 # ---------------------------------------------------------------- 图 2
@@ -303,18 +320,32 @@ def plot_error(recs):
     # 该区（x 约 22–39、y 约 2–14 MPa）在 ±25% 误差带下方，无散点，为空白区
     rmse = rmse_by_method(recs)
     keys = list(STYLE)
-    vals = [rmse[k] for k in keys]
+    vals = [rmse[k][0] for k in keys]
+    ns = [rmse[k][1] for k in keys]
+    vmax = max(v for v in vals if np.isfinite(v))
+    n_full = len(recs)
     axin = ax.inset_axes([0.54, 0.085, 0.44, 0.30])
-    axin.bar(np.arange(len(keys)), vals, width=0.62,
-             color=[STYLE[k][1] for k in keys],
-             edgecolor="black", linewidth=0.6, zorder=3)
-    for i, v in enumerate(vals):
-        axin.text(i, v + max(vals) * 0.03, f"{v:.2f}", ha="center",
+    for i, (k, v, n) in enumerate(zip(keys, vals, ns)):
+        # 有效桩不足 n_full 的柱子加斜线，避免被误读为同样本量对比
+        axin.bar(i, v, width=0.62, color=STYLE[k][1],
+                 edgecolor="black", linewidth=0.6, zorder=3,
+                 hatch="//" if n < n_full else None)
+    for i, (v, n) in enumerate(zip(vals, ns)):
+        axin.text(i, v + vmax * 0.03,
+                  f"{v:.2f}" + ("*" if n < n_full else ""), ha="center",
                   va="bottom", fontproperties=FONT_NUM, zorder=4)
+    if any(n < n_full for n in ns):
+        note = "；".join(f"{SHORT_NAME[k]} n={n}"
+                        for k, n in zip(keys, ns) if n < n_full)
+        axin.text(0.98, 0.90, f"* {note}（P10 窗口越出 CPT）",
+                  transform=axin.transAxes, ha="right", va="top",
+                  fontproperties=FONT_NOTE, zorder=5,
+                  bbox=dict(facecolor="white", edgecolor="none",
+                            alpha=0.85, pad=1.5))
     axin.set_xticks(np.arange(len(keys)))
     axin.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
                          ha="right", fontproperties=FONT_TICK)
-    axin.set_ylim(0, max(vals) * 1.30)
+    axin.set_ylim(0, vmax * 1.30)
     axin.set_ylabel(r"$\mathrm{RMSE\ (MPa)}$", fontsize=9.5)
     axin.tick_params(axis="both", labelsize=8.5)
     axin.grid(axis="y", ls=":", color="grey", lw=0.5, alpha=0.7, zorder=0)
@@ -322,6 +353,13 @@ def plot_error(recs):
         sp.set_linewidth(0.8)
     fig.tight_layout()
     ps.save(fig, OUT_FIG2, dpi=300, bbox=None)
+    if os.environ.get("PREVIEW") == "1":
+        png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
+                           "sand_amaliahaven_cpt_pile_error.png")
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        fig.savefig(png, dpi=130, bbox_inches="tight")
+        print("目检 PNG:", png)
+    plt.close(fig)
     print(f"已保存 {OUT_FIG2}")
 
 
@@ -340,9 +378,10 @@ def main():
                              ratio=pr / r["measured"] if pr == pr else np.nan))
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
     print(f"已保存 {OUT_CSV}")
-    print("\n  六方法 RMSE（三桩，n=3，MPa）：")
-    for k, v in sorted(rmse_by_method(recs).items(), key=lambda kv: kv[1]):
-        print(f"    {k:<10s} {v:5.2f}")
+    print("\n  六方法 RMSE（按有效桩等权，MPa）：")
+    for k, (v, n) in sorted(rmse_by_method(recs).items(),
+                            key=lambda kv: kv[1][0]):
+        print(f"    {k:<10s} {v:5.2f}  (n={n})")
     for r in recs:
         print(f"\n  {r['pile']}  实测={r['measured']:.1f} MPa  (z_tip={r['z_tip']:.2f} m)")
         for key, (label, *_rest) in STYLE.items():
