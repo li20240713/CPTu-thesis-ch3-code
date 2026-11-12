@@ -15,8 +15,9 @@
   砂土 0.70（NEN 9997-1）；由 methods/prop_kernel.alpha_for 统一给出。
 - **Zhang2020 土性更正（2026-11-12）**：原始文献为山东东营粉土/粉质黏土互层
   （Zhang et al. 2020，吉林大学学报(地球科学版) 50(6)），自砂土组移出、
-  改按黏土口径（clay_zhang2020_cpt_pile.py），并逐桩（P1/P2/P3）统计；
-  土性分组统计与 (h)(i) 面板随之更新，但版面仍在行 2 首格（行内混排）。
+  改按黏土口径（clay_zhang2020_cpt_pile.py）；三组贯入记录中验证取 P3
+  （P2 整体约 1.9 倍偏高剔除、P1 与 P3 一致但采样减半），土性分组统计与
+  (h)(i) 面板随之更新，但版面仍在行 2 首格（行内混排）。
 
 图
 --
@@ -37,7 +38,7 @@
     all_sites_metrics.csv   场地 × 方法的 n / bias% / MAPE% / R²
     all_sites_points.csv    逐点配对（site, soil, pile, obs, 六方法预测）；
                             pile 列：Amaliahaven = P02/P09/P10，
-                            Zhang2020 = P1/P2/P3，其余场地为空
+                            Zhang2020 = P3，其余场地为空
 """
 from __future__ import annotations
 
@@ -150,39 +151,32 @@ def _mod(alias, fname):
 
 # ------------------------------------------------------------ 逐场地取点
 def site_zhang2020():
-    """Zhang (2020) 东营粉土场地：黏土口径（Mo&Yu 窗口 + α_LCPC(D)）逐桩取点。
+    """Zhang (2020) 东营粉土场地：黏土口径（Mo&Yu 窗口 + α_LCPC(D)），P3 记录。
 
-    三组贯入记录 P1/P2/P3 共用同一条 qc 剖面（数据未给各桩位 CPT），
-    故本文/文献方法的预测在三组间相同，实测侧不同；pile 列记入 pts CSV。
+    三组贯入记录中验证只取 P3（172 点，点最多、深度覆盖最全）：
+    P2 整体约为 P1/P3 的 1.9 倍（疑桩型/标定不同）而剔除，P1 与 P3 一致
+    但采样密度仅一半。剔除理由与逐桩数据见 clay_zhang2020_cpt_pile.py。
     """
     m = _mod("_s_zhang2020", "clay_zhang2020_cpt_pile.py")
-    zq, qc, piles = m.load_piles()
+    zq, qc, zm, qm = m.load_p3()
     D = m.D
-    zr = (min(z.min() for z, _ in piles.values()),
-          max(z.max() for z, _ in piles.values()))
+    zr = (float(zm.min()), float(zm.max()))
     zs, qp = W.proposed_curves(zq, qc, D, "clay", W.sigma_v_default,
                                step=m.STEP)
 
-    obs_all, pile_all, pred = [], [], {k: [] for k in KEYS}
+    pred = {"proposed": np.interp(zm, zs, qp, left=np.nan, right=np.nan)}
     zz_k, qa_k = K.koppejan_profile(zq, qc, D, z_range=zr)
+    pred["koppejan"] = ALPHA_KOPPEJAN * np.interp(zm, zz_k, qa_k)
     zz_l, qa_l = L.lcpc_profile(zq, qc, D, z_range=zr)
+    pred["lcpc"] = alpha_icp(D) * np.interp(zm, zz_l, qa_l)
     zz_b, qa_b = B.de_border_profile(zq, qc, D, z_range=zr)
+    pred["de_border"] = ALPHA_DEBORDER * np.interp(zm, zz_b, qa_b)
     zz_db, qb_db = DB.de_beer_profile(zq, qc, D, z_range=zr)
+    pred["de_beer"] = np.interp(zm, zz_db, qb_db)
     zz_t, qa_t = scan_cone(qc, zq, D, "tl2018", z_range=zr)
-    for tag in ("P1", "P2", "P3"):
-        zm, qm = piles[tag]
-        obs_all.append(qm)
-        pile_all.extend([tag] * len(zm))
-        pred["proposed"].append(np.interp(zm, zs, qp,
-                                          left=np.nan, right=np.nan))
-        pred["koppejan"].append(ALPHA_KOPPEJAN * np.interp(zm, zz_k, qa_k))
-        pred["lcpc"].append(alpha_icp(D) * np.interp(zm, zz_l, qa_l))
-        pred["de_border"].append(ALPHA_DEBORDER * np.interp(zm, zz_b, qa_b))
-        pred["de_beer"].append(np.interp(zm, zz_db, qb_db))
-        pred["tl2025"].append(ALPHA_TL2025 * np.interp(zm, zz_t, qa_t))
-    return dict(site="Zhang2020", obs=np.concatenate(obs_all),
-                pred={k: np.concatenate(v) for k, v in pred.items()},
-                piles=pile_all)
+    pred["tl2025"] = ALPHA_TL2025 * np.interp(zm, zz_t, qa_t)
+    return dict(site="Zhang2020", obs=np.asarray(qm, float), pred=pred,
+                piles=[m.PILE] * len(zm))
 
 
 def site_amaliahaven():
