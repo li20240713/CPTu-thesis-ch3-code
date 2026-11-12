@@ -13,16 +13,20 @@
   de Boorder 0.74 / De Beer 不乘 α / T&L2025 0.70 /
   本文：黏土 α(D) = 1−0.5·log10(D/36mm)（ICP-05/LCPC，2026-11-10 定），
   砂土 0.70（NEN 9997-1）；由 methods/prop_kernel.alpha_for 统一给出。
+- **Zhang2020 土性更正（2026-11-12）**：原始文献为山东东营粉土/粉质黏土互层
+  （Zhang et al. 2020，吉林大学学报(地球科学版) 50(6)），自砂土组移出、
+  改按黏土口径（clay_zhang2020_cpt_pile.py），并逐桩（P1/P2/P3）统计；
+  土性分组统计与 (h)(i) 面板随之更新，但版面仍在行 2 首格（行内混排）。
 
 图
 --
-    Fig_all_sites_cpt_pile.svg（13×10.9，3×3）
+    Fig_all_sites_cpt_pile.svg（13×10.9，3×3，行内混排）
       行 1（黏土）(a) Lehane1994 (b) Kou2018 (c) Lehane2003
-      行 2（砂土）(d) Zhang2020   (e) Amaliahaven (f) Bittar2022
-        每格为该场地五种方法的平均相对偏差竖向柱状图，共用纵轴 ±70%
+      行 2（粉土/砂土）(d) Zhang2020[黏土口径] (e) Amaliahaven (f) Bittar2022
+        每格为该场地五种方法的平均相对偏差竖向柱状图
       行 3（汇总）
         (g) 砂土：本文方法 1:1 双对数散点（1:1 线 + ±25% 带 + 统计框）
-        (h) 黏土：同上
+        (h) 黏土（含 Zhang2020 粉土）：同上
         (i) 五方法分土性偏差柱状（砂土 / 黏土 两组并排）
 
     注：**T&L2025 不进入本图**（土性未知，不参与场地验证，另行在检验小结中讨论），
@@ -31,7 +35,9 @@
 数据
 ----
     all_sites_metrics.csv   场地 × 方法的 n / bias% / MAPE% / R²
-    all_sites_points.csv    逐点配对（site, soil, obs, 六方法预测）
+    all_sites_points.csv    逐点配对（site, soil, pile, obs, 六方法预测）；
+                            pile 列：Amaliahaven = P02/P09/P10，
+                            Zhang2020 = P1/P2/P3，其余场地为空
 """
 from __future__ import annotations
 
@@ -110,11 +116,11 @@ SHORT = {"proposed": "本文", "koppejan": "Koppejan", "lcpc": "LCPC",
 C_SAND = "#7FA0BE"
 C_CLAY = "#163A5F"
 
-# 场地顺序：砂土 3 → 黏土 3 → 无土性记录 1
+# 场地顺序（版面行 2 混排：Zhang2020 为粉土，按黏土口径，见 site_zhang2020）
 SITE_ORDER = ["Zhang2020", "Amaliahaven", "Bittar2022",
               "Lehane1994", "Kou2018", "Lehane2003", "T&L2025"]
 SITE_NAME = {
-    "Zhang2020":   "Zhang 2020",
+    "Zhang2020":   "Zhang 2020（粉土）",
     "Amaliahaven": "Amaliahaven",
     "Bittar2022":  "Bittar 2022",
     "Lehane1994":  "Lehane 1994",
@@ -122,7 +128,7 @@ SITE_NAME = {
     "Lehane2003":  "Lehane 2003",
     "T&L2025":     "T&L 2025",
 }
-SITE_SOIL = {"Zhang2020": "sand", "Amaliahaven": "sand", "Bittar2022": "sand",
+SITE_SOIL = {"Zhang2020": "clay", "Amaliahaven": "sand", "Bittar2022": "sand",
              "Lehane1994": "clay", "Kou2018": "clay", "Lehane2003": "clay",
              "T&L2025": "other"}
 
@@ -144,28 +150,39 @@ def _mod(alias, fname):
 
 # ------------------------------------------------------------ 逐场地取点
 def site_zhang2020():
-    """Zhang (2020) 砂土：理论窗口版本文曲线 + 五文献方法。"""
-    m = _mod("_s_zhang2020", "sand_zhang2020_cpt_pile.py")
-    d = pd.read_excel(paths.data("2020_zhang", "data.xlsx"))
-    zq, qc = d[["depth_m_1", "qc_Mpa"]].dropna().values.T
-    zm, qm = d[["depth_m_2", "qp_Mpa"]].dropna().values.T
-    D = m.D
-    zr = (float(zm.min()), float(zm.max()))
+    """Zhang (2020) 东营粉土场地：黏土口径（Mo&Yu 窗口 + α_LCPC(D)）逐桩取点。
 
-    pred = {"proposed": np.array([
-        W.proposed_at(zq, qc, zt, D, "sand", W.sigma_v_default)
-        for zt in zm])}
-    zz, qa = K.koppejan_profile(zq, qc, D, z_range=zr)
-    pred["koppejan"] = ALPHA_KOPPEJAN * np.interp(zm, zz, qa)
-    zz, qa = L.lcpc_profile(zq, qc, D, z_range=zr)
-    pred["lcpc"] = alpha_icp(D) * np.interp(zm, zz, qa)
-    zz, qa = B.de_border_profile(zq, qc, D, z_range=zr)
-    pred["de_border"] = ALPHA_DEBORDER * np.interp(zm, zz, qa)
-    zz, qb = DB.de_beer_profile(zq, qc, D, z_range=zr)
-    pred["de_beer"] = np.interp(zm, zz, qb)
-    zz, qa = scan_cone(qc, zq, D, "tl2018", z_range=zr)
-    pred["tl2025"] = ALPHA_TL2025 * np.interp(zm, zz, qa)
-    return dict(site="Zhang2020", obs=np.asarray(qm, float), pred=pred)
+    三组贯入记录 P1/P2/P3 共用同一条 qc 剖面（数据未给各桩位 CPT），
+    故本文/文献方法的预测在三组间相同，实测侧不同；pile 列记入 pts CSV。
+    """
+    m = _mod("_s_zhang2020", "clay_zhang2020_cpt_pile.py")
+    zq, qc, piles = m.load_piles()
+    D = m.D
+    zr = (min(z.min() for z, _ in piles.values()),
+          max(z.max() for z, _ in piles.values()))
+    zs, qp = W.proposed_curves(zq, qc, D, "clay", W.sigma_v_default,
+                               step=m.STEP)
+
+    obs_all, pile_all, pred = [], [], {k: [] for k in KEYS}
+    zz_k, qa_k = K.koppejan_profile(zq, qc, D, z_range=zr)
+    zz_l, qa_l = L.lcpc_profile(zq, qc, D, z_range=zr)
+    zz_b, qa_b = B.de_border_profile(zq, qc, D, z_range=zr)
+    zz_db, qb_db = DB.de_beer_profile(zq, qc, D, z_range=zr)
+    zz_t, qa_t = scan_cone(qc, zq, D, "tl2018", z_range=zr)
+    for tag in ("P1", "P2", "P3"):
+        zm, qm = piles[tag]
+        obs_all.append(qm)
+        pile_all.extend([tag] * len(zm))
+        pred["proposed"].append(np.interp(zm, zs, qp,
+                                          left=np.nan, right=np.nan))
+        pred["koppejan"].append(ALPHA_KOPPEJAN * np.interp(zm, zz_k, qa_k))
+        pred["lcpc"].append(alpha_icp(D) * np.interp(zm, zz_l, qa_l))
+        pred["de_border"].append(ALPHA_DEBORDER * np.interp(zm, zz_b, qa_b))
+        pred["de_beer"].append(np.interp(zm, zz_db, qb_db))
+        pred["tl2025"].append(ALPHA_TL2025 * np.interp(zm, zz_t, qa_t))
+    return dict(site="Zhang2020", obs=np.concatenate(obs_all),
+                pred={k: np.concatenate(v) for k, v in pred.items()},
+                piles=pile_all)
 
 
 def site_amaliahaven():
@@ -174,7 +191,8 @@ def site_amaliahaven():
     recs = m.load_amaliahaven()
     obs = np.array([r["measured"] for r in recs], float)
     pred = {k: np.array([r["preds"][k] for r in recs], float) for k in KEYS}
-    return dict(site="Amaliahaven", obs=obs, pred=pred)
+    return dict(site="Amaliahaven", obs=obs, pred=pred,
+                piles=[r["pile"] for r in recs])
 
 
 def _site_curve_module(alias, fname, site, loader):
@@ -278,8 +296,11 @@ def _bias_panel(ax, site, tab, letter, ylabel=None):
                    direction="out")
     for sp in ax.spines.values():
         sp.set_linewidth(1.0)
-    ax.set_title(f"{letter}  {SITE_NAME[site]}", loc="left",
-                 fontproperties=FONT_TITLE, pad=5)
+    # 标题含中文（如「Zhang 2020（粉土）」）必须走宋体，否则缺字变空白框
+    name = SITE_NAME[site]
+    title_font = FONT_CN if any(ord(ch) > 127 for ch in name) else FONT_TITLE
+    ax.set_title(f"{letter}  {name}", loc="left",
+                 fontproperties=title_font, pad=5)
     if ylabel:
         ax.set_ylabel(ylabel, fontsize=9.5, fontname=ps.FONT_CN, labelpad=4)
 
@@ -376,8 +397,11 @@ def plot_summary(tab, pts):
     axs = [[fig.add_subplot(gs[r, c]) for c in range(3)] for r in range(3)]
 
     # ---------------- 行 1 / 行 2：逐场地竖向柱状 ----------------
+    # 行 2 首格 Zhang2020 为东营粉土场地，按黏土口径（Mo&Yu 窗口 + α_LCPC(D)），
+    # 2026-11-12 自砂土组移出；行标签相应改为「粉土 / 砂土场地」。
     rows = [("clay", ["Lehane1994", "Kou2018", "Lehane2003"], "黏土场地"),
-            ("sand", ["Zhang2020", "Amaliahaven", "Bittar2022"], "砂土场地")]
+            ("sand", ["Zhang2020", "Amaliahaven", "Bittar2022"],
+             "粉土 / 砂土场地")]
     letters = "abcdefghi"
     for r, (_soil, sites, _lab) in enumerate(rows):
         for c, site in enumerate(sites):
@@ -392,7 +416,7 @@ def plot_summary(tab, pts):
 
     # ---------------- 行 3：本文 1:1（砂 / 黏）+ 分土性偏差 ----------------
     for c, (soil, title) in enumerate([("sand", "砂土场地"),
-                                       ("clay", "黏土场地")]):
+                                       ("clay", "黏土场地（含 Zhang 粉土）")]):
         obs, pred = _pooled(pts, soil)
         _scatter_panel(axs[2][c], obs, pred, f"({letters[6 + c]})", title,
                        C_CLAY)
@@ -431,8 +455,10 @@ def main():
 
     pts = []
     for r in recs:
+        piles = r.get("piles") or [""] * len(np.asarray(r["obs"], float))
         for i, o in enumerate(np.asarray(r["obs"], float)):
-            row = dict(site=r["site"], soil=SITE_SOIL[r["site"]], obs_qp=o)
+            row = dict(site=r["site"], soil=SITE_SOIL[r["site"]],
+                       pile=piles[i], obs_qp=o)
             for key, *_ in METHODS:
                 row["pred_" + key] = float(np.asarray(r["pred"][key])[i])
             pts.append(row)
