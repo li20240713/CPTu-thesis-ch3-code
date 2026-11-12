@@ -158,7 +158,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应 `5_parameter_analysis/` 脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
 | `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_clay_zhang2020_cpt_pile；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
 
-当前 `2Output/` 下共 **25 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 10 张（9 张现行 + 1 张已作废待归档的 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`）。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
+当前 `2Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
 - `6_doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
 - `6_doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
@@ -168,6 +168,9 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 单场地与汇总图均已落地；余下待办见 `ch3_outline.md` §4 与 `data_info.md` §5。
 > 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `6_doc/`
 > （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
+> 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
+> 已随黏土口径改造作废）移出 `2Output/05_工程应用/`，归档 `.workbuddy/trash_20261112_zhang/`；
+> 现行 Zhang2020 图为 `Fig_clay_zhang2020_cpt_pile.svg`（图 3-7），图件总数由 25 改为 24。
 
 ---
 
