@@ -158,7 +158,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 当前 `2Output/` 下共 **25 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 10 张（9 张现行 + 1 张已作废待归档的 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`）。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
-- `6_doc/ch3_outline.md`（大纲 v6：图件总表、逐图编号与待补清单）
+- `6_doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
 - `6_doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
 - `6_doc/ch3_s2_parameter_analysis.md`（3.3 参数口径与现行合并指标）
 - `6_doc/data_info.md`（七个场地的桩型 / 桩径 / 深度范围 / 场地位置 / 文献唯一清单）
