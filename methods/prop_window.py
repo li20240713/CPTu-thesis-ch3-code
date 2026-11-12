@@ -21,7 +21,8 @@ methods/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论�
     H_u = (D/2)(ζ − 1)tanφ′
     H_d = (D/2)(tanφ′ + ζ/cosφ′)
     φ′   Kulhawy–Mayne 反演（qc 代 qt，平滑 0.30 m，夹断 [25°,40°]）
-    G    = 1634·qc^0.25·σ′v0^0.375（Rix & Stokoe 1991/1992，q_c 与 σ′v0 取 kPa）
+    G_max= 1634·qc^0.25·σ′v0^0.375（Rix & Stokoe 1991/1992，q_c 与 σ′v0 取 kPa）
+    G    = G_SCALE·G_max = 0.30·G_max（折减为孔扩张塑性区的操作刚度，见下）
     p′₀  = (1+2K₀)/3·σ′v(z_tip),  K₀ = 0.5
 
 黏土窗口 Mo & Yu (2017)
