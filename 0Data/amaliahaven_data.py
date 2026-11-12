@@ -1,5 +1,6 @@
 """
-0Data/amaliahaven_data.py — Amaliahaven 数据集（TU Delft / Duffy 等，CC BY 4.0）加载层。
+0Data/amaliahaven_data.py — Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）
+数据集（TU Delft / 4TU.ResearchData，CC BY 4.0）加载层。目录名沿用数据自带名称，不随场地标识改名。
 
 **本文件随数据走，放在 0Data/ 下**：它只做 IO（解析 GEF、读载荷试验 CSV），
 不含任何方法/公式，方法与卷积核一律在 methods/。数据换了，改这里；方法换了，不动这里。

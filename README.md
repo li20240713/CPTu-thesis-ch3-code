@@ -127,7 +127,7 @@ python 3_apply/clay_zhang2020_cpt_pile.py                     # 图 6    Zhang 2
 
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
 python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
-python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 剖面三桩 / 误差两桩 1:1 + RMSE 柱状
+python 3_apply/sand_duffy2024_cpt_pile.py                     # 图 3-8 / 3-9  Duffy 2024 全深度剖面三桩 / 误差两桩 1:1 + RMSE 柱状
 python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
 python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检验（Bittar 2022，暂未编正式图号）
 python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）
@@ -141,7 +141,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 > 2026-11-02 清理：`3_apply/` 中三个**口径不合用**的脚本移出，存档 `.workbuddy/trash_20261102_redundant/`：
 > `dataset_summary.py`（汇总数据集不全，缺 Bittar2022 / Lehane2003 / Kou2018 等，1:1 图会误导）、
 > `predict_qp.py`（T&L2025 场地四核版，已被 `other_tl2025_cpt_pile.py` 的同场地六方法 2×2 覆盖）、
-> `plot_qp_profile.py`（Amaliahaven 逐桩剖面，已被 `sand_amaliahaven_cpt_pile.py` 同场地三桩覆盖）。
+> `plot_qp_profile.py`（Duffy2024 逐桩剖面，已被 `sand_duffy2024_cpt_pile.py` 同场地三桩覆盖）。
 > 连带产物 `Fig_dataset_summary.svg`、`Fig15_65mm_100mm_prediction.svg`、`Dataset_summary_metrics.csv` 一并移入同一目录（未删除）。
 
 ---
@@ -156,7 +156,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 小孔扩张机构示意 | 5 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_schematic |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应 `5_parameter_analysis/` 脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
-| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_clay_zhang2020_cpt_pile；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_amaliahaven_cpt_pile_profiles、Fig_sand_amaliahaven_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
+| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_clay_zhang2020_cpt_pile；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_duffy2024_cpt_pile_profiles、Fig_sand_duffy2024_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
 
 当前 `2Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
@@ -171,6 +171,10 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 > 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
 > 已随黏土口径改造作废）移出 `2Output/05_工程应用/`，归档 `.workbuddy/trash_20261112_zhang/`；
 > 现行 Zhang2020 图为 `Fig_clay_zhang2020_cpt_pile.svg`（图 3-7），图件总数由 25 改为 24。
+> 2026-11-12 命名：该极密实砂场地按文献 Duffy K.J. et al. (2024), JGGE 150(6): 04024043
+> 统一标识为 `Duffy2024`（脚本、两张图、指标 CSV 与全库场地标签同步）；
+> 地名「荷兰鹿特丹港 Amaliahaven」与数据目录 `0Data/amaliahaven/` 沿用原名。
+> 剖面图 3-8 改为沿整条 CPT 深度 0–45 m 扫描（MIN_COV 门槛不变，浅部/端部自然中断）。
 
 ---
 
@@ -182,6 +186,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `0Data/T&L2025/qp_65mm_raw.xlsx`、`qp_100mm_raw.xlsx` | T&L2025 65 mm / 100 mm 双桩径桩端阻力实测 |
 | `0Data/Lehane_1994/Lehane1994.xlsx` | Lehane & Jardine (1994) 苏格兰 Bothkennar **软海相黏土**场地 `qt`、`u2`、`su` 与实测 `qb`（D = 0.102 m 闭口模型桩） |
 | `0Data/2020_zhang/data.xlsx` | Zhang (2020) 东营粉土/粉质黏土场地算例：`qc` 剖面 + 逐桩贯入记录 P1/P2/P3（**验证只取 P3**；59 点合成 qp 列已停用） |
+| `0Data/amaliahaven/` | Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）：`pile-details.csv` + 桩位 GEF-CPT + FBG 荷载传递；三根 `driven_precast` 桩 P02/P09/P10（**误差图只取 P02/P09**）。4TU.ResearchData 数据集体量大，已在 `.gitignore` 排除，需另行下载 |
 | `0Data/Kou2018/Kou2018_Fig10.mat` | Kou (2018) 中国杭州海相黏土场地：`qc` 剖面（127 点）+ 两试桩实测 `qp` 各 5 点（开口 PHC 管桩，外径 D = 0.40 m） |
 | `0Data/Bittar2022/Bittar2022_Fig3.mat` | Bittar (2022) 澳大利亚珀斯 UWA Shenton Park 风积砂模型桩：`qc` 剖面（67 点）+ 实测 `qp` 连续记录 55 点（D = 65 mm） |
 | `0Data/Lehane2003/Lehane2003_Fig.mat` | Lehane (2003) Perth 冲积软土：`qc` 剖面（252 点）+ 实测 `qp` 连续记录 102 点（0.35 m 方桩，D = 0.395 m） |

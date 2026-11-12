@@ -161,8 +161,9 @@ def sigma_v_clay_lehane1994(z):
     return PH.sigma_v_eff(z, gamma=18.5, gamma_sat=18.5, zw=1.0)
 
 
-def sigma_v_amaliahaven(z):
-    """Amaliahaven：γ = 18 / γ_sat = 20 kN/m³、zw = 2.0 m（场地假定，同验证脚本）。"""
+def sigma_v_duffy2024(z):
+    """Duffy et al. (2024) 极密实砂场地（Amaliahaven）：γ = 18 / γ_sat = 20 kN/m³、
+    zw = 2.0 m（场地假定，同验证脚本）。"""
     return PH.sigma_v_eff(z, gamma=18.0, gamma_sat=20.0, zw=2.0)
 
 

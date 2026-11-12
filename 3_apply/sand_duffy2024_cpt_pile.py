@@ -1,18 +1,31 @@
 """
-3_apply/sand_amaliahaven_cpt_pile.py — 图 3：Amaliahaven 场地三桩预测对比。
+3_apply/sand_duffy2024_cpt_pile.py — 图 3-8 / 3-9：Duffy et al. (2024) 极密实砂场地三桩预测对比。
 
-数据
-----
-    0Data/amaliahaven/（4TU, CC BY 4.0）：三根打入预制混凝土方桩
-    （pile_type = driven_precast）P02/P09/P10 的桩位 CPT + 光纤（FBG）荷载传递实测。
+数据来源
+--------
+    Duffy K.J., Gavin K.G., Korff M., de Lange D.A., Roubos A.A. (2024).
+    Influence of the installation method on the axial capacity of piles in very dense sand.
+    JGGE 150(6): 04024043；数据 4TU.ResearchData（CC BY 4.0）。
+    场地位于荷兰鹿特丹港 Amaliahaven；数据目录沿用 `0Data/amaliahaven/`（随数据走，不改名）。
+    三根打入预制混凝土方桩（pile_type = driven_precast）P02/P09/P10 的桩位 CPT + 光纤（FBG）荷载传递实测。
     实测 qp = 最大加载级末段（最后 35% 时段）最深光纤测点轴力均值 / 桩端面积。
     每桩仅一个实测/预测点（桩端单点，无连续曲线）。
+
+坐标基准
+--------
+    图件统一用**地表以下深度 z（m，向下为正）**；原始 GEF / 载荷表用 NAP 标高 z_nap，
+    换算 z = z_nap_surface − z_nap（地表 +3.91 / +3.94 / +3.95 m NAP）。
+    桩端 31.65 / 31.23 / 31.75 m（地表下）= −27.74 / −27.29 / −27.80 m NAP。
+    桩位 CPT 深至 44.57 / 44.45 / 33.15 m（P02 / P09 / P10）。
 
 口径
 ----
     本文方法：Boussinesq 权重（a = D/2）+ 小孔扩张理论窗口，qp = α·q_c,avg；
     砂土 α = 0.70（NEN 9997-1），黏土自 2026-11-10 起改取 α_LCPC(D)。
     六方法：Koppejan / LCPC / de Boorder / De Beer / T&L2025 / 本文。
+    绘图曲线（2026-11-12 用户决定）：沿**整条 CPT 深度**扫描，浅部与端部窗口
+    覆盖率不足的点由 MIN_COV = 0.80 置 nan、曲线自然中断；不降低覆盖率门槛。
+    桩端单点 preds 仍用桩端 ±2 m 局部曲线插值，保证误差图与汇总指标口径不变。
     误差图口径（2026-11-12 用户决定）：**只取 P02 / P09 两桩**，P10 的预测数据
     （六方法全部）不进误差图——该桩位 CPT 末端 33.15 m 短于本文窗口下界 33.77 m，
     覆盖率 0.794 < MIN_COV = 0.80，若保留会使本文 n=2、其余方法 n=3 而不同基准。
@@ -20,9 +33,9 @@
 
 面板
 ----
-    图 1（1×3，8.0×10.0 竖长方形）：(a)(b)(c) 三桩，六方法沿深度 qp 预测曲线
+    图 1（1×3，8.0×10.0 竖长方形）：(a)(b)(c) 三桩，六方法沿全深度 qp 预测曲线
         + 实测桩端值（红色空心星 + 桩端横虚线 + 右上角数值，仅面板内标注）
-        坐标：x 15–40 MPa / 步长 5；y 深度 28–34 m / 步长 2（28 在上、34 在下）
+        坐标：x 0–60 MPa / 步长 10；y 地表下深度 0–45 m / 步长 5（0 在上、45 在下）
         三面板共享深度轴（仅最左显示刻度）
         整张图共享一个图例（图底一行 7 项，含实测点）
     图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×两桩
@@ -32,9 +45,9 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_sand_amaliahaven_cpt_pile_profiles.svg
-         2Output/05_工程应用/Fig_sand_amaliahaven_cpt_pile_error.svg
-    数据 0Data/generated/validation/Amaliahaven_metrics.csv
+    图   2Output/05_工程应用/Fig_sand_duffy2024_cpt_pile_profiles.svg
+         2Output/05_工程应用/Fig_sand_duffy2024_cpt_pile_error.svg
+    数据 0Data/generated/validation/Duffy2024_metrics.csv
 """
 from __future__ import annotations
 
@@ -58,11 +71,11 @@ from methods.utils import predict_qp as scan_cone
 paths.add_data_path()
 from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
                               load_load_distrib, load_pile_details,
-                              load_topside)
+                              load_topside)  # 数据加载层随 0Data/ 目录保留原名
 
-OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_profiles.svg")
-OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_amaliahaven_cpt_pile_error.svg")
-OUT_CSV = paths.generated("validation", "Amaliahaven_metrics.csv")
+OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_profiles.svg")
+OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_error.svg")
+OUT_CSV = paths.generated("validation", "Duffy2024_metrics.csv")
 
 # 本文 α 由 W.proposed_* 按土性自动取（砂土 0.70、黏土 α_LCPC(D)），
 # 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。
@@ -75,13 +88,14 @@ PILE_AA = ("P02", "P09", "P10")
 # 六方法预测全部不进误差图；剖面图与 CSV 仍按 PILE_AA 三桩输出。
 ERROR_PILES = ("P02", "P09")
 TAIL_FRAC = 0.35
-WINDOW_HALF = 2.0          # 图 1 沿深度扫描窗：桩端 ±2.0 m
+TIP_WINDOW_HALF = 2.0      # 桩端单点 preds 的局部扫描半宽（保持既有指标口径）
 STEP = 0.02
+# ---- 绘图曲线：沿整条 CPT 深度扫描，z_range 由每桩剖面动态给出 ----
 # ---- 坐标轴固定范围（三桩统一，便于横向对比）----
-X_LIM = (15.0, 40.0)       # 图 1 x：qp 15–40 MPa，步长 5
-X_STEP = 5.0
-Y_LIM = (28.0, 34.0)       # 图 1 y：深度 28–34 m，步长 2（28 在上、34 在下）
-Y_STEP = 2.0
+X_LIM = (0.0, 60.0)        # 图 1 x：qp 0–60 MPa，步长 10
+X_STEP = 10.0
+Y_LIM = (0.0, 45.0)        # 图 1 y：地表下深度 0–45 m，步长 5（0 在上、45 在下）
+Y_STEP = 5.0
 ERR_LIM = (0.0, 40.0)      # 图 2 两轴：0–40 MPa，步长 10
 ERR_STEP = 10.0
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
@@ -139,13 +153,13 @@ def method_curves(z, qc, D, z_range, step=STEP):
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))
-    zz, qp = W.proposed_curves(z, qc, D, "sand", W.sigma_v_amaliahaven,
+    zz, qp = W.proposed_curves(z, qc, D, "sand", W.sigma_v_duffy2024,
                                z_range=z_range, step=step)
     out.append(("proposed", zz, qp))
     return out
 
 
-def tip_qp_amaliahaven(pile, D_eq):
+def tip_qp_duffy2024(pile, D_eq):
     """实测 qp：最大加载级末段最深光纤测点轴力均值 / 面积（MPa）。"""
     dm = load_datums(pile)
     ld = (load_load_distrib(pile, "fbg").dropna(subset=["timestamp"])
@@ -175,8 +189,14 @@ def tip_qp_amaliahaven(pile, D_eq):
     return q_best
 
 
-def load_amaliahaven():
-    """三桩：实测 qp、桩端深度、CPT 剖面、六方法预测曲线 + 桩端处预测值。"""
+def load_duffy2024():
+    """三桩：实测 qp、桩端深度、CPT 剖面、绘图曲线 + 桩端处预测值。
+
+    两套曲线分开算：
+      * curves（绘图）：沿整条 CPT 深度扫描，覆盖率不足处由 MIN_COV 置 nan；
+      * curves_tip（取值）：桩端 ±2 m 局部扫描，保持既有 preds 插值网格不变，
+        使误差图与 all_sites 汇总指标与全深度改图前完全一致。
+    """
     det = load_pile_details().set_index("pile")
     recs = []
     for p in PILE_AA:
@@ -189,17 +209,21 @@ def load_amaliahaven():
         fin = np.isfinite(g["depth"]) & np.isfinite(g["qc"])
         z, qc = g["depth"][fin], g["qc"][fin]
         z_tip = g["z_surface"] - float(r["pile_depth"])
-        measured = tip_qp_amaliahaven(p, D)
+        measured = tip_qp_duffy2024(p, D)
 
-        z_range = (z_tip - WINDOW_HALF, z_tip + WINDOW_HALF)
-        curves = method_curves(z, qc, D, z_range)
+        # 绘图曲线：整条 CPT 剖面（P02/P09 约 0–44.5 m，P10 约 0–33.2 m）
+        z_full = (float(np.nanmin(z)), float(np.nanmax(z)))
+        curves = method_curves(z, qc, D, z_full)
+        # 桩端取值曲线：局部 ±2 m，网格相位与改图前一致
+        z_tip_range = (z_tip - TIP_WINDOW_HALF, z_tip + TIP_WINDOW_HALF)
+        curves_tip = method_curves(z, qc, D, z_tip_range)
         # 桩端处各方法预测值（曲线在 z_tip 处插值）
         preds = {}
-        for key, zz, qp in curves:
+        for key, zz, qp in curves_tip:
             preds[key] = float(np.interp(z_tip, zz, qp))
         # 桩端单点预测直接算，避免扫描曲线端点覆盖率不足导致 NaN
         preds["proposed"] = W.proposed_at(
-            z, qc, z_tip, D, "sand", W.sigma_v_amaliahaven)
+            z, qc, z_tip, D, "sand", W.sigma_v_duffy2024)
         recs.append({
             "pile": p, "D": D, "z_tip": z_tip, "measured": measured,
             "z": z, "qc": qc, "curves": curves, "preds": preds,
@@ -209,6 +233,13 @@ def load_amaliahaven():
 
 # ---------------------------------------------------------------- 图 1
 def plot_profiles(recs):
+    # 诊断：确认全深度曲线的数值范围落在固定 x 轴内（超界时需调整 X_LIM）
+    qp_all = [np.asarray(qp, float)[np.isfinite(qp)]
+              for r in recs for _, _, qp in r["curves"]]
+    qp_all = np.concatenate([a for a in qp_all if a.size])
+    if qp_all.size:
+        print(f"绘图曲线 qp 范围：{qp_all.min():.1f} – {qp_all.max():.1f} MPa"
+              f"（x 轴固定 {X_LIM[0]:.0f}–{X_LIM[1]:.0f} MPa）")
     fig, axs = ps.new_figure(8.0, 10.0, nrows=1, ncols=3)
     # 三面板同一深度轴：只在最左显示深度刻度，其余共享
     axs[1].sharey(axs[0])
@@ -235,7 +266,7 @@ def plot_profiles(recs):
             ax.tick_params(labelleft=False)
         ps.apply_base_style(ax, invert_y=True, add_tip_label=False)
         # ⚠ 坐标限必须放在 apply_base_style 之后：其内部的 invert_yaxis()
-        #    会覆盖先前设置的 ylim。set_ylim(35, 30) 在已反转轴上 = 30 在上。
+        #    会覆盖先前设置的 ylim。set_ylim(45, 0) 在已反转轴上 = 0 在上。
         ax.set_xlim(*X_LIM)
         ax.set_xticks(np.arange(X_LIM[0], X_LIM[1] + 1e-9, X_STEP))
         ax.set_ylim(Y_LIM[1], Y_LIM[0])
@@ -264,6 +295,13 @@ def plot_profiles(recs):
         ps.label_panel(ax, tag)
     fig.tight_layout(pad=0.9, w_pad=0.9, rect=(0, 0.055, 1, 1))
     ps.save(fig, OUT_FIG1, dpi=300, bbox=None)
+    if os.environ.get("PREVIEW") == "1":
+        png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
+                           "sand_duffy2024_cpt_pile_profiles.png")
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        fig.savefig(png, dpi=130, bbox_inches="tight")
+        print("目检 PNG:", png)
+    plt.close(fig)
     print(f"已保存 {OUT_FIG1}")
 
 
@@ -373,7 +411,7 @@ def plot_error(recs):
     ps.save(fig, OUT_FIG2, dpi=300, bbox=None)
     if os.environ.get("PREVIEW") == "1":
         png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
-                           "sand_amaliahaven_cpt_pile_error.png")
+                           "sand_duffy2024_cpt_pile_error.png")
         os.makedirs(os.path.dirname(png), exist_ok=True)
         fig.savefig(png, dpi=130, bbox_inches="tight")
         print("目检 PNG:", png)
@@ -382,7 +420,7 @@ def plot_error(recs):
 
 
 def main():
-    recs = load_amaliahaven()
+    recs = load_duffy2024()
     plot_profiles(recs)
     plot_error(recs)
 

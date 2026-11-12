@@ -13,7 +13,7 @@
 本脚本（砂土半边）：
     1. 实现 Yang (2006) 窗口闭式（见 yang_window），其中 Δ 由 Yang 原文的
        体积应变—刚度经验关系 Δ = 50·I_r^(−1.8) 直接给出（**非独立参数**）；
-    2. 对 3 个砂土场地（Zhang2020 / Amaliahaven 三桩 / Bittar2022）逐点预测
+    2. 对 3 个砂土场地（Zhang2020 / Duffy2024 三桩 / Bittar2022）逐点预测
        qp 并与实测对比，输出 bias / MAPE / 窗口尺度表；
     3. 刚度 G 取 Rix & Stokoe (1991/1992) 的 CPT 相关式（无待标定参数），
        仅对整体缩放 g_scale 做敏感性；Δ 随 I_r 逐桩端自动变化，不再扫描。
@@ -45,7 +45,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
 场地应力假定
 ------------
     Zhang2020      γ′ = 17 kN/m³，无水位（同 3_apply/sand_zhang2020）
-    Amaliahaven    γ = 18 / γ_sat = 20 kN/m³，zw = 2.0 m（场地无公开水位/重度，
+    Duffy2024    γ = 18 / γ_sat = 20 kN/m³，zw = 2.0 m（场地无公开水位/重度，
                    本脚本假定；σ′v 对 φ′ 的影响为对数开根号，属次要源）
     Bittar2022     γ = 16.7 kN/m³，无水位（同 3_apply/sand_bittar2022）
 
@@ -131,8 +131,8 @@ def load_sites():
                       sv_fn=lambda z, g=m.GAMMA_PRIMARY:
                           PH.sigma_v_eff(z, gamma_eff=g)))
 
-    # ---- Amaliahaven：P02/P09/P10 三桩，桩端单点 ----
-    m = _mod("_y_aa", "sand_amaliahaven_cpt_pile.py")
+    # ---- Duffy2024：P02/P09/P10 三桩，桩端单点 ----
+    m = _mod("_y_duffy", "sand_duffy2024_cpt_pile.py")
     det = m.load_pile_details().set_index("pile")
     for p in m.PILE_AA:
         r = det.loc[p]
@@ -144,9 +144,9 @@ def load_sites():
         fin = np.isfinite(g["depth"]) & np.isfinite(g["qc"])
         z, qc = np.asarray(g["depth"][fin]), np.asarray(g["qc"][fin])
         z_tip = float(g["z_surface"]) - float(r["pile_depth"])
-        measured = float(m.tip_qp_amaliahaven(p, D))
+        measured = float(m.tip_qp_duffy2024(p, D))
         zg, qg = _fine_grid(z, qc, 0.01)
-        sites.append(dict(site=f"Amaliahaven-{p}", D=D, zg=zg, qg=qg,
+        sites.append(dict(site=f"Duffy2024-{p}", D=D, zg=zg, qg=qg,
                           z_tips=np.array([z_tip]), obs=np.array([measured]),
                           sv_fn=lambda z: PH.sigma_v_eff(
                               z, gamma=18.0, gamma_sat=20.0, zw=2.0)))
@@ -254,7 +254,7 @@ def main():
     try:
         base = pd.read_csv(BASELINE)
         b = base[(base.method == "proposed")
-                 & (base.site.isin(["Zhang2020", "Amaliahaven", "Bittar2022"]))]
+                 & (base.site.isin(["Zhang2020", "Duffy2024", "Bittar2022"]))]
         print("\n== master 旧方案（χ 体系）砂土三场地对照 ==")
         print(b[["site", "n", "bias", "mape"]].round(1).to_string(index=False))
     except Exception as e:      # noqa: BLE001

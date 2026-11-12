@@ -23,7 +23,7 @@
 --
     Fig_all_sites_cpt_pile.svg（13×10.9，3×3，行内混排）
       行 1（黏土）(a) Lehane1994 (b) Kou2018 (c) Lehane2003
-      行 2（粉土/砂土）(d) Zhang2020[黏土口径] (e) Amaliahaven (f) Bittar2022
+      行 2（粉土/砂土）(d) Zhang2020[黏土口径] (e) Duffy2024 (f) Bittar2022
         每格为该场地五种方法的平均相对偏差竖向柱状图
       行 3（汇总）
         (g) 砂土：本文方法 1:1 双对数散点（1:1 线 + ±25% 带 + 统计框）
@@ -37,7 +37,7 @@
 ----
     all_sites_metrics.csv   场地 × 方法的 n / bias% / MAPE% / R²
     all_sites_points.csv    逐点配对（site, soil, pile, obs, 六方法预测）；
-                            pile 列：Amaliahaven = P02/P09/P10，
+                            pile 列：Duffy2024 = P02/P09/P10，
                             Zhang2020 = P3，其余场地为空
 """
 from __future__ import annotations
@@ -118,18 +118,18 @@ C_SAND = "#7FA0BE"
 C_CLAY = "#163A5F"
 
 # 场地顺序（版面行 2 混排：Zhang2020 为粉土，按黏土口径，见 site_zhang2020）
-SITE_ORDER = ["Zhang2020", "Amaliahaven", "Bittar2022",
+SITE_ORDER = ["Zhang2020", "Duffy2024", "Bittar2022",
               "Lehane1994", "Kou2018", "Lehane2003", "T&L2025"]
 SITE_NAME = {
     "Zhang2020":   "Zhang 2020（粉土）",
-    "Amaliahaven": "Amaliahaven",
+    "Duffy2024": "Duffy 2024",
     "Bittar2022":  "Bittar 2022",
     "Lehane1994":  "Lehane 1994",
     "Kou2018":     "Kou 2018",
     "Lehane2003":  "Lehane 2003",
     "T&L2025":     "T&L 2025",
 }
-SITE_SOIL = {"Zhang2020": "clay", "Amaliahaven": "sand", "Bittar2022": "sand",
+SITE_SOIL = {"Zhang2020": "clay", "Duffy2024": "sand", "Bittar2022": "sand",
              "Lehane1994": "clay", "Kou2018": "clay", "Lehane2003": "clay",
              "T&L2025": "other"}
 
@@ -179,13 +179,13 @@ def site_zhang2020():
                 piles=[m.PILE] * len(zm))
 
 
-def site_amaliahaven():
-    """Amaliahaven 砂土三桩：桩端单点（实测由光纤轴力折算）。"""
-    m = _mod("_s_amaliahaven", "sand_amaliahaven_cpt_pile.py")
-    recs = m.load_amaliahaven()
+def site_duffy2024():
+    """Duffy et al. (2024) 极密实砂三桩：桩端单点（实测由光纤轴力折算）。"""
+    m = _mod("_s_duffy2024", "sand_duffy2024_cpt_pile.py")
+    recs = m.load_duffy2024()
     obs = np.array([r["measured"] for r in recs], float)
     pred = {k: np.array([r["preds"][k] for r in recs], float) for k in KEYS}
-    return dict(site="Amaliahaven", obs=obs, pred=pred,
+    return dict(site="Duffy2024", obs=obs, pred=pred,
                 piles=[r["pile"] for r in recs])
 
 
@@ -231,7 +231,7 @@ def site_tl2025():
 def collect():
     recs = [
         site_zhang2020(),
-        site_amaliahaven(),
+        site_duffy2024(),
         _site_curve_module("_s_bittar2022", "sand_bittar2022_cpt_pile.py",
                            "Bittar2022", "load_bittar2022"),
         site_lehane1994(),
@@ -394,7 +394,7 @@ def plot_summary(tab, pts):
     # 行 2 首格 Zhang2020 为东营粉土场地，按黏土口径（Mo&Yu 窗口 + α_LCPC(D)），
     # 2026-11-12 自砂土组移出；行标签相应改为「粉土 / 砂土场地」。
     rows = [("clay", ["Lehane1994", "Kou2018", "Lehane2003"], "黏土场地"),
-            ("sand", ["Zhang2020", "Amaliahaven", "Bittar2022"],
+            ("sand", ["Zhang2020", "Duffy2024", "Bittar2022"],
              "粉土 / 砂土场地")]
     letters = "abcdefghi"
     for r, (_soil, sites, _lab) in enumerate(rows):
