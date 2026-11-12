@@ -125,7 +125,7 @@ python 3_apply/clay_zhang2020_cpt_pile.py                     # 图 6    Zhang 2
 
 python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
 python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
-python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 三桩 1:1 + 分组柱状
+python 3_apply/sand_amaliahaven_cpt_pile.py                   # 图 10 Amaliahaven 剖面三桩 / 误差两桩 1:1 + RMSE 柱状
 python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
 python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检验（Bittar 2022，暂未编正式图号）
 python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）

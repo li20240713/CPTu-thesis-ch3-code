@@ -13,6 +13,10 @@
     本文方法：Boussinesq 权重（a = D/2）+ 小孔扩张理论窗口，qp = α·q_c,avg；
     砂土 α = 0.70（NEN 9997-1），黏土自 2026-11-10 起改取 α_LCPC(D)。
     六方法：Koppejan / LCPC / de Boorder / De Beer / T&L2025 / 本文。
+    误差图口径（2026-11-12 用户决定）：**只取 P02 / P09 两桩**，P10 的预测数据
+    （六方法全部）不进误差图——该桩位 CPT 末端 33.15 m 短于本文窗口下界 33.77 m，
+    覆盖率 0.794 < MIN_COV = 0.80，若保留会使本文 n=2、其余方法 n=3 而不同基准。
+    剖面图 (c) 面板、逐桩 CSV 与 all_sites 汇总仍保留 P10 原始记录备查。
 
 面板
 ----
@@ -21,10 +25,10 @@
         坐标：x 15–40 MPa / 步长 5；y 深度 28–34 m / 步长 2（28 在上、34 在下）
         三面板共享深度轴（仅最左显示刻度）
         整张图共享一个图例（图底一行 7 项，含实测点）
-    图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×三桩
+    图 2（1×1，8.0×7.0）：误差分析 1:1 散点（x=预测 qp，y=实测 qp），六方法×两桩
+        （P02 / P09；P10 全方法排除，图内标注理由）
         坐标：x、y 均 0–40 MPa / 步长 10，等比例（1:1 线呈 45°）
-        右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，按有效桩等权；
-        本文 P10 因窗口越出 CPT 被剔除，n=2，柱加斜线并标 *）
+        右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，统一 n=2）
 
 输出
 ----
@@ -66,6 +70,10 @@ ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
 PILE_AA = ("P02", "P09", "P10")
+# 误差图（图 2）专用口径：P10 桩位 CPT 只到 33.15 m，桩端 31.75 m 处本文
+# 窗口下界需 33.77 m（cov 0.794 < 0.80）。为使六方法样本量一致，P10 的
+# 六方法预测全部不进误差图；剖面图与 CSV 仍按 PILE_AA 三桩输出。
+ERROR_PILES = ("P02", "P09")
 TAIL_FRAC = 0.35
 WINDOW_HALF = 2.0          # 图 1 沿深度扫描窗：桩端 ±2.0 m
 STEP = 0.02
@@ -259,15 +267,24 @@ def plot_profiles(recs):
     print(f"已保存 {OUT_FIG1}")
 
 
+def error_records(recs):
+    """误差图口径：只保留 P02 / P09，P10 的六方法预测全部排除。
+
+    P10 桩位 CPT 末端 33.15 m < 桩端 31.75 m 处本文窗口下界 33.77 m
+    （覆盖率 0.794 < MIN_COV = 0.80），本文预测为 nan。为使六方法在**同一
+    样本量**下比较（统一 n = 2），误差图的散点与 RMSE 都不含 P10；
+    剖面图、逐桩 CSV 与 all_sites 汇总仍按 PILE_AA 三桩保留。
+    """
+    return [r for r in recs if r["pile"] in ERROR_PILES]
+
+
 def rmse_by_method(recs):
     """各方法 RMSE（按有效桩等权），返回 {key: (rmse, n_valid)}。
 
-    本文方法在 P10 桩因窗口下界 z_tip + H_d = 33.77 m 越出该桩位 CPT 末端
-    33.15 m（覆盖率 0.794 < MIN_COV = 0.80）而被剔除，preds["proposed"] = nan。
-    早期版本用 np.mean 直接含 nan ⇒ 本文 RMSE = nan ⇒ inset 里整根柱子不绘制。
-    此处跳过缺失点、按有效桩计算并回传 n，供 inset 标注；与
-    `all_sites_cpt_pile.py` 的逐点口径一致（本文在 Amaliahaven 有效 n = 2），
-    不改动 MIN_COV，也不对外延拓 qc 剖面。
+    调用方（`plot_error` / `main` 的打印）一律传 `error_records(recs)`，
+    故正常情况下六方法都是 n = 2。此处仍跳过 nan 并回传有效点数，
+    作为防止某方法缺测时柱子整根消失的防御；不改动 MIN_COV，
+    也不对外延拓 qc 剖面。
     """
     out = {}
     for k in STYLE:
@@ -281,9 +298,10 @@ def rmse_by_method(recs):
 
 # ---------------------------------------------------------------- 图 2
 def plot_error(recs):
+    recs = error_records(recs)          # P10 全方法排除，统一 n = 2
     fig, ax = ps.new_figure(8.0, 7.0, nrows=1, ncols=1)
 
-    # 六方法 × 三桩散点：x = 预测，y = 实测
+    # 六方法 × 两桩散点：x = 预测，y = 实测
     for key, (label, color, _, _, mk) in STYLE.items():
         xs = [r["preds"][key] for r in recs]
         ys = [r["measured"] for r in recs]
@@ -334,14 +352,14 @@ def plot_error(recs):
         axin.text(i, v + vmax * 0.03,
                   f"{v:.2f}" + ("*" if n < n_full else ""), ha="center",
                   va="bottom", fontproperties=FONT_NUM, zorder=4)
-    if any(n < n_full for n in ns):
-        note = "；".join(f"{SHORT_NAME[k]} n={n}"
-                        for k, n in zip(keys, ns) if n < n_full)
-        axin.text(0.98, 0.90, f"* {note}（P10 窗口越出 CPT）",
-                  transform=axin.transAxes, ha="right", va="top",
-                  fontproperties=FONT_NOTE, zorder=5,
-                  bbox=dict(facecolor="white", edgecolor="none",
-                            alpha=0.85, pad=1.5))
+    # 统一口径说明：P10 全方法排除后六方法均 n=2，柱子可直接横向比较。
+    # 注记放在 inset 上方的主图空白区（误差带下方无散点），避免白底压住
+    # LCPC 柱顶数值；若未来某方法仍缺测，斜线 + 柱顶 * 会自动给出提示。
+    ax.text(0.98, 0.405, "n = 2（P10 全方法排除：CPT 深度不足）",
+            transform=ax.transAxes, ha="right", va="bottom",
+            fontproperties=FONT_NOTE, zorder=5,
+            bbox=dict(facecolor="white", edgecolor="none",
+                      alpha=0.85, pad=1.5))
     axin.set_xticks(np.arange(len(keys)))
     axin.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
                          ha="right", fontproperties=FONT_TICK)
@@ -378,10 +396,11 @@ def main():
                              ratio=pr / r["measured"] if pr == pr else np.nan))
     pd.DataFrame(rows).to_csv(OUT_CSV, index=False, encoding="utf-8-sig")
     print(f"已保存 {OUT_CSV}")
-    print("\n  六方法 RMSE（按有效桩等权，MPa）：")
-    for k, (v, n) in sorted(rmse_by_method(recs).items(),
+    print("\n  六方法 RMSE（误差图口径：P02/P09，P10 全方法排除，MPa）：")
+    for k, (v, n) in sorted(rmse_by_method(error_records(recs)).items(),
                             key=lambda kv: kv[1][0]):
         print(f"    {k:<10s} {v:5.2f}  (n={n})")
+    print("\n  以下逐桩明细与 CSV 仍含 P10（备查，误差图已排除）：")
     for r in recs:
         print(f"\n  {r['pile']}  实测={r['measured']:.1f} MPa  (z_tip={r['z_tip']:.2f} m)")
         for key, (label, *_rest) in STYLE.items():
