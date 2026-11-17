@@ -30,13 +30,19 @@
    目的仅是让核窗口内点数满足 qc_avg 的 min_points = 5 门槛，不引入新信息。
 2. σ′ᵥ 按原始 MATLAB 脚本的分层重度累加、水位取地面（u = 9.81·z）。
 
-输出
+输出（2026-11-16 拆分，旧合并图 Fig_clay_kou2018_cpt_pile.svg 归档）
 ----
-    图   2Output/05_工程应用/Fig_clay_kou2018_cpt_pile.svg（12×6 双子图，深度轴 0–15 m、间隔 3 m）
-         (a) 实测 qc–深度剖面 + 桩端深度参考线（点线）
-         (b) 六方法 qp 预测曲线 + 两试桩实测点
-         图例为黑色方框（线宽 1.5）：左「试验数据」，右「预测方法」+「试验数据」
-    数据 0Data/generated/validation/clay_kou2018_metrics.csv
+    图 1  2Output/05_工程应用/Fig_clay_kou2018_cpt_pile_profiles.svg
+          （12×6 双子图，深度轴 0–15 m、间隔 3 m，默认布局）
+          (a) 实测 qc–深度剖面 + 桩端深度参考线（点线 lw 1.5）；qc 曲线 #303F9F、
+              线宽 1.5，x 轴 0–5 MPa、间隔 1（2026-11-15 用户指定）
+          (b) 本文方法 qp 预测曲线 + 两试桩实测点；x 轴 0–3 MPa、间隔 1
+    图 2  2Output/05_工程应用/Fig_clay_kou2018_cpt_pile_bars.svg
+          (a) 全场均值柱状：六方法在共同有效样本（10 点）上的平均预测 qp
+              + 实测均值虚线；y 轴 0–1 MPa、间隔 0.2
+          (b) 六方法 RMSE 柱状（不标 n）；y 轴 0–0.5 MPa、间隔 0.1
+          柱边线宽 1.5（2026-11-17 用户指定）
+    数据  0Data/generated/validation/clay_kou2018_metrics.csv
 """
 from __future__ import annotations
 
@@ -62,7 +68,9 @@ from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
 MAT = paths.data("Kou2018", "Kou2018_Fig10.mat")
-OUT_FIG = paths.output("05_工程应用", "Fig_clay_kou2018_cpt_pile.svg")
+OUT_PROFILES = paths.output("05_工程应用",
+                            "Fig_clay_kou2018_cpt_pile_profiles.svg")
+OUT_BARS = paths.output("05_工程应用", "Fig_clay_kou2018_cpt_pile_bars.svg")
 OUT_CSV = paths.generated("validation", "clay_kou2018_metrics.csv")
 
 D_PILE = 0.40                  # 外径（qp 按外径全截面折算）
@@ -95,6 +103,18 @@ METHODS = [
 ]
 # 实测两试桩的标记（与方法的颜色/线型互不干扰）
 OBS_STYLE = {"试桩 1": ("o", 5.0), "试桩 2": ("s", 4.6)}
+STYLE = {m[0]: m[1:] for m in METHODS}
+SHORT_NAME = {
+    "proposed": "本文方法",
+    "koppejan": r"$\mathrm{Koppejan}$",
+    "lcpc":     r"$\mathrm{LCPC}$",
+    "de_border": r"$\mathrm{de\,Boorder}$",
+    "de_beer":  r"$\mathrm{De\,Beer}$",
+    "tl2025":   r"$\mathrm{T&L2025}$",
+}
+FIG_BARS = (12, 5)             # bars 画布尺寸
+FONT_NUM = FontProperties(family="Times New Roman", size=9.0,
+                          math_fontfamily="stix")
 
 
 # ----------------------------------------------------------------- 数据
@@ -185,38 +205,38 @@ def plot_profiles(rec):
     obs_z = rec["obs_z"]
 
     fig, (ax_qc, ax_qp) = ps.new_figure(*FIG_SIZE, nrows=1, ncols=2)
-    fig.subplots_adjust(wspace=0.08)
+    # 布局：默认 layout（2026-11-17 用户指定，不再用紧凑 tight 引擎）
 
     z_lo, z_hi = float(obs_z.min()), float(obs_z.max())
     pad = 0.04 * (z_hi - z_lo)
     ztop, zbot = z_lo - pad, z_hi + pad
 
-    # 两图共用的桩端深度参考线（点线），把左右两栏对起来
+    # 两图共用的桩端深度参考线（点线，2026-11-15 线宽 1.5），把左右两栏对起来
     for ax in (ax_qc, ax_qp):
         for z0 in obs_z:
-            ax.axhline(z0, color="0.45", ls=":", lw=0.8, zorder=1)
+            ax.axhline(z0, color="0.45", ls=":", lw=1.5, zorder=1)
         ax.set_ylim(Z_LIM[1], Z_LIM[0])
         ax.set_yticks(np.arange(Z_LIM[0], Z_LIM[1] + 1e-9, Z_TICK))
 
-    # ---- (a) qc 剖面 ----
-    ax_qc.plot(qc, z, "-", color="0.55", lw=1.0, zorder=2,
+    # ---- (a) qc 剖面（2026-11-15 用户指定：#303F9F、线宽 1.5、x 轴 0–5 间隔 1） ----
+    ax_qc.plot(qc, z, "-", color="#303F9F", lw=1.5, zorder=2,
                label=r"实测 $q_c$")
-    ax_qc.plot([], [], ls=":", color="0.45", lw=0.8, label="桩端深度")
+    ax_qc.plot([], [], ls=":", color="0.45", lw=1.5, label="桩端深度")
     ax_qc.set_xlabel(r"$q_c$ ($\mathrm{MPa}$)", fontsize=11,
                      fontname=ps.FONT_CN, labelpad=7)
     ax_qc.set_ylabel(r"深度 $z$ ($\mathrm{m}$)", fontsize=11,
                      fontname=ps.FONT_CN, labelpad=7)
     ps.apply_base_style(ax_qc, invert_y=False, add_tip_label=False)
     ps.label_panel(ax_qc, "(a)")
-    m = (z >= Z_LIM[0]) & (z <= Z_LIM[1])
-    ax_qc.set_xlim(0, float(np.nanmax(qc[m])) * 1.10)
-    ax_qc.set_xticks(np.arange(0, np.nanmax(qc[m]) * 1.10, 1.0))
+    ax_qc.set_xlim(0, 5.0)
+    ax_qc.set_xticks(np.arange(0, 5.0 + 1e-9, 1.0))
 
-    # ---- (b) 六方法 qp ----
-    for key, lab, col, ls, lw in METHODS:
-        zz, qp = curves[key]
-        mm = np.isfinite(qp)
-        ax_qp.plot(qp[mm], zz[mm], ls=ls, color=col, lw=lw, label=lab, zorder=3)
+    # ---- (b) 本文方法 qp + 两试桩实测点（2026-11-16 只画本文方法） ----
+    zz, qp = curves["proposed"]
+    mm = np.isfinite(qp)
+    ax_qp.plot(qp[mm], zz[mm], ls=STYLE["proposed"][2],
+               color=STYLE["proposed"][1], lw=STYLE["proposed"][3],
+               zorder=3, label="本文方法")
     for zo, qo, lab in obs:
         mk, ms = OBS_STYLE[lab]
         ax_qp.plot(qo, zo, mk, mfc="none", mec="black", mew=1.1, ms=ms,
@@ -227,43 +247,89 @@ def plot_profiles(rec):
     ps.label_panel(ax_qp, "(b)")
     ax_qp.tick_params(labelleft=False)
 
-    vals = [rec["obs_qp"]]
-    for key, *_ in METHODS:
-        zz, qp = curves[key]
-        mm = (zz >= Z_LIM[0]) & (zz <= Z_LIM[1]) & np.isfinite(qp)
-        vals.append(qp[mm])
-    ax_qp.set_xlim(0, float(np.nanmax(np.concatenate(vals))) * 1.10)
-    ax_qp.set_xticks(np.arange(0, ax_qp.get_xlim()[1], 0.5))
+    # x 轴 0–3 间隔 1（2026-11-15 用户指定）
+    ax_qp.set_xlim(0, 3.0)
+    ax_qp.set_xticks(np.arange(0, 3.0 + 1e-9, 1.0))
 
-    # ---- 图例：左「试验数据」，右「预测方法」+「试验数据」 ----
-    lg_qc = ax_qc.legend(loc="lower right", prop=FONT_CN, frameon=True,
-                         edgecolor=LEG_FRAME_EC, facecolor="white",
-                         framealpha=1.0, handlelength=2.4)
-    lg_qc.set_title("试验数据", prop=FONT_CN)
-    lg_qc.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_qc.get_frame().set_edgecolor(LEG_FRAME_EC)
+    # ---- 图例（单框三项：本文方法 + 两试桩） ----
+    lg = ax_qp.legend(loc="upper right", prop=FONT_CN, frameon=True,
+                      edgecolor=LEG_FRAME_EC, facecolor="white",
+                      framealpha=1.0, handlelength=2.6, labelspacing=0.35)
+    lg.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg.get_frame().set_edgecolor(LEG_FRAME_EC)
 
-    h, l = ax_qp.get_legend_handles_labels()
-    # 前 6 项为方法，其后为两试桩
-    lg_m = ax_qp.legend(h[:6], l[:6], loc="upper right", prop=FONT_CN,
-                        frameon=True, edgecolor=LEG_FRAME_EC,
-                        facecolor="white", framealpha=1.0,
-                        handlelength=2.6, labelspacing=0.35)
-    lg_m.set_title("预测方法", prop=FONT_CN)
-    lg_m.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_m.get_frame().set_edgecolor(LEG_FRAME_EC)
-    ax_qp.add_artist(lg_m)
+    ps.save(fig, OUT_PROFILES, bbox=None)
+    print("已保存", OUT_PROFILES)
+    return fig
 
-    lg_o = ax_qp.legend(h[6:], l[6:], loc="lower right", prop=FONT_CN,
-                        frameon=True, edgecolor=LEG_FRAME_EC,
-                        facecolor="white", framealpha=1.0,
-                        handlelength=2.6, labelspacing=0.35)
-    lg_o.set_title("试验数据", prop=FONT_CN)
-    lg_o.get_frame().set_linewidth(LEG_FRAME_LW)
-    lg_o.get_frame().set_edgecolor(LEG_FRAME_EC)
 
-    ps.save(fig, OUT_FIG, bbox=None)
-    print("已保存", OUT_FIG)
+# ------------------------------------------------------------- bars 图
+def plot_bars(mean_by_m, obs_mean, rmse_by_m):
+    """12×5 双子图：(a) 六方法全场均值柱 + 实测均值虚线；(b) RMSE 柱。不标 n。"""
+    keys = [m[0] for m in METHODS]
+    fig, (ax_m, ax_r) = ps.new_figure(*FIG_BARS, nrows=1, ncols=2)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.90, bottom=0.16,
+                        wspace=0.16)
+
+    x = np.arange(len(keys))
+    # ---- (a) 全场均值柱状（y 轴 0–1、间隔 0.2；柱边线宽 1.5，2026-11-17 用户指定） ----
+    vals = [mean_by_m[k] for k in keys]
+    ax_m.bar(x, vals, width=0.62,
+             color=[STYLE[k][1] for k in keys],
+             edgecolor="black", linewidth=1.5, zorder=3)
+    ax_m.axhline(obs_mean, ls="--", color="black", lw=1.5, zorder=4,
+                 label=r"实测均值")
+    for xi, v in zip(x, vals):
+        ax_m.text(xi, v + 0.02, f"{v:.2f}",
+                  ha="center", va="bottom", fontproperties=FONT_NUM, zorder=5)
+    ax_m.set_xticks(x)
+    ax_m.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
+                         ha="right")
+    ax_m.set_ylabel(r"平均 $q_p$ ($\mathrm{MPa}$)", fontsize=11,
+                    fontname=ps.FONT_CN, labelpad=7)
+    ax_m.set_ylim(0.0, 1.0)
+    ax_m.set_yticks(np.arange(0.0, 1.0 + 1e-9, 0.2))
+    ax_m.grid(axis="y", ls=":", color="grey", lw=0.5, alpha=0.7, zorder=0)
+    ps.apply_base_style(ax_m, invert_y=False, add_tip_label=False)
+    # 中文刻度字体必须放在 apply_base_style 之后设置（其 tick_params 会重置字体）
+    plt.setp(ax_m.get_xticklabels(), fontname=ps.FONT_CN, fontsize=9.5)
+    ps.label_panel(ax_m, "(a)")
+    lg = ax_m.legend(loc="upper right", prop=FONT_CN, frameon=True,
+                     edgecolor=LEG_FRAME_EC, facecolor="white",
+                     framealpha=1.0, borderpad=0.5)
+    lg.get_frame().set_linewidth(LEG_FRAME_LW)
+    lg.get_frame().set_edgecolor(LEG_FRAME_EC)
+
+    # ---- (b) RMSE 柱状（y 轴 0–0.5、间隔 0.1；柱边线宽 1.5，2026-11-17 用户指定） ----
+    rvals = [rmse_by_m[k] for k in keys]
+    ax_r.bar(x, rvals, width=0.62,
+             color=[STYLE[k][1] for k in keys],
+             edgecolor="black", linewidth=1.5, zorder=3)
+    for xi, v in zip(x, rvals):
+        ax_r.text(xi, v + 0.012, f"{v:.2f}", ha="center",
+                  va="bottom", fontproperties=FONT_NUM, zorder=5)
+    ax_r.set_xticks(x)
+    ax_r.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
+                         ha="right")
+    ax_r.set_ylabel(r"$\mathrm{RMSE}\ (\mathrm{MPa})$", fontsize=11,
+                    fontname=ps.FONT_CN, labelpad=7)
+    ax_r.set_ylim(0.0, 0.5)
+    ax_r.set_yticks(np.arange(0.0, 0.5 + 1e-9, 0.1))
+    ax_r.grid(axis="y", ls=":", color="grey", lw=0.5, alpha=0.7, zorder=0)
+    ps.apply_base_style(ax_r, invert_y=False, add_tip_label=False)
+    plt.setp(ax_r.get_xticklabels(), fontname=ps.FONT_CN, fontsize=9.5)
+    ps.label_panel(ax_r, "(b)")
+
+    ps.save(fig, OUT_BARS, bbox=None)
+    print("已保存", OUT_BARS)
+
+    if os.environ.get("PREVIEW") == "1":
+        png = os.path.join(paths.BASE_DIR, ".workbuddy", "tmp_preview",
+                           "clay_kou2018_cpt_pile_bars.png")
+        os.makedirs(os.path.dirname(png), exist_ok=True)
+        fig.savefig(png, dpi=130, bbox_inches="tight")
+        print("目检 PNG:", png)
+    plt.close(fig)
     return fig
 
 
@@ -306,6 +372,24 @@ def main():
         os.makedirs(os.path.dirname(png), exist_ok=True)
         fig.savefig(png, dpi=130, bbox_inches="tight")
         print("目检 PNG:", png)
+
+    # bars 图：共同有效样本上的均值与 RMSE
+    preds = {}
+    for k in curves:
+        zz, qp = curves[k]
+        preds[k] = np.interp(obs_z, zz, qp, left=np.nan, right=np.nan)
+    ok = np.logical_and.reduce([np.isfinite(preds[k]) for k in preds])
+    ok &= np.isfinite(obs_qp)
+    obs_c = obs_qp[ok]
+    preds_c = {k: v[ok] for k, v in preds.items()}
+    mean_by_m = {k: float(np.mean(preds_c[k])) for k in preds_c}
+    obs_mean = float(np.mean(obs_c))
+    rmse_by_m = {k: float(np.sqrt(np.mean((preds_c[k] - obs_c) ** 2)))
+                 for k in preds_c}
+    plot_bars(mean_by_m, obs_mean, rmse_by_m)
+    print(f"共同有效 n={int(ok.sum())}；实测均值 = {obs_mean:.3f} MPa；"
+          + "；".join(f"{k} 均值 {mean_by_m[k]:.3f} / RMSE {rmse_by_m[k]:.3f}"
+                      for k in ("proposed", "lcpc")))
 
 
 if __name__ == "__main__":

@@ -26,15 +26,17 @@
 
 面板
 ----
-    图（1×1，8.0×7.0）：误差分析 1:1 散点（x = 预测 qp，y = 实测 qp），
-    六方法 × 32 桩；±25% 误差带 + 1:1 线。
-    坐标：x、y 均 0–35 MPa / 步长 5，等比例（1:1 线呈 45°）。
-    右下角 inset：六方法 RMSE 柱状图（线性轴 + 柱顶标数值，统一 n = 32）。
+    单图（8.0×7.5）：误差分析 1:1 散点（x = 预测 qp，y = 实测 qp），
+    六方法 × 32 桩；±25% 误差带 + 1:1 线；x、y 均 0–40 MPa / 步长 10，等比例。
+    散点尺寸 8（2026-11-17 用户指定）。
+    右下角 inset：六方法 RMSE 柱状（y 轴 0–8 MPa、步长 2；柱边线宽 0.8；
+    数值标注 Times 9 pt；ylabel 正体 RMSE (MPa)）——2026-11-17 由独立 RMSE
+    图（原 Fig_sand_icl2015_cpt_pile_rmse.svg）并入本图。
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
-    数据 0Data/generated/validation/ICL2015_metrics.csv
+    图    2Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
+    数据  0Data/generated/validation/ICL2015_metrics.csv
 """
 from __future__ import annotations
 
@@ -66,8 +68,11 @@ ALPHA_DEBORDER = 0.74
 ALPHA_TL2025 = 0.70
 TIP_WINDOW_HALF = 2.0      # 桩端单点 preds 的局部扫描半宽（同 Duffy2024 口径）
 STEP = 0.02
-ERR_LIM = (0.0, 35.0)      # 两轴：0–35 MPa，步长 5
-ERR_STEP = 5.0
+ERR_LIM = (0.0, 40.0)      # 两轴：0–40 MPa，步长 10（2026-11-17 用户指定）
+ERR_STEP = 10.0
+MS_SCATTER = 8.0           # 误差图散点尺寸（2026-11-17 用户指定）
+RMS_LIM = (0.0, 8.0)       # inset RMSE 轴：0–8 MPa、步长 2
+RMS_STEP = 2.0
 FONT_CN = FontProperties(family="SimSun", size=12, math_fontfamily="stix")
 FONT_LEG = FontProperties(family="SimSun", size=9.5, math_fontfamily="stix")
 FONT_TICK = FontProperties(family="SimSun", size=9.0, math_fontfamily="stix")
@@ -159,16 +164,16 @@ def rmse_by_method(df):
 
 
 def plot_error(df):
-    """1:1 散点 + 右下角 RMSE 柱状 inset（形式同 Fig_sand_duffy2024_cpt_pile_error）。"""
-    fig, ax = ps.new_figure(8.0, 7.0, nrows=1, ncols=1)
+    """1:1 散点 + 右下角 RMSE 柱状 inset（2026-11-17 两张图合并为一张）。"""
+    fig, ax = ps.new_figure(8.0, 7.5, nrows=1, ncols=1)
 
     # 六方法 × n 桩散点：x = 预测，y = 实测（点多，marker 缩小 + 半透明）
     for key, (label, color, _, _, mk) in STYLE.items():
         xs = df[key].to_numpy(float)
         ys = df["measured"].to_numpy(float)
         m = np.isfinite(xs) & np.isfinite(ys)
-        ax.plot(xs[m], ys[m], mk, mfc="none", mec=color, mew=0.9, ms=5.0,
-                label=label, ls="none", zorder=4, alpha=0.85)
+        ax.plot(xs[m], ys[m], mk, mfc="none", mec=color, mew=0.9,
+                ms=MS_SCATTER, label=label, ls="none", zorder=4, alpha=0.85)
 
     lo, hi = ERR_LIM
     ref = np.linspace(lo, hi, 100)
@@ -194,37 +199,31 @@ def plot_error(df):
                     ncol=2, columnspacing=1.2, handletextpad=0.5)
     leg.get_frame().set_linewidth(1.0)
 
-    # ---- 右下角 inset：六方法 RMSE 柱状图 ----
+    # ---- 右下角 inset：六方法 RMSE 柱状（2026-11-17 由独立图并入） ----
     rmse = rmse_by_method(df)
     keys = list(STYLE)
     vals = [rmse[k][0] for k in keys]
-    ns = [rmse[k][1] for k in keys]
-    vmax = max(v for v in vals if np.isfinite(v))
-    n_full = len(df)
-    axin = ax.inset_axes([0.54, 0.085, 0.44, 0.30])
-    for i, (k, v, n) in enumerate(zip(keys, vals, ns)):
-        axin.bar(i, v, width=0.62, color=STYLE[k][1],
-                 edgecolor="black", linewidth=0.6, zorder=3,
-                 hatch="//" if n < n_full else None)
-    for i, (v, n) in enumerate(zip(vals, ns)):
-        axin.text(i, v + vmax * 0.03,
-                  f"{v:.2f}" + ("*" if n < n_full else ""), ha="center",
+    x = np.arange(len(keys))
+    axin = ax.inset_axes([0.58, 0.05, 0.40, 0.24])
+    axin.set_facecolor("white")
+    axin.bar(x, vals, width=0.62, color=[STYLE[k][1] for k in keys],
+             edgecolor="black", linewidth=0.8, zorder=3)
+    for xi, v in zip(x, vals):
+        axin.text(xi, v + RMS_LIM[1] * 0.02, f"{v:.2f}", ha="center",
                   va="bottom", fontproperties=FONT_NUM, zorder=4)
-    ax.text(0.545, 0.415,
-            "n = 32（六方法共同有效）",
-            transform=ax.transAxes, ha="left", va="bottom",
-            fontproperties=FONT_NOTE, zorder=5,
-            bbox=dict(facecolor="white", edgecolor="none",
-                      alpha=0.85, pad=1.5))
-    axin.set_xticks(np.arange(len(keys)))
+    axin.set_xticks(x)
     axin.set_xticklabels([SHORT_NAME[k] for k in keys], rotation=30,
-                         ha="right", fontproperties=FONT_TICK)
-    axin.set_ylim(0, vmax * 1.30)
-    axin.set_ylabel(r"$\mathrm{RMSE\ (MPa)}$", fontsize=9.5)
-    axin.tick_params(axis="both", labelsize=8.5)
+                         ha="right")
+    axin.set_ylabel(r"$\mathrm{RMSE}\ (\mathrm{MPa})$", fontsize=10, labelpad=4)
+    axin.set_ylim(*RMS_LIM)
+    axin.set_yticks(np.arange(RMS_LIM[0], RMS_LIM[1] + 1e-9, RMS_STEP))
     axin.grid(axis="y", ls=":", color="grey", lw=0.5, alpha=0.7, zorder=0)
     for sp in axin.spines.values():
         sp.set_linewidth(0.8)
+    axin.tick_params(axis="both", labelsize=7.5, pad=2)
+    plt.setp(axin.get_xticklabels(), fontsize=8.0,
+             fontfamily=["Times New Roman", "SimSun"])
+
     fig.tight_layout()
     ps.save(fig, OUT_FIG, dpi=300, bbox=None)
     if os.environ.get("PREVIEW") == "1":
