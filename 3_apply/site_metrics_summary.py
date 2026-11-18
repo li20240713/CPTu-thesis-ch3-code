@@ -4,7 +4,10 @@
 数据来源
 --------
     0Data/generated/validation/all_sites_points.csv   7 个主场地逐点逐方法预测（540 点）
-    0Data/generated/validation/Niazi2014_metrics.csv  Niazi 黏土组逐桩逐方法（B1 口径，16 桩）
+                                                      （生成器：3_apply/all_sites_export.py，
+                                                      2026-11-18 由原 all_sites_cpt_pile.py
+                                                      拆分——该脚本只留 CSV 导出，老图已废）
+    0Data/generated/validation/Niazi2014_metrics.csv  Niazi2014 黏土组逐桩逐方法（B1 口径，16 桩）
     0Data/generated/validation/ICL2015_metrics.csv    ICL 砂土数据库逐桩逐方法（n=32）
 
 统计口径（2026-11-16 用户定）
