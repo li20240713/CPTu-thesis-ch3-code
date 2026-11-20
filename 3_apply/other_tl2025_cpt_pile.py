@@ -89,7 +89,10 @@ def method_curves(z, qc, D, z_range=Z_RANGE, step=STEP):
     out.append(("lcpc", zz, alpha_icp(D) * qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("de_border", zz, ALPHA_DEBORDER * qa))
-    zz, qb = DB.de_beer_profile(z, qc, D, z_range=z_range)
+    # 「other」临时口径：De Beer 的 σ′v 与 Step 2 重度同本文默认（γ′ = 17 kN/m³）
+    zz, qb = DB.de_beer_profile(z, qc, D, z_range=z_range,
+                                sigma_v_eff=W.sigma_v_default(z),
+                                gamma_step2=17.0)
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))

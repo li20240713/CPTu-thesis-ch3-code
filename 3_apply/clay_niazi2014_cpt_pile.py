@@ -121,7 +121,8 @@ def tip_preds(z, qc, D, z_tip, sigma_v):
     pred_l = alpha_icp(D) * float(np.interp(z_tip, zz, qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=zr, step=STEP)
     pred_b = ALPHA_DEBORDER * float(np.interp(z_tip, zz, qa))
-    zz, qb = DB.de_beer_profile(z, qc, D, sigma_v_eff=sigma_v(z))
+    zz, qb = DB.de_beer_profile(z, qc, D, sigma_v_eff=sigma_v(z),
+                                gamma_step2=20.0 - 9.81)  # γ_sat=20，水位以下 γ′=10.19
     pred_db = float(np.interp(z_tip, zz, qb)) if len(zz) else float("nan")
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=zr)
     pred_t = ALPHA_TL2025 * float(np.interp(z_tip, zz, qa))

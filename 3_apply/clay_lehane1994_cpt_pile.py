@@ -92,7 +92,10 @@ def method_curves(z, qc, D, z_range, step=STEP):
     out.append(("lcpc", zz, alpha_icp(D) * qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("de_border", zz, ALPHA_DEBORDER * qa))
-    zz, qb = DB.de_beer_profile(z, qc, D, z_range=z_range)
+    # De Beer 的 σ′v 用场地应力，Step 2 重度为水位以下 γ′ = 18.5 − 9.81
+    zz, qb = DB.de_beer_profile(z, qc, D, z_range=z_range,
+                                sigma_v_eff=W.sigma_v_clay_lehane1994(z),
+                                gamma_step2=18.5 - 9.81)
     out.append(("de_beer", zz, qb))
     zz, qa = scan_cone(qc, z, D, "tl2018", z_range=z_range)
     out.append(("tl2025", zz, ALPHA_TL2025 * qa))

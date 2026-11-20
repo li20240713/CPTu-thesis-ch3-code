@@ -109,7 +109,10 @@ def site_zhang2020():
     pred["lcpc"] = alpha_icp(D) * np.interp(zm, zz_l, qa_l)
     zz_b, qa_b = B.de_border_profile(zq, qc, D, z_range=zr)
     pred["de_border"] = ALPHA_DEBORDER * np.interp(zm, zz_b, qa_b)
-    zz_db, qb_db = DB.de_beer_profile(zq, qc, D, z_range=zr)
+    # De Beer 的 σ′v 与 Step 2 重度均按 Zhang2020 场地口径（γ′ = 17 kN/m³）
+    zz_db, qb_db = DB.de_beer_profile(zq, qc, D, z_range=zr,
+                                      sigma_v_eff=W.sigma_v_default(zq),
+                                      gamma_step2=17.0)
     pred["de_beer"] = np.interp(zm, zz_db, qb_db)
     zz_t, qa_t = scan_cone(qc, zq, D, "tl2018", z_range=zr)
     pred["tl2025"] = ALPHA_TL2025 * np.interp(zm, zz_t, qa_t)

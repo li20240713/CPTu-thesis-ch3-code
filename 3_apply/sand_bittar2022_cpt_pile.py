@@ -181,7 +181,8 @@ def curves_all(zg, qg, sv):
     zz, qa = B.de_border_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
     out["de_border"] = (zz, ALPHA_DEBORDER * qa)
 
-    zz, qb = DB.de_beer_profile(zg, qg, D_PILE, sigma_v_eff=sv)
+    zz, qb = DB.de_beer_profile(zg, qg, D_PILE, sigma_v_eff=sv,
+                                gamma_step2=GAMMA)  # 无水位，γ′ = γ = 16.7
     out["de_beer"] = (zz, qb)
 
     zz, qa = scan_cone(qg, zg, D_PILE, "tl2018", z_range=Z_RANGE)
