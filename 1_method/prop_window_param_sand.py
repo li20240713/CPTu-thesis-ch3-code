@@ -1,5 +1,5 @@
 """
-5_parameter_analysis/prop_window_param_sand.py — 砂土窗口参数响应（解析曲线）。
+1_method/prop_window_param_sand.py — 砂土窗口参数响应（解析曲线）。
 
 定位（2026-11-18 用户定）
 ------------------------
@@ -32,7 +32,8 @@
 
 输出
 ----
-    2Output/06_参数分析/Fig_prop_window_param_sand.svg（1×3，13×4.6）
+    2Output/02_本文卷积核/Fig_prop_window_param_sand.svg（1×3，13×4.6）
+    （2026-11-19 起归入 3.2 卷积方法图组，不再出现于 3.3 消融节）
 """
 from __future__ import annotations
 
@@ -50,7 +51,7 @@ from methods import plot_style as ps
 from methods import prop_window as W
 from methods import prop_phi_cpt as PH
 
-OUT_FIG = paths.output("06_参数分析", "Fig_prop_window_param_sand.svg")
+OUT_FIG = paths.output("02_本文卷积核", "Fig_prop_window_param_sand.svg")
 
 # ---- 代表工况（Bittar 型）：qc = 5 MPa、σ′v = 42.5 kPa（2.5 m、γ′ = 17）----
 QC0_KPA = 5000.0
