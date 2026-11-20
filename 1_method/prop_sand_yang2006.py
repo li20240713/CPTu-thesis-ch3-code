@@ -13,8 +13,10 @@
 本脚本（砂土半边）：
     1. 实现 Yang (2006) 窗口闭式（见 yang_window），其中 Δ 由 Yang 原文的
        体积应变—刚度经验关系 Δ = 50·I_r^(−1.8) 直接给出（**非独立参数**）；
-    2. 对 3 个砂土场地（Zhang2020 / Duffy2024 三桩 / Bittar2022）逐点预测
+    2. 对 2 个砂土场地（Duffy2024 三桩 / Bittar2022）逐点预测
        qp 并与实测对比，输出 bias / MAPE / 窗口尺度表；
+       Zhang2020 自 2026-11-12 改判粉土/粉质黏土，已移入黏土口径
+       （3_apply/clay_zhang2020_cpt_pile.py，仅 P3），不再进入本砂土验证；
     3. 刚度 G 取 Rix & Stokoe (1991/1992) 的 CPT 相关式（无待标定参数），
        仅对整体缩放 g_scale 做敏感性；Δ 随 I_r 逐桩端自动变化，不再扫描。
 
@@ -44,10 +46,11 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
 
 场地应力假定
 ------------
-    Zhang2020      γ′ = 17 kN/m³，无水位（同 3_apply/sand_zhang2020）
     Duffy2024    γ = 18 / γ_sat = 20 kN/m³，zw = 2.0 m（场地无公开水位/重度，
                    本脚本假定；σ′v 对 φ′ 的影响为对数开根号，属次要源）
     Bittar2022     γ = 16.7 kN/m³，无水位（同 3_apply/sand_bittar2022）
+
+⚠ Zhang2020 已按 2026-11-12 口径改黏土处理，本表不再列其应力假定。
 
 产物
 ----
@@ -117,19 +120,11 @@ def _fine_grid(z, qc, dz):
 
 # ------------------------------------------------------------ 场地加载
 def load_sites():
-    """三个砂土场地：统一返回 dict(site, D, zg, qg, z_tips, obs, sv_fn)。"""
+    """两个砂土场地：统一返回 dict(site, D, zg, qg, z_tips, obs, sv_fn)。"""
     sites = []
 
-    # ---- Zhang (2020)：D=0.4，γ′=17 无水位 ----
-    m = _mod("_y_zhang", "sand_zhang2020_cpt_pile.py")
-    d = pd.read_excel(paths.data("2020_zhang", "data.xlsx"))
-    zq, qc = d[["depth_m_1", "qc_Mpa"]].dropna().values.T
-    zm, qm = d[["depth_m_2", "qp_Mpa"]].dropna().values.T
-    zg, qg = _fine_grid(zq, qc, 0.005)
-    sites.append(dict(site="Zhang2020", D=float(m.D), zg=zg, qg=qg,
-                      z_tips=np.asarray(zm, float), obs=np.asarray(qm, float),
-                      sv_fn=lambda z, g=m.GAMMA_PRIMARY:
-                          PH.sigma_v_eff(z, gamma_eff=g)))
+    # Zhang2020 已于 2026-11-12 改黏土口径，见 3_apply/clay_zhang2020_cpt_pile.py
+    # （P3、Mo&Yu 窗口、α_LCPC(D)），不再进入本砂土 Yang 验证。
 
     # ---- Duffy2024：P02/P09/P10 三桩，桩端单点 ----
     m = _mod("_y_duffy", "sand_duffy2024_cpt_pile.py")
@@ -254,8 +249,8 @@ def main():
     try:
         base = pd.read_csv(BASELINE)
         b = base[(base.method == "proposed")
-                 & (base.site.isin(["Zhang2020", "Duffy2024", "Bittar2022"]))]
-        print("\n== master 旧方案（χ 体系）砂土三场地对照 ==")
+                 & (base.site.isin(["Duffy2024", "Bittar2022"]))]
+        print("\n== master 旧方案（χ 体系）砂土两场地对照 ==")
         print(b[["site", "n", "bias", "mape"]].round(1).to_string(index=False))
     except Exception as e:      # noqa: BLE001
         print("（旧方案对照表不可读：", e, "）")
