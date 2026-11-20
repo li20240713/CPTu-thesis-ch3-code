@@ -80,16 +80,12 @@ METHODS = [
 STYLE = {m[0]: m[1:] for m in METHODS}
 
 
-def alpha_icp(D):
-    return 1.0 - 0.5 * np.log10(D / 0.036)
-
-
 def method_curves(z, qc, D, z_range, step=STEP):
     out = []
     zz, qa = K.koppejan_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("koppejan", zz, ALPHA_KOPPEJAN * qa))
     zz, qa = L.lcpc_profile(z, qc, D, z_range=z_range, step=step)
-    out.append(("lcpc", zz, alpha_icp(D) * qa))
+    out.append(("lcpc", zz, P.alpha_lcpc(D) * qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("de_border", zz, ALPHA_DEBORDER * qa))
     # De Beer 的 σ′v 用场地应力，Step 2 重度为水位以下 γ′ = 18.5 − 9.81

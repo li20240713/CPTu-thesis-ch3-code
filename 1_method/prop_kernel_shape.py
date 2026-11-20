@@ -61,9 +61,8 @@ CLAY_CASE = dict(mu=W.MU, v=W.V_SPEC, kappa=W.KAPPA, r0=W.R0, p0=113.0, D=0.40)
 
 
 def w_of_xi(xi):
-    """归一化坐标 ξ = s/a 下的权重。"""
-    xi2 = np.asarray(xi, float) ** 2
-    return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5
+    """归一化坐标 ξ = s/a 下的权重（公式真相源在 methods.prop_kernel）。"""
+    return P.boussinesq_weight_xi(xi)
 
 
 def w_of_sD(x):

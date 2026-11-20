@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import plot_style as ps
+from methods import prop_kernel as P
 from methods import prop_window as W
 
 OUT_SAND = paths.output("02_本文卷积核", "Fig_prop_window_law_sand.svg")
@@ -245,9 +246,8 @@ def main():
 
 
 def _w(xi):
-    """切点权重（ξ = s/a = 2·s/D）。"""
-    x2 = np.asarray(xi, float) ** 2
-    return 1.0 - (x2 / (1.0 + x2)) ** 1.5
+    """切点权重（ξ = s/a = 2·s/D）；公式真相源在 methods.prop_kernel。"""
+    return P.boussinesq_weight_xi(xi)
 
 
 def _m(xi):

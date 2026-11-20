@@ -75,18 +75,13 @@ METHODS = [
 STYLE = {m[0]: m[1:] for m in METHODS}
 
 
-def alpha_icp(D):
-    """ICP-05 尺度折减（LCPC 配套）：α = 1 − 0.5·log10(D / 36mm)。"""
-    return 1.0 - 0.5 * np.log10(D / 0.036)
-
-
 def method_curves(z, qc, D, z_range=Z_RANGE, step=STEP):
     """六方法预测曲线，统一 qp = α·qc,avg（De Beer 已含折减）。"""
     out = []
     zz, qa = K.koppejan_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("koppejan", zz, ALPHA_KOPPEJAN * qa))
     zz, qa = L.lcpc_profile(z, qc, D, z_range=z_range, step=step)
-    out.append(("lcpc", zz, alpha_icp(D) * qa))
+    out.append(("lcpc", zz, P.alpha_lcpc(D) * qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=z_range, step=step)
     out.append(("de_border", zz, ALPHA_DEBORDER * qa))
     # 「other」临时口径：De Beer 的 σ′v 与 Step 2 重度同本文默认（γ′ = 17 kN/m³）

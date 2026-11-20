@@ -40,6 +40,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import paths
+from methods import prop_kernel as P
 from methods import prop_window as W
 from methods import koppejan as K, lcpc as L
 from methods import de_border as B, de_beer as DB
@@ -72,11 +73,6 @@ SITE_SOIL = {"Zhang2020": "clay", "Duffy2024": "sand", "Bittar2022": "sand",
              "T&L2025": "other"}
 
 
-def alpha_icp(D):
-    """ICP-05 桩端折减系数。"""
-    return 1.0 - 0.5 * np.log10(D / 0.036)
-
-
 def _mod(alias, fname):
     """按路径加载 3_apply 下的单场地脚本（不作为包导入）。"""
     spec = importlib.util.spec_from_file_location(
@@ -106,7 +102,7 @@ def site_zhang2020():
     zz_k, qa_k = K.koppejan_profile(zq, qc, D, z_range=zr)
     pred["koppejan"] = ALPHA_KOPPEJAN * np.interp(zm, zz_k, qa_k)
     zz_l, qa_l = L.lcpc_profile(zq, qc, D, z_range=zr)
-    pred["lcpc"] = alpha_icp(D) * np.interp(zm, zz_l, qa_l)
+    pred["lcpc"] = P.alpha_lcpc(D) * np.interp(zm, zz_l, qa_l)
     zz_b, qa_b = B.de_border_profile(zq, qc, D, z_range=zr)
     pred["de_border"] = ALPHA_DEBORDER * np.interp(zm, zz_b, qa_b)
     # De Beer 的 σ′v 与 Step 2 重度均按 Zhang2020 场地口径（γ′ = 17 kN/m³）

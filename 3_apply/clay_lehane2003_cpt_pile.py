@@ -183,7 +183,7 @@ def curves_all(zg, qg, sv):
     out["koppejan"] = (zz, ALPHA_KOPPEJAN * qa)
 
     zz, qa = L.lcpc_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
-    out["lcpc"] = (zz, (1.0 - 0.5 * np.log10(D_PILE / 0.036)) * qa)
+    out["lcpc"] = (zz, P.alpha_lcpc(D_PILE) * qa)
 
     zz, qa = B.de_border_profile(zg, qg, D_PILE, z_range=Z_RANGE, step=STEP)
     out["de_border"] = (zz, ALPHA_DEBORDER * qa)

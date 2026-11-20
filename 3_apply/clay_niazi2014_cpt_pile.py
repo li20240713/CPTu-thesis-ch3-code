@@ -55,6 +55,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import plot_style as ps
+from methods import prop_kernel as P
 from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
@@ -107,18 +108,13 @@ SHORT_NAME = {
 }
 
 
-def alpha_icp(D):
-    """ICP-05 尺度折减（LCPC 配套）：α = 1 − 0.5·log10(D / 36mm)。"""
-    return 1.0 - 0.5 * np.log10(D / 0.036)
-
-
 def tip_preds(z, qc, D, z_tip, sigma_v):
     """六方法桩端单点预测（±2 m 局部扫描插值；本文方法直算，黏土分支）。"""
     zr = (z_tip - TIP_WINDOW_HALF, z_tip + TIP_WINDOW_HALF)
     zz, qa = K.koppejan_profile(z, qc, D, z_range=zr, step=STEP)
     pred_k = ALPHA_KOPPEJAN * float(np.interp(z_tip, zz, qa))
     zz, qa = L.lcpc_profile(z, qc, D, z_range=zr, step=STEP)
-    pred_l = alpha_icp(D) * float(np.interp(z_tip, zz, qa))
+    pred_l = P.alpha_lcpc(D) * float(np.interp(z_tip, zz, qa))
     zz, qa = B.de_border_profile(z, qc, D, z_range=zr, step=STEP)
     pred_b = ALPHA_DEBORDER * float(np.interp(z_tip, zz, qa))
     zz, qb = DB.de_beer_profile(z, qc, D, sigma_v_eff=sigma_v(z),

@@ -6,6 +6,7 @@ feat/cavity-expansion-window 分支结构
 -------------------------------------
 1. 本文方法（统一 Boussinesq 权重 a=D/2 + 小孔扩张理论窗口）：
    prop_kernel —— `weight_s` / `qc_avg_window` / `predict_qp_window` / `scan_qp_window`
+                  / `boussinesq_weight_xi`（归一化核公式唯一真相源）
                   / `alpha_lcpc` / `alpha_for`（α 唯一真相源：黏土 α(D)，砂土 0.70）
    prop_window —— 窗口公式唯一真相源：`yang_window` / `moyu_window` / `g0_from_casm`
                  / `window_fn` / `proposed_curves` / `proposed_at`
@@ -22,6 +23,7 @@ from .prop_kernel import (
     alpha_for,
     alpha_lcpc,
     boussinesq_weight,
+    boussinesq_weight_xi,
     predict_qp_window as predict_qp_boussinesq,
     predict_qp_window,
     qc_avg_window,
@@ -67,7 +69,7 @@ from .utils import (
 
 __all__ = [
     # 本文方法（Boussinesq 权重 + 小孔扩张窗口，本分支）
-    "boussinesq_weight", "weight_s", "qc_avg_window",
+    "boussinesq_weight", "boussinesq_weight_xi", "weight_s", "qc_avg_window",
     "predict_qp_boussinesq", "predict_qp_window", "scan_qp_window",
     "ALPHA_NEN", "ALPHA_LCPC_SLOPE", "D_REF_LCPC", "alpha_lcpc", "alpha_for",
     "prop_window",

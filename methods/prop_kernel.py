@@ -68,20 +68,30 @@ def alpha_for(soil, D):
     return float(ALPHA_NEN)
 
 
+def boussinesq_weight_xi(xi):
+    """归一化坐标 ξ = s/a 下的 Boussinesq 权重（唯一公式真相源）。
+
+    w(ξ) = 1 − [ξ²/(1+ξ²)]^(3/2)，ξ→±∞ 时 w→0、ξ=0 时 w=1。
+    1_method 的作图/质量积分脚本一律调用本函数，不得再自写 ξ 形式。
+    """
+    xi2 = np.asarray(xi, dtype=float) ** 2
+    return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5
+
+
 def boussinesq_weight(z_rel, a):
     """Boussinesq 圆盘载荷轴线应力核（不含截断）。
 
     z_rel : 相对桩端的距离（m，正=桩端以下）
     a     : 圆盘半径（m）
 
-    返回 w ∈ (0, 1]，桩端处 w=1。
+    返回 w ∈ (0, 1]，桩端处 w=1。物理坐标先化为 ξ = z_rel/a，
+    公式本身只保留在 boussinesq_weight_xi 一处。
     """
     z_rel = np.asarray(z_rel, dtype=float)
     a = np.asarray(a, dtype=float)
     if np.any(a <= 0):
         raise ValueError("a 必须为正")
-    xi2 = np.abs(z_rel) ** 2 / (a * a)          # ξ²，避免 1/ξ² 的除零
-    return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5
+    return boussinesq_weight_xi(z_rel / a)
 
 
 def weight_s(s, D):
