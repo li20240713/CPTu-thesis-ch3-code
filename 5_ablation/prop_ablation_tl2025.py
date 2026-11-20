@@ -27,7 +27,7 @@
 数据与口径
 ----------
     0Data/T&L2025/qc_raw.xlsx + qp_65mm_raw.xlsx + qp_100mm_raw.xlsx
-    （加载层复用 3_apply/other_tl2025_cpt_pile.load_tl2025）；
+    （加载层复用 3_apply/sand_tl2025_cpt_pile.load_tl2025）；
     应用窗 Z_RANGE = (3.0, 4.9) m、STEP = 0.05（沿用场地脚本口径）；
     α = 0.60（2026-11-19 用户试验口径，ALPHA_TRIAL；正式口径为 alpha_for
     的砂土 0.70，α 试验历程 1.10 → 0.60）。
@@ -55,7 +55,7 @@ import paths
 from methods import plot_style as ps
 from methods import prop_window as W
 
-from other_tl2025_cpt_pile import load_tl2025, Z_RANGE, STEP
+from sand_tl2025_cpt_pile import load_tl2025, Z_RANGE, STEP
 from prop_ablation_study import apply_variant, restore_variant
 
 OUT_FIG = paths.output("06_参数分析", "Fig_prop_ablation_tl2025.svg")
@@ -68,7 +68,7 @@ KIND_COLOR = {"L0": "#1C4D8D", "L1": "#C65B5B",
               "W0": "#1C4D8D", "W1": "#C65B5B",
               "W2": "#2E8B57", "W3": "#E8A33D"}
 
-C_BIAS = "#C65B5B"          # bias 柱（红，与图 3-16/3-17 同口径）
+C_BIAS = "#C65B5B"          # bias 柱（红，与图 3-15/3-16 同口径）
 C_MAPE = "#56A6C8"          # MAPE 柱（蓝）
 BAR_W = 0.36
 BAR_LW = 1.5                # 柱描边线宽（与图 3-6 同口径）

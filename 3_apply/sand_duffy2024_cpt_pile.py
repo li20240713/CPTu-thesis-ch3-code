@@ -1,5 +1,10 @@
 """
-3_apply/sand_duffy2024_cpt_pile.py — 图 3-8 / 3-9：Duffy et al. (2024) 极密实砂场地三桩预测对比。
+3_apply/sand_duffy2024_cpt_pile.py — Duffy et al. (2024) 极密实砂场地三桩预测与指标。
+
+2026-11-20 起本脚本不再产出正式图件：原全深度剖面图与两桩误差图
+（Fig_sand_duffy2024_cpt_pile_profiles / error）已从正文撤除，逐场地六方法
+bias/MAPE 并入 Fig_all_sites_method_metrics（图 3-15）。绘图函数保留供本地诊断，
+main() 不再调用；仍需本脚本产出 Duffy2024_metrics.csv（all_sites_export 取点入口）。
 
 数据来源
 --------
@@ -45,9 +50,8 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_sand_duffy2024_cpt_pile_profiles.svg
-         2Output/05_工程应用/Fig_sand_duffy2024_cpt_pile_error.svg
     数据 0Data/generated/validation/Duffy2024_metrics.csv
+    （原两张图 2026-11-20 撤除，绘图函数仅留作本地诊断，main() 不再调用）
 """
 from __future__ import annotations
 
@@ -419,9 +423,8 @@ def plot_error(recs):
 
 def main():
     recs = load_duffy2024()
-    plot_profiles(recs)
-    plot_error(recs)
-
+    # 2026-11-20：两张正式图已撤除（结果并入 Fig_all_sites_method_metrics），
+    # 不再调用 plot_profiles / plot_error；两函数仅保留供本地诊断按需手工调用。
     rows = []
     for r in recs:
         for key, (label, *_rest) in STYLE.items():

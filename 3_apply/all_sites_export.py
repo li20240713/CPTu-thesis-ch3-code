@@ -24,8 +24,8 @@
       由 methods/prop_kernel.alpha_for 统一给出。
     - Zhang2020 土性更正（2026-11-12）：黏土口径，验证取 P3
       （P2 约 1.9 倍偏高剔除、P1 采样减半）。
-    - T&L2025 土性 = 砂土（2026-11-16/18 确认，产地 Forrestdale），
-      土性组别仍记 other（不进汇总图）。
+    - T&L2025 土性 = 砂土（层状砂，2026-11-16 确认、2026-11-20 标签统一，产地 Forrestdale），
+      仍作演示场地不进汇总图、不作定量依据。
 """
 from __future__ import annotations
 
@@ -65,12 +65,12 @@ METHODS = [
 ]
 KEYS = [m[0] for m in METHODS]
 
-# 场地顺序与土性组别（Zhang2020 粉土按黏土口径；T&L2025 记 other 不进汇总图）
+# 场地顺序与土性组别（Zhang2020 粉土按黏土口径；T&L2025 砂土演示场地，不进汇总图）
 SITE_ORDER = ["Zhang2020", "Duffy2024", "Bittar2022",
               "Lehane1994", "Kou2018", "Lehane2003", "T&L2025"]
 SITE_SOIL = {"Zhang2020": "clay", "Duffy2024": "sand", "Bittar2022": "sand",
              "Lehane1994": "clay", "Kou2018": "clay", "Lehane2003": "clay",
-             "T&L2025": "other"}
+             "T&L2025": "sand"}
 
 
 def _mod(alias, fname):
@@ -158,7 +158,7 @@ def site_lehane1994():
 
 def site_tl2025():
     """T&L2025 砂土（Forrestdale）：65 / 100 mm 双桩径合并（演示用，不作定量依据）。"""
-    m = _mod("_s_tl2025", "other_tl2025_cpt_pile.py")
+    m = _mod("_s_tl2025", "sand_tl2025_cpt_pile.py")
     cases = m.load_tl2025()
     obs_all, pred_all = [], {k: [] for k in KEYS}
     for _tag, z, qc, zm, qm, D in cases:

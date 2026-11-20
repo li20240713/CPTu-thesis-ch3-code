@@ -96,7 +96,7 @@ q_p     = α·q_c,avg
 | 窗口：砂土（上下不对称） | Yang (2006) 排水圆柱孔扩张，`I_r = G/(p′₀·tanφ′)`、`Δ = 50·I_r^(−1.8)`、`ζ` 闭式 → `H_u`、`H_d`；典型算例 `H_u = 2.00D / H_d = 4.45D` | `prop_window.py: yang_window / sand_window_fn` |
 | 窗口：黏土（上下对称） | Mo & Yu (2017) CASM 不排水球形孔扩张，弹塑性边界 `c`，`H_u = H_d = c − D/2 = 2.68D` 恒为常数倍 D（`p′₀` 在比值中约去） | `prop_window.py: moyu_window / clay_window_fn / g0_from_casm` |
 | 砂土剪切模量 | `G_max = 1634·q_c^0.25·σ′ᵥ0^0.375`（`q_c`、`σ′ᵥ0` 取 kPa）→ `G = G_SCALE·G_max`，`G_SCALE = 0.30`（操作刚度折减，属口径常数、非拟合参数）；`φ′` 由 Kulhawy–Mayne 反演（0.30 m 平滑、夹断 [25°, 40°]） | Rix & Stokoe (1991/1992)；0.30 的依据是窗口物理合理性，合并指标对 `g_scale` 钝感 |
-| 折减 | `q_p = α·q_c,avg`；砂 / 土性未记录 `α = 0.70`（NEN 9997-1），黏土 `α(D) = 1 − 0.5·log₁₀(D/36 mm)`（ICP-05 / LCPC），`D > 0.45 m` 不外推 | `prop_kernel.py: alpha_for`（唯一真相源） |
+| 折减 | `q_p = α·q_c,avg`；砂土 `α = 0.70`（NEN 9997-1），黏土 `α(D) = 1 − 0.5·log₁₀(D/36 mm)`（ICP-05 / LCPC），`D > 0.45 m` 不外推 | `prop_kernel.py: alpha_for`（唯一真相源） |
 
 关键性质：核**不含 ρ**（w 与被卷积信号无关 ⇒ 层内线性算子）；权重跨土类统一，
 窗口端点由弹塑性闭式给出而非经验截断；`MIN_COV = 0.80` 为窗口覆盖率下限，
@@ -125,9 +125,9 @@ python 1_method/prop_window_law.py                           # 图 3-2  窗口�
 python 1_method/prop_window_schematic.py                     # 图 3-3  小孔扩张机构与窗口几何示意
 python 3_apply/clay_zhang2020_cpt_pile.py                     # 图 6    Zhang 2020（东营粉土）黏土口径逐桩验证
 
-python 3_apply/other_tl2025_cpt_pile.py                       # 图 8  T&L2025 六方法曲线对比 + 1:1 对数（双桩径 2×2）
-python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 9  Lehane 1994 六方法曲线对比 + 1:1 对数
-python 3_apply/sand_duffy2024_cpt_pile.py                     # 图 3-8 / 3-9  Duffy 2024 全深度剖面三桩 / 误差两桩 1:1 + RMSE 柱状
+python 3_apply/sand_tl2025_cpt_pile.py                       # 图 3-14  T&L2025（层状砂，演示）六方法曲线对比 + 1:1 对数（双桩径 2×2）
+python 3_apply/clay_lehane1994_cpt_pile.py                    # 图 3-11  Lehane 1994 六方法曲线对比 + 1:1 对数
+python 3_apply/sand_duffy2024_cpt_pile.py                     # 仅出 Duffy2024_metrics.csv；原两张正式图 2026-11-20 撤除
 python 3_apply/clay_kou2018_cpt_pile.py                       # 黏土边界检验（Kou 2018，暂未编正式图号）
 python 3_apply/sand_bittar2022_cpt_pile.py                    # 砂土缩尺检验（Bittar 2022，暂未编正式图号）
 python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度外推（Lehane 2003，暂未编正式图号）
@@ -140,7 +140,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 > 2026-11-02 清理：`3_apply/` 中三个**口径不合用**的脚本移出，存档 `.workbuddy/trash_20261102_redundant/`：
 > `dataset_summary.py`（汇总数据集不全，缺 Bittar2022 / Lehane2003 / Kou2018 等，1:1 图会误导）、
-> `predict_qp.py`（T&L2025 场地四核版，已被 `other_tl2025_cpt_pile.py` 的同场地六方法 2×2 覆盖）、
+> `predict_qp.py`（T&L2025 场地四核版，已被 `sand_tl2025_cpt_pile.py` 的同场地六方法 2×2 覆盖）、
 > `plot_qp_profile.py`（Duffy2024 逐桩剖面，已被 `sand_duffy2024_cpt_pile.py` 同场地三桩覆盖）。
 > 连带产物 `Fig_dataset_summary.svg`、`Fig15_65mm_100mm_prediction.svg`、`Dataset_summary_metrics.csv` 一并移入同一目录（未删除）。
 
@@ -156,7 +156,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_本文卷积核` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 小孔扩张机构示意 | 5 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_schematic |
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应 `5_parameter_analysis/` 脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
-| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | 图 6：Fig_clay_zhang2020_cpt_pile；单场地：Fig_other_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_sand_duffy2024_cpt_pile_profiles、Fig_sand_duffy2024_cpt_pile_error、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile、汇总：Fig_all_sites_cpt_pile |
+| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
 
 当前 `2Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 

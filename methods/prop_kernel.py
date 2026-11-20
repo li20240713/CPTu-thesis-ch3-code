@@ -60,7 +60,8 @@ def alpha_for(soil, D):
         clay            → alpha_lcpc(D)（2026-11-10 定）
         sand / other    → ALPHA_NEN = 0.70
 
-    「other」（无土性记录）临时按砂土处理，不进汇总图、不作论文定量依据。
+    「other」为兼容别名、按砂土处理；2026-11-20 起现行场地无 other
+    （T&L2025 已归砂土、仍作演示不进汇总图）。
     显式传入数值 α 的调用（参数扫描、历史口径对照）不受此函数影响。
     """
     if str(soil).strip().lower() in ("clay", "黏", "黏土", "clayey"):

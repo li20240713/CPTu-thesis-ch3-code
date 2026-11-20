@@ -77,7 +77,7 @@ ORIG_WINDOW_FN = W.window_fn
 ORIG_WEIGHT_S = P.weight_s
 ORIG_QC_AVG = P.qc_avg_window
 
-C_BIAS = "#C65B5B"          # bias 柱（红，与图 3-16/3-17 同口径）
+C_BIAS = "#C65B5B"          # bias 柱（红，与图 3-15/3-16 同口径）
 C_MAPE = "#56A6C8"          # MAPE 柱（蓝）
 BAR_W = 0.36
 BAR_LW = 1.5                # 柱描边线宽（2026-11-19 用户定）

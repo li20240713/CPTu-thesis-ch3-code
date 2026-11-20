@@ -43,8 +43,8 @@ methods/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论�
     α：黏土 α(D)=1−0.5·log10(D/36mm)、砂土 0.70（prop_kernel.alpha_for）
        参数依据与适用边界见 6_doc/ch3_s2_parameter_analysis.md
 
-⚠「other」（无土性记录，如 T&L2025）临时按砂土窗口处理：该场地不进汇总图、
-   不作论文定量依据，仅用于管线演示；归属待 3.3 定稿。
+「other」为兼容别名，一律按砂土窗口处理（2026-11-20 起现行场地无 other：
+   T&L2025 已明确归砂土、仍作演示不进汇总图；保留 other 仅为兼容旧调用）。
 
 窗口函数约定：window_fn(z_tip) → (h_up, h_dn)（物理距离，m）；
 入口参数一律取桩端深度处的值并在窗口内冻结（H4，保证算子线性）。
@@ -222,7 +222,7 @@ def clay_window_fn(D, depth, sigma_v, r0=R0, mu=MU, v=V_SPEC, kappa=KAPPA):
 def window_fn(soil, depth, qc, D, sigma_v, **kw):
     """按土性分发，返回 window_fn(z_tip) → (h_up, h_dn)。
 
-    soil : "sand" / "clay" / "other"（other 临时按 sand，见模块 docstring）
+    soil : "sand" / "clay" / "other"（other 为兼容别名，一律按 sand 处理）
     sigma_v : callable(z) 或与 depth 等长的数组；一律在完整网格上求值后插值。
     """
     if soil == "clay":
