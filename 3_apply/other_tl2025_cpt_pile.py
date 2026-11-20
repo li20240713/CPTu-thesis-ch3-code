@@ -110,10 +110,11 @@ def metrics(yt, yp):
         return dict(n=n, RMSE=np.nan, bias=np.nan, MAPE=np.nan, R2=np.nan)
     err = yp - yt
     ss_tot = float(np.sum((yt - float(np.mean(yt))) ** 2))
+    # bias / MAPE 统一为相对误差百分比：mean[(pred−obs)/obs]·100%
     return dict(
         n=n,
         RMSE=float(np.sqrt(np.mean(err ** 2))),
-        bias=float(np.mean(err)),
+        bias=float(np.mean(err / yt) * 100.0),
         MAPE=float(np.mean(np.abs(err / yt))) * 100.0,
         R2=float(1.0 - np.sum(err ** 2) / ss_tot) if ss_tot > 0 else np.nan,
     )
@@ -234,7 +235,7 @@ def main():
     print(f"已保存 {OUT_CSV}")
     for r in all_rows:
         print(f"  {r['diameter']:>6s}  {r['method']:<22s} n={r['n']:3d} "
-              f"RMSE={r['RMSE']:.3f}  bias={r['bias']:+.3f}  "
+              f"RMSE={r['RMSE']:.3f}  bias={r['bias']:+.1f}%  "
               f"MAPE={r['MAPE']:.1f}%  R2={r['R2']:.3f}")
 
 
