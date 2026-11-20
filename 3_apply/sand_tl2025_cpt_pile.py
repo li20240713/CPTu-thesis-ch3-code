@@ -6,9 +6,10 @@
 
 数据
 ----
-    0Data/T&L2025/qc_raw.xlsx        qc 剖面（⚠ 来源未记录，仅供管线演示）
-    0Data/T&L2025/qp_65mm_raw.xlsx   65 mm 模型桩实测 qp
-    0Data/T&L2025/qp_100mm_raw.xlsx  100 mm 模型桩实测 qp
+    0Data/T&L2025/qc_raw.xlsx        qc 剖面（136 点，z 3.006–5.462 m）
+    0Data/T&L2025/qp_65mm_raw.xlsx   65 mm 模型桩实测 qp（92 点）
+    0Data/T&L2025/qp_100mm_raw.xlsx  100 mm 模型桩实测 qp（66 点）
+    文献与产地见 6_doc/data_info.md §2，列定义与口径见 0Data/T&L2025/README.md
 
 六方法正式口径（α 按各方法原配文献）
 ------------------------------------
