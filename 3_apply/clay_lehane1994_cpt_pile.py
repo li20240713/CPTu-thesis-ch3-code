@@ -5,7 +5,9 @@
 ----
     0Data/Lehane_1994/Lehane1994.xlsx
     qc 剖面（depth3/qc 列，⚠ 原始采样间距 ≈ 0.18 m，大于核窗口，
-    对比前线性插值到 0.005 m）；实测桩端阻力 qb 取 (qb1+qb2)/2（kPa → MPa）。
+    对比前线性插值到 0.005 m）；实测桩端阻力 qb 取 (qb1+qb2)/2（kPa → MPa）：
+    qb2 先线性插值到 qb1 的深度网格（两端差 <0.01 m，按最近值延拓），
+    **不再把 qb1/qb2 纵向拼接**（2026-11-20 更正）。
     D = 0.102 m，闭合桩。
 
 六方法正式口径（α 按各方法原配文献，同 other_tl2025_cpt_pile.py）
@@ -119,7 +121,11 @@ def metrics(yt, yp):
 
 
 def load_lehane():
-    """qc 插值到 0.005 m；实测 qb 取 (qb1+qb2)/2，kPa → MPa。"""
+    """qc 插值到 0.005 m；实测 qb 取 (qb1+qb2)/2，kPa → MPa。
+
+    qb1/qb2 深度不完全重合（32 vs 30 点，端点差 <0.01 m），故先把 qb2
+    插值到 qb1 的深度网格再逐点平均；不再纵向拼接成 62 点。
+    """
     d = pd.read_excel(paths.data("Lehane_1994", "Lehane1994.xlsx"))
     zq = d["depth3"].dropna().values
     qq = d.loc[d["depth3"].notna(), "qc"].values / 1000.0
@@ -128,12 +134,15 @@ def load_lehane():
     grid = np.arange(zq.min(), zq.max() + 1e-9, 0.005)
     qc_i = np.interp(grid, zq, qq)
 
-    b1 = d[["depth1", "qb1"]].dropna()
-    b2 = (d[["depth2", "qb2"]].dropna()
-          .rename(columns={"depth2": "depth1", "qb2": "qb1"}))
-    qb = pd.concat([b1, b2]).sort_values("depth1")
-    zm = qb["depth1"].values
-    qm = qb["qb1"].interpolate().values / 1000.0
+    b1 = d[["depth1", "qb1"]].dropna().sort_values("depth1")
+    b2 = d[["depth2", "qb2"]].dropna().sort_values("depth2")
+    zm = b1["depth1"].to_numpy(float)
+    qb1 = b1["qb1"].to_numpy(float)
+    z2 = b2["depth2"].to_numpy(float)
+    qb2 = b2["qb2"].to_numpy(float)
+    # 端点外用最近实测值（差 <0.01 m），避免引入 NaN 或额外外推假设
+    qb2_i = np.interp(zm, z2, qb2, left=qb2[0], right=qb2[-1])
+    qm = 0.5 * (qb1 + qb2_i) / 1000.0
     return grid, qc_i, zm, qm
 
 
