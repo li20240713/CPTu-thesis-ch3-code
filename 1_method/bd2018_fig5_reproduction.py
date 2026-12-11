@@ -49,7 +49,7 @@ from methods.utils import DC_STANDARD
 # ----------------------------------------------------------------------
 DC = DC_STANDARD            # 10 cm^2 锥：d_c = 0.0357 m
 DZ = 0.020                  # 论文数字化采样间隔 20 mm
-Z_MAX_DC = 240.0            # 计算深度略超出成图范围，避免底部窗口截断
+Z_MAX_DC = 260.0            # 计算深度略超出成图范围（0–250 d_c），避免底部窗口截断
 LAYERS = [(20, 25), (50, 60), (90, 110), (140, 200)]   # (起,止) in d_c
 THICKNESS = [5, 10, 20, 60]                            # 各层厚度 (d_c)
 Q_STRONG = 100.0
@@ -97,22 +97,27 @@ def run_case(q_weak: float):
 # 3. 绘图（1×3，叠绘，对照论文 Fig.5 版式：x=q，y=z'/d_c 向下）
 # ----------------------------------------------------------------------
 def plot_all(cases):
-    # 画布按 10 in × 8 in 控制（tight 导出后约 10×8 英寸 ≈ 25.4 × 20.3 cm）。
-    fig, axs = new_figure(width=9.89, height=5.94, nrows=1, ncols=3)
-    fig.subplots_adjust(wspace=0.26, bottom=0.085, top=0.975, left=0.072, right=0.995)
+    # 画布高度适度加大，底部为各子图自己的图例（图框下方、两列）留出空间。
+    fig, axs = new_figure(width=9.89, height=6.8, nrows=1, ncols=3)
+    fig.subplots_adjust(wspace=0.26, bottom=0.16, top=0.97, left=0.072, right=0.995)
 
     for ax, (z_dc, qt, qm, qinv), q_weak, tag in zip(axs, cases, Q_WEAK, PANEL):
         ax.plot(qt, z_dc, **LINE["qt"])
         ax.plot(qm, z_dc, **LINE["qm"])
         ax.plot(qinv, z_dc, **LINE["qinv"])
 
-        # 各层右侧标注厚度（同论文版式）
-        for (a, b), h in zip(LAYERS, THICKNESS):
-            ax.text(93, (a + b) / 2 + 4, rf"$H={h}$",
-                    fontsize=12, va="top", ha="left")
+        # 顶部标注列含义：层厚 H_sand/d_c
+        ax.text(90, 3, r"$H_{\mathrm{sand}}/d_c$", fontsize=12, va="top", ha="left")
+        # 各层右侧标注厚度（同论文版式，只写数值；y 位置逐层指定）
+        for h, y_lab in zip(THICKNESS, (20, 55, 100, 175)):
+            ax.text(105, y_lab, rf"${h}$",
+                    fontsize=12, va="center", ha="left")
 
         ax.set_xlim(0, 120)
-        ax.set_ylim(215, 0)                      # 深度向下增大
+        ax.set_ylim(220, 0)                      # 深度向下增大，0–220 d_c
+        if ax is axs[2]:
+            # 图 (c)：弱土 qt=50 时信号集中于 50–100，单独收紧 x 轴
+            ax.set_xlim(40, 120)
         ax.xaxis.set_major_locator(mticker.MultipleLocator(20))
         ax.yaxis.set_major_locator(mticker.MultipleLocator(50))
         ax.tick_params(labelsize=12, width=0.9)
@@ -122,15 +127,15 @@ def plot_all(cases):
         if ax is axs[0]:
             ax.set_ylabel(r"归一化深度 $z'/d_c$", fontsize=12,
                           fontname="SimSun", labelpad=6)
-        ax.text(4, 210, rf"弱土 $q^t={q_weak:g}$", fontsize=12,
-                fontname="SimSun", va="bottom")
         ax.text(0.96, 0.015, tag, transform=ax.transAxes, va="bottom", ha="right",
                 fontsize=12, fontweight="bold")
-        # 图例回到每个子图内部（左上角），三个面板各自可读
-        ax.legend(loc="upper left", fontsize=12, frameon=True,
-                  edgecolor="0.4", framealpha=0.9, handlelength=2.6)
+        # 各子图自己的图例：图框下方、两列排布；边框线宽与子图边框一致（1.1）
+        leg = ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.115),
+                        ncol=2, fontsize=12, frameon=True, edgecolor="0.4",
+                        framealpha=0.9, handlelength=2.6, columnspacing=1.4,
+                        borderpad=0.5, labelspacing=0.4)
+        leg.get_frame().set_linewidth(1.1)
 
-    # 图例已回到各子图内部，顶部不再预留图例行，画布高度相应收回到 0.975
     save(fig, paths.output("00_卷积方法/1BD2018", "2_Fig_BD2018_reproduction.svg"))
 
 
