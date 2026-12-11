@@ -44,7 +44,7 @@ from methods import prop_kernel as P
 from methods import prop_window as W
 from methods import koppejan as K, lcpc as L
 from methods import de_border as B, de_beer as DB
-from methods.utils import predict_qp as scan_cone
+from methods.m00_format.utils import predict_qp as scan_cone
 
 AP = os.path.join(ROOT, "3_apply")
 OUT_CSV = paths.generated("validation", "all_sites_metrics.csv")

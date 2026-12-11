@@ -1,5 +1,5 @@
 """
-methods/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论）。
+methods/m02_proposed/prop_window.py — 卷积窗口的唯一真相源（小孔扩张理论）。
 
 分支 feat/cavity-expansion-window（2026-11-10）
 ------------------------------------------------

@@ -10,9 +10,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.font_manager import FontProperties
 
-from methods.plot_style import set_style, save
-from methods.tl2025 import tl2025_filter_weights
-from methods.bd2018 import bd2018_filter_weights
+from methods.m00_format.plot_style import set_style, save
+from methods.m01_literature.tl2025 import tl2025_filter_weights
+from methods.m01_literature.bd2018 import bd2018_filter_weights
 import paths
 
 set_style()

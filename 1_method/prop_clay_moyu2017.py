@@ -83,7 +83,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
 from methods import prop_kernel as P
-from methods.prop_window import g0_from_casm, moyu_window  # 窗口真相源
+from methods.m02_proposed.prop_window import g0_from_casm, moyu_window  # 窗口真相源
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                   "3_apply")
@@ -112,7 +112,7 @@ KAPPA_SCAN = (0.02, 0.05, 0.10)             # 副扫描：κ（R₀ 固定 R0_RE
 R0_REF = 1.01                                # 基准：近正常固结的数值正则化取值
 
 
-# G₀ 与弹塑性边界公式已下沉 methods/prop_window.py（本脚本只保留扫描与评估）。
+# G₀ 与弹塑性边界公式已下沉 methods/m02_proposed/prop_window.py（本脚本只保留扫描与评估）。
 # 注意：所有调用均显式传 r0 / mu / v / kappa，避免依赖模块默认值。
 
 

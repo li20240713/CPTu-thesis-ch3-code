@@ -50,7 +50,7 @@ from methods import prop_window as W
 
 OUT_FIG = paths.output("02_proposed_kernel", "Fig_prop_window_param_clay.svg")
 
-# ---- 基准参数（= methods/prop_window.py 模块常数）----
+# ---- 基准参数（= methods/m02_proposed/prop_window.py 模块常数）----
 P0_KPA = 100.0     # 任取（黏土窗口与 p′₀ 无关，分子分母同速约去）
 
 

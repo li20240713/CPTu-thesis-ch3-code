@@ -54,8 +54,8 @@ from methods import plot_style as ps
 from methods import tl2025 as T
 
 import all_sites_export as E
-import methods.prop_window as W
-import methods.prop_kernel as P
+import methods.m02_proposed.prop_window as W
+import methods.m02_proposed.prop_kernel as P
 
 OUT_CSV = paths.generated("validation", "ablation_metrics.csv")
 OUT_FIG = paths.output("06_parameter_analysis", "Fig_prop_ablation_study.svg")

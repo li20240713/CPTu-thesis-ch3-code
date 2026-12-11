@@ -38,7 +38,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
     φ′   Kulhawy–Mayne 反演（qc 代替 qt；平滑 0.30 m；夹断 [25°,40°] 作护栏）
     G_max= 1634·qc^0.25·σ′v0^0.375（Rix & Stokoe 1991/1992；q_c 与 σ′v0 取 kPa）
     G    = G_SCALE·G_max = 0.30·G_max（折减为孔扩张塑性区的操作刚度，
-           见 methods/prop_window.py；g_scale 扫描仅作敏感性对照）
+           见 methods/m02_proposed/prop_window.py；g_scale 扫描仅作敏感性对照）
     p′₀  = (1 + 2K₀)/3 · σ′v(z_tip)，K₀ = 0.5（正常固结砂）
 
 ⚠ φ′ / G / p′₀ 均取**桩端深度处**的值，窗口内冻结——与 master「χ 层内冻结」
@@ -75,7 +75,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import paths
 from methods import prop_kernel as P
 from methods import prop_phi_cpt as PH
-from methods.prop_window import (delta_from_ir, yang_window,
+from methods.m02_proposed.prop_window import (delta_from_ir, yang_window,
                                  g_from_cpt, G_SCALE)  # 窗口/刚度真相源
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -93,7 +93,7 @@ MIN_COV = 0.8                # 窗口覆盖率下限（低于则该点不计入�
 # 这里扫 g_scale 作敏感性，参考档 0.30。Δ 由 I_r 派生，不扫描。
 G_SCALE_SCAN = (0.15, 0.30, 0.50, 1.00)
 G_SCALE_REF = G_SCALE          # 0.30
-# Yang (2006) 窗口公式与 G 相关式均已下沉 methods/prop_window.py
+# Yang (2006) 窗口公式与 G 相关式均已下沉 methods/m02_proposed/prop_window.py
 
 
 # ------------------------------------------------------------ 工具

@@ -11,7 +11,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import ScalarFormatter
 
-from methods.plot_style import set_style, save
+from methods.m00_format.plot_style import set_style, save
 import paths
 
 set_style()

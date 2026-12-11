@@ -55,7 +55,7 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
-from methods.utils import predict_qp as scan_cone
+from methods.m00_format.utils import predict_qp as scan_cone
 
 paths.add_data_path()
 from icl2015_data import closed_pile_candidates, load_tables, site_cpt

@@ -1,5 +1,5 @@
 """
-methods/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′（小孔扩张窗口的土性输入）。
+methods/m02_proposed/prop_phi_cpt.py — 由 CPT 反演内摩擦角 φ′（小孔扩张窗口的土性输入）。
 
 feat/cavity-expansion-window 分支（2026-11-09 起）
 --------------------------------------------------

@@ -49,7 +49,7 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
-from methods.utils import predict_qp as scan_cone          # 锥尺度法统一入口
+from methods.m00_format.utils import predict_qp as scan_cone          # 锥尺度法统一入口
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_sand_tl2025_cpt_pile.svg")
 OUT_CSV = paths.generated("validation", "TL2025_metrics.csv")

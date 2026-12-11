@@ -1,5 +1,5 @@
 """
-methods/prop_kernel.py — 本文方法：Boussinesq 弹性加权桩端平均（单一真相源）。
+methods/m02_proposed/prop_kernel.py — 本文方法：Boussinesq 弹性加权桩端平均（单一真相源）。
 
 feat/cavity-expansion-window 分支（2026-11-09 起）
 --------------------------------------------------

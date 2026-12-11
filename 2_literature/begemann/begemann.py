@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.font_manager import FontProperties
 
-from methods.plot_style import set_style, save
+from methods.m00_format.plot_style import set_style, save
 import paths
 
 set_style()

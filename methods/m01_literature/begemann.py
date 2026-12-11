@@ -1,5 +1,5 @@
 """
-methods/begemann.py — Begemann (1969) 硬边界截断核。
+methods/m01_literature/begemann.py — Begemann (1969) 硬边界截断核。
 上部 8D，下部 3.5D。
 """
 from __future__ import annotations

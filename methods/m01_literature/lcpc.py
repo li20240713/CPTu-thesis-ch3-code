@@ -1,5 +1,5 @@
 """
-methods/lcpc.py — LCPC / LPC 法（法国, Bustamante & Gianeselli），桩端代表锥阻 q_ca。
+methods/m01_literature/lcpc.py — LCPC / LPC 法（法国, Bustamante & Gianeselli），桩端代表锥阻 q_ca。
 
 方法
 ----
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .utils import sort_xy, nanmean_safe
+from ..m00_format.utils import sort_xy, nanmean_safe
 
 __all__ = ["lcpc_qcavg", "lcpc_profile"]
 

@@ -28,7 +28,7 @@
 
 - 场地：Perth 地区 **冲积软土（soft alluvial sediments）**，qc 主体 0.6–3 MPa，夹少量较硬薄层（局部达 26 MPa）。
 - γ = **17 kN/m³**，地下水位 **1.9 m**（源 .m 按 `u = 9.81·(z − 1.9)`、依据 Hight et al. 2003 Bothkennar 黏土）。
-- φ 反演（源 .m）：`φ = 17.6 + 11·log₁₀(Q)`（Kulhawy & Mayne 型），与本仓库 `methods/prop_phi_cpt.py` 同式。
+- φ 反演（源 .m）：`φ = 17.6 + 11·log₁₀(Q)`（Kulhawy & Mayne 型），与本仓库 `methods/m02_proposed/prop_phi_cpt.py` 同式。
 
 ## 4 使用口径
 

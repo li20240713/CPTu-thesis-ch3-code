@@ -1,5 +1,5 @@
 """
-methods/de_border.py — de Boorder (2019) §4 Alternative 平均技术（桩径尺度加权平均）。
+methods/m01_literature/de_border.py — de Boorder (2019) §4 Alternative 平均技术（桩径尺度加权平均）。
 
 方法
 ----
@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .utils import sort_xy
+from ..m00_format.utils import sort_xy
 
 __all__ = ["de_border_qcavg", "de_border_profile"]
 

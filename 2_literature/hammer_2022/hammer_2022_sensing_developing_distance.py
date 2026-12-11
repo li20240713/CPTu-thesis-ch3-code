@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 from matplotlib.lines import Line2D
 
-from methods.plot_style import set_style, save
+from methods.m00_format.plot_style import set_style, save
 import paths
 
 set_style()

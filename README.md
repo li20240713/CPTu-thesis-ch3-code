@@ -35,7 +35,7 @@ pip install numpy==1.26.4 pandas==1.4.2 matplotlib==3.9.4 scipy==1.11.3 openpyxl
 
 若只求跑通、不追求逐像素复现，可直接 `pip install numpy pandas matplotlib scipy openpyxl`。
 
-> 字体说明：图件按论文排版要求使用 **Times New Roman**（英文/数字）+ **SimSun 宋体**（中文），由 `methods/plot_style.py` 统一强制。缺字体会出现方框（豆腐块）警告，但不影响代码运行。
+> 字体说明：图件按论文排版要求使用 **Times New Roman**（英文/数字）+ **SimSun 宋体**（中文），由 `methods/m00_format/plot_style.py` 统一强制。缺字体会出现方框（豆腐块）警告，但不影响代码运行。
 
 ---
 
@@ -79,8 +79,8 @@ Code/
 > （权重形状与尺度均与土性无关，土性差异全部由窗口承载）。公式推导见
 > `doc/ch3_s2_derivation.md`，参数与取值依据见 `doc/ch3_s2_parameter_analysis.md`，
 > 正文组织见 `doc/ch3_outline.md` 3.2 / 3.3，场地清单见 `doc/data_info.md`。
-> 代码真相源：`methods/prop_kernel.py`（权重 / 卷积 / α）与
-> `methods/prop_window.py`（窗口 / G）。
+> 代码真相源：`methods/m02_proposed/prop_kernel.py`（权重 / 卷积 / α）与
+> `methods/m02_proposed/prop_window.py`（窗口 / G）。
 
 **定位**：本文是 q_p 预测方法，不承担薄层分辨；链条为
 `实测 q_c(z) --窗口内正向加权平均（桩径 D 尺度）--> q_c,avg --×α--> q_p`。
@@ -134,7 +134,7 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：分土性逐场地偏差柱状 + 本文 1:1（砂/黏）+ 分土性汇总（T&L2025 不参与）
 ```
 
-`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_convolution_method/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_convolution_method/`，不产出正式编号图件。正/反滤波函数保留在 `methods/m01_literature/bd2018.py`、`methods/m01_literature/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 
@@ -195,11 +195,11 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 ## 7. 代码约定
 
-1. **单一真相源**：任何核函数、公式只能定义在 `methods/` 内，分析脚本一律 `import`，禁止重复实现。现行方法改一处即可：`methods/prop_kernel.py`（权重 / 卷积 / α）或 `methods/prop_window.py`（窗口，唯一真相源）。
+1. **单一真相源**：任何核函数、公式只能定义在 `methods/` 内，分析脚本一律 `import`，禁止重复实现。现行方法改一处即可：`methods/m02_proposed/prop_kernel.py`（权重 / 卷积 / α）或 `methods/m02_proposed/prop_window.py`（窗口，唯一真相源）。
 2. **路径**：读写文件统一走 `paths.data(...)` / `paths.output(...)`，不写死相对路径。
 3. **备份**：迭代大改动前保留 `*_backup_YYYYMMDD.py` 副本；确认新版稳定后应删除备份，避免与正式脚本混淆。
 4. **输出不入库**：`5_Output/`、`__pycache__/`、`.idea/` 已在 `.gitignore` 中排除，图件可由脚本随时重新生成。
-5. **绘图风格**：字体、刻度、线宽、图例位置全部由 `methods/plot_style.py` 接管，脚本内不做个性化设置。
+5. **绘图风格**：字体、刻度、线宽、图例位置全部由 `methods/m00_format/plot_style.py` 接管，脚本内不做个性化设置。
 6. **命名**：每个目录一套固定规则，新增文件照办——
    - `methods/`：本文方案组件统一 `prop_` 前缀（`prop_kernel` / `prop_window` / `prop_phi_cpt`；旧 `prop_prandtl` 随 χ/η 体系删除），文献方法用 `bd2018` / `tl2025` / `begemann`；不与 `3_apply` 的土性前缀混用。
    - `3_apply/`：`<土性>_<来源>_cpt[_pile]`（砂土 `sand` / 黏土 `clay` / 无记录 `other`；无桩端数据省略 `_pile`）。

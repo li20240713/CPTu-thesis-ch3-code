@@ -1,11 +1,11 @@
 """
-methods/plot_style.py — 统一绘图格式库
+methods/m00_format/plot_style.py — 统一绘图格式库
 ========================================
 目标：让第三章所有图（方法对比 / 应用验证 / 文献复现 / 参数分析）的
 字体、配色、分格（子图）、刻度、标注、导出格式保持一致。
 
 使用方法（在每个脚本开头）：
-    from methods.plot_style import set_style, new_figure, label_panel, save
+    from methods.m00_format.plot_style import set_style, new_figure, label_panel, save
     set_style()                        # 应用全局格式
     fig, ax = new_figure()             # 创建统一画布
     ... 绘图 ...

@@ -1,5 +1,5 @@
 """
-methods/utils.py — 共享工具：数据平滑、权重分配、qp 预测引擎。
+methods/m00_format/utils.py — 共享工具：数据平滑、权重分配、qp 预测引擎。
 """
 from __future__ import annotations
 
@@ -10,7 +10,8 @@ from scipy.signal import savgol_filter
 # numpy>=2.0 将 np.trapz 重命名为 np.trapezoid，这里做向后兼容
 trapz = np.trapezoid if hasattr(np, "trapezoid") else np.trapz
 
-from . import bd2018, begemann, prop_kernel, tl2025
+from ..m01_literature import bd2018, begemann, tl2025
+from ..m02_proposed import prop_kernel
 
 # 归一化深度常数：锥径 d_c ≈ 0.0357 m
 # 用于 bd2018 / tl2025 / begemann 的**锥尺度**滤波。
@@ -84,7 +85,7 @@ def get_weights(depth_win, qc_win, z_tip, qc_tip, D, method, dc=DC_STANDARD,
         return bd2018.bd2018_filter_weights(z_prime, rho)
     if method == "proposed":
         # 本分支（feat/cavity-expansion-window）：本文方法已改为「理论窗口 +
-        # 统一权重」制，见 methods/prop_kernel.py 的 qc_avg_window / weight_s；
+        # 统一权重」制，见 methods/m02_proposed/prop_kernel.py 的 qc_avg_window / weight_s；
         # 旧的 χ/η 参数化 proposed_kernel 已随 prop_prandtl 移除。
         raise NotImplementedError(
             "proposed 权重请改用 prop_kernel.qc_avg_window（窗口制）；"

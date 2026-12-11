@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import matplotlib.pyplot as plt
 
-from methods.plot_style import set_style, save
-from methods.bd2018 import bd2018_filter_weights
+from methods.m00_format.plot_style import set_style, save
+from methods.m01_literature.bd2018 import bd2018_filter_weights
 import paths
 
 set_style()

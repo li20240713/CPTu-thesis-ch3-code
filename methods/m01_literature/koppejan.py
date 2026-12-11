@@ -1,5 +1,5 @@
 """
-methods/koppejan.py — Koppejan 最小路径法（荷兰），桩端代表锥阻 q_c,avg。
+methods/m01_literature/koppejan.py — Koppejan 最小路径法（荷兰），桩端代表锥阻 q_c,avg。
 
 方法
 ----
@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .utils import sort_xy, nanmean_safe
+from ..m00_format.utils import sort_xy, nanmean_safe
 
 __all__ = ["koppejan_qcavg", "koppejan_profile"]
 

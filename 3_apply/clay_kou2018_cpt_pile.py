@@ -22,7 +22,7 @@
     De Beer     五步逐层修正                     不乘 α（输出即 qb）
     T&L2025     锥尺度滤波                       α = 0.70
     本文        理论窗口（小孔扩张）              α = α_LCPC(D)（黏土，2026-11-10 定）
-    本文方法：Boussinesq 权重（a=D/2）+ 小孔扩张理论窗口，见 methods/prop_window.py。
+    本文方法：Boussinesq 权重（a=D/2）+ 小孔扩张理论窗口，见 methods/m02_proposed/prop_window.py。
 
 两个必须交代的处理
 ------------------
@@ -65,7 +65,7 @@ from methods import prop_window as W
 SOIL = "clay"   # 窗口土性分支（methods/prop_window.window_fn）
 from methods import prop_phi_cpt as PH
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
-from methods.utils import predict_qp as scan_cone
+from methods.m00_format.utils import predict_qp as scan_cone
 
 MAT = paths.data("Kou2018", "Kou2018_Fig10.mat")
 OUT_PROFILES = paths.output("05_engineering_application",

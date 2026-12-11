@@ -25,7 +25,7 @@ Delft, 25-44.（官方公开 PDF：UC Davis Boulanger 主页）
 参数说明
 --------
 - z50_ref = 4.0：论文正文基准值（p.30）。ngl_tools 开源实现取 4.2，本仓库
-  methods/bd2018.py 现默认 4.0，以论文为准。
+  methods/m01_literature/bd2018.py 现默认 4.0，以论文为准。
 - rho 截断 [0.05, 20]：本仓库实现的既有设定；论文未明示截断，极端对比
   （弱土=1 对强土=100）下层内 qm 峰值会因此略有差异，属实现细节。
 """
@@ -40,9 +40,9 @@ from matplotlib import ticker as mticker
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import paths
-from methods.bd2018 import bd2018_forward_filter, bd2018_inverse_filter
-from methods.plot_style import PALETTE, label_panel, new_figure, save
-from methods.utils import DC_STANDARD
+from methods.m01_literature.bd2018 import bd2018_forward_filter, bd2018_inverse_filter
+from methods.m00_format.plot_style import PALETTE, label_panel, new_figure, save
+from methods.m00_format.utils import DC_STANDARD
 
 # ----------------------------------------------------------------------
 # 1. 剖面构造（依论文 Fig.5）

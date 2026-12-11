@@ -2,6 +2,12 @@
 methods 包 — 共享算法库（卷积核 + 桩端平均技术 + 工具 + 绘图格式）。
 所有分析脚本统一从此处 import，禁止在脚本内重复定义核函数或平均公式。
 
+2026-12-11 起模块按类分入三个子包（包顶层 re-export 保持导入面不变）：
+  m00_format    通用格式与工具：plot_style / utils
+  m01_literature 文献桩端承载力方法：bd2018 / tl2025 / begemann
+                 桩端平均技术：koppejan / lcpc / de_beer / de_border
+  m02_proposed  本文方法：prop_kernel / prop_window / prop_phi_cpt
+
 feat/cavity-expansion-window 分支结构
 -------------------------------------
 1. 本文方法（统一 Boussinesq 权重 a=D/2 + 小孔扩张理论窗口）：
@@ -16,7 +22,14 @@ feat/cavity-expansion-window 分支结构
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：
    koppejan / lcpc / de_border / de_beer
 """
-from .prop_kernel import (
+import numpy as np
+
+# ---- 模块级绑定：支持 `from methods import plot_style as ps` 等写法 ----
+from .m00_format import plot_style, utils
+from .m01_literature import bd2018, tl2025, begemann, koppejan, lcpc, de_beer, de_border
+from .m02_proposed import prop_kernel, prop_window, prop_phi_cpt
+
+from .m02_proposed.prop_kernel import (
     ALPHA_NEN,
     ALPHA_LCPC_SLOPE,
     D_REF_LCPC,
@@ -30,23 +43,23 @@ from .prop_kernel import (
     scan_qp_window,
     weight_s,
 )
-from .bd2018 import (
+from .m01_literature.bd2018 import (
     bd2018_filter_weights,
     bd2018_forward_filter,
     bd2018_inverse_filter,
 )
-from .tl2025 import (
+from .m01_literature.tl2025 import (
     tl2025_filter_weights,
     tl2025_forward_filter,
     tl2025_inverse_filter,
 )
-from .begemann import begemann_filter
-from .koppejan import koppejan_qcavg, koppejan_profile
-from .lcpc import lcpc_qcavg, lcpc_profile
-from .de_border import de_border_qcavg, de_border_profile
-from .de_beer import de_beer_qb, de_beer_profile
+from .m01_literature.begemann import begemann_filter
+from .m01_literature.koppejan import koppejan_qcavg, koppejan_profile
+from .m01_literature.lcpc import lcpc_qcavg, lcpc_profile
+from .m01_literature.de_border import de_border_qcavg, de_border_profile
+from .m01_literature.de_beer import de_beer_qb, de_beer_profile
 from . import prop_window
-from .prop_phi_cpt import (
+from .m02_proposed.prop_phi_cpt import (
     GAMMA_EFF_DRY,
     GAMMA_EFF_SAT,
     PA_KPA,
@@ -57,7 +70,7 @@ from .prop_phi_cpt import (
     phi_kulhawy_mayne,
     sigma_v_eff,
 )
-from .utils import (
+from .m00_format.utils import (
     DC_STANDARD,
     smooth_data,
     smooth_series,

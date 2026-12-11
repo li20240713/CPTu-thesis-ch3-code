@@ -1,5 +1,5 @@
 """
-methods/de_beer.py — De Beer 五步逐层修正法（比利时）。
+methods/m01_literature/de_beer.py — De Beer 五步逐层修正法（比利时）。
 
 **与另外三个平均技术的根本区别：本方法自带尺度折减，输出直接是 q_b，
 不再乘折减系数 α**——误乘 α 会造成二次折减。
@@ -31,7 +31,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import brentq
 
-from .utils import DC_STANDARD, sort_xy
+from ..m00_format.utils import DC_STANDARD, sort_xy
 
 __all__ = ["de_beer_profile", "de_beer_qb"]
 
