@@ -40,7 +40,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.patches import Patch
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import paths
 from methods import plot_style as ps

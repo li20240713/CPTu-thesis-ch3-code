@@ -120,9 +120,9 @@ python 2_literature/begemann/begemann.py                     # 图 2
 python 2_literature/uwa05/uwa05.py                           # 图 3
 python 2_literature/hammer_2022/hammer_2022_sensing_developing_distance.py   # 图 4
 
-python 1_method/prop_kernel_shape.py                    # 图 3-1  本文核形状（Boussinesq 权重 + 窗口截断）
-python 1_method/prop_window_law.py                           # 图 3-2  窗口随土性的变化律（砂 Yang / 黏 Mo & Yu）
-python 1_method/prop_kernel_mindlin.py                       # 图 3-3  Mindlin 埋入解论证图（本文核 = 不排水极限）
+python 1_method/proposed/prop_kernel_shape.py                    # 图 3-1  本文核形状（Boussinesq 权重 + 窗口截断）
+python 1_method/proposed/prop_window_law.py                           # 图 3-2  窗口随土性的变化律（砂 Yang / 黏 Mo & Yu）
+python 1_method/proposed/prop_kernel_mindlin.py                       # 图 3-3  Mindlin 埋入解论证图（本文核 = 不排水极限）
 python 3_apply/clay_zhang2020_cpt_pile.py                     # 图 6    Zhang 2020（东营粉土）黏土口径逐桩验证
 
 python 3_apply/sand_tl2025_cpt_pile.py                       # 图 3-14  T&L2025（层状砂，演示）六方法曲线对比 + 1:1 对数（双桩径 2×2）
@@ -134,7 +134,7 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：分土性逐场地偏差柱状 + 本文 1:1（砂/黏）+ 分土性汇总（T&L2025 不参与）
 ```
 
-`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_convolution_method/`，不产出正式编号图件。正/反滤波函数保留在 `methods/m01_literature/bd2018.py`、`methods/m01_literature/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+`1_method/literature/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_convolution_method/`，不产出正式编号图件。正/反滤波函数保留在 `methods/m01_literature/bd2018.py`、`methods/m01_literature/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 

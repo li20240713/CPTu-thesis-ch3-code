@@ -9,7 +9,7 @@
 
 | 目录 | 内容 | 由谁生成 |
 | --- | --- | --- |
-| `method_geometry/` | 核与窗口的几何参数表：核特征数值（半宽、截断权重、等效半宽）、两条窗口的 H/D、I_r、ζ 与截断质量损失 | `1_method/prop_kernel_shape.py`（kernel_table）、`1_method/prop_window_law.py`（window_table） |
+| `method_geometry/` | 核与窗口的几何参数表：核特征数值（半宽、截断权重、等效半宽）、两条窗口的 H/D、I_r、ζ 与截断质量损失 | `1_method/proposed/prop_kernel_shape.py`（kernel_table）、`1_method/proposed/prop_window_law.py`（window_table） |
 | `application/` | 工程应用算例的逐桩结果 | `3_apply/` 下脚本 |
 
 > 原/validation/（各场地验证与消融指标明细）已于 2026-12-11 迁至根目录 `6_result/`。

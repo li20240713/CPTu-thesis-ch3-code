@@ -10,7 +10,7 @@ methods/m02_proposed/prop_window.py — 卷积窗口的唯一真相源（小孔�
     q_p   = α · q_c,avg，α 由 prop_kernel.alpha_for(soil, D) 分口径：
             黏土 α(D)=1−0.5·log10(D/36mm)（ICP-05/LCPC）；砂土/other 0.70（NEN）
 
-本模块把两个验证脚本（1_method/prop_sand_yang2006.py、prop_clay_moyu2017.py）
+本模块把两个验证脚本（1_method/proposed/prop_sand_yang2006.py、prop_clay_moyu2017.py）
 里的窗口函数提升到 methods/，供 3_apply 各场地脚本与汇总脚本统一调用，
 避免同一公式出现多份实现导致口径漂移。两个验证脚本改为 import 本模块。
 

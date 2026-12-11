@@ -37,7 +37,7 @@ import sys
 import numpy as np
 from matplotlib import ticker as mticker
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 import paths
 from methods.m01_literature.bd2018 import bd2018_forward_filter, bd2018_inverse_filter

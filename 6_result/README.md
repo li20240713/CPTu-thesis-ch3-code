@@ -34,8 +34,8 @@ out_csv = paths.result("Duffy2024", "Duffy2024_metrics.csv")
 | `Lehane2003/` | `clay_lehane2003_metrics.csv` | `3_apply/clay_lehane2003_cpt_pile.py` |
 | `Niazi2014/` | `Niazi2014_metrics.csv`（B1 口径，逐桩长表） | `3_apply/clay_niazi2014_cpt_pile.py` |
 | `Zhang2020/` | `Zhang2020_clay_metrics.csv`（P3 记录） | `3_apply/clay_zhang2020_cpt_pile.py` |
-| `Yang2006/` | `yang2006_sand_metrics.csv`（标定场地参数响应） | `1_method/prop_sand_yang2006.py` |
-| `MoYu2017/` | `moyu2017_clay_metrics.csv`（标定场地参数响应） | `1_method/prop_clay_moyu2017.py` |
+| `Yang2006/` | `yang2006_sand_metrics.csv`（标定场地参数响应） | `1_method/proposed/prop_sand_yang2006.py` |
+| `MoYu2017/` | `moyu2017_clay_metrics.csv`（标定场地参数响应） | `1_method/proposed/prop_clay_moyu2017.py` |
 | `all_sites/` | `all_sites_metrics.csv` / `all_sites_points.csv`（7 主场地逐点，509 点）<br>`all_sites_metrics_master.csv`（旧 α=0.70 口径对照基线，两个验证脚本 BASELINE 指它） | `3_apply/all_sites_export.py` |
 | `ablation/` | `ablation_metrics.csv`（逐变体 × 逐场地长表）/ `ablation_tl2025_metrics.csv` | `4_ablation/` |
 | `archive/` | `kim2016_*` / `randolph2004_*` / `Zhang_phi_eta_metrics.csv`（历史存档，对应脚本已随 `a69a94e` 删除，无脚本可重跑） | — |

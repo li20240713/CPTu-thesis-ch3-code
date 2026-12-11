@@ -14,8 +14,8 @@ Prandtl/χ 尺度体系：
   - 砂土：Yang (2006) 桩端影响区理论，H_u / H_d 闭式（上下不对称）；
   - 黏土：Mo & Yu (2017) CASM 不排水球形孔扩张弹塑性边界 c，
     H_u = H_d = c − D/2（上下对称）。
-  窗口公式实现在 `1_method/prop_sand_yang2006.py` 与
-  `1_method/prop_clay_moyu2017.py`（调用本模块的 `qc_avg_window` 完成平均）。
+  窗口公式实现在 `1_method/proposed/prop_sand_yang2006.py` 与
+  `1_method/proposed/prop_clay_moyu2017.py`（调用本模块的 `qc_avg_window` 完成平均）。
 * **折减**：q_p = α·q_c,avg。2026-11-10 起按土性分口径（本模块 `alpha_for`
   为唯一真相源）：砂土/未记录土性 α = 0.70（NEN 9997-1，与 master 同口径）；
   黏土 α(D) = 1 − 0.5·log₁₀(D/36mm)（ICP-05 / LCPC 桩径折减）。
