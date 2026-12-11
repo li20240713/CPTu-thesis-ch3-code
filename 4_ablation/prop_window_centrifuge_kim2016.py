@@ -38,7 +38,7 @@
 
 输出
 ----
-    5_Output/04_parameter_analysis/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
+    5_Output/04_ablation/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
 """
 from __future__ import annotations
 
@@ -56,7 +56,7 @@ from methods import plot_style as ps
 from methods import prop_window as W
 from methods import prop_phi_cpt as PH
 
-OUT_FIG = paths.output("04_parameter_analysis",
+OUT_FIG = paths.output("04_ablation",
                        "Fig_prop_window_centrifuge_kim2016.svg")
 
 DATA_DIR = ("Lee1990_Chung2006_Kim2016",)
