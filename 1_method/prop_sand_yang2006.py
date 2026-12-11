@@ -54,7 +54,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
 
 产物
 ----
-    0_Data/generated/validation/yang2006_sand_metrics.csv
+    6_result/yang2006_sand_metrics.csv
     （site × g_scale 的 n / bias / MAPE / H_u/D / H_d/D / ζ / I_r / Δ(派生) / φ′）
 
 运行
@@ -80,8 +80,8 @@ from methods.m02_proposed.prop_window import (delta_from_ir, yang_window,
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                   "3_apply")
-OUT_CSV = paths.generated("validation", "yang2006_sand_metrics.csv")
-BASELINE = paths.generated("validation", "all_sites_metrics_master.csv")  # master 口径对照
+OUT_CSV = paths.result("yang2006_sand_metrics.csv")
+BASELINE = paths.result("all_sites_metrics_master.csv")  # master 口径对照
 
 # 本文 α 由 methods/prop_kernel.alpha_for 按土性+桩径给出（砂土 0.70），
 # 在 evaluate() 内逐场地求值。

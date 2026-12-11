@@ -46,7 +46,7 @@
 
 数据
 ----
-    0_Data/generated/validation/Zhang2020_clay_metrics.csv   P3 指标（单行）
+    6_result/Zhang2020_clay_metrics.csv   P3 指标（单行）
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ from methods import prop_kernel as P
 from methods import prop_window as W
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_clay_zhang2020_cpt_pile.svg")
-OUT_CSV = paths.generated("validation", "Zhang2020_clay_metrics.csv")
+OUT_CSV = paths.result("Zhang2020_clay_metrics.csv")
 
 D = 0.40                     # 桩径（m），闭口静压桩
 PILE = "P3"                  # 验证记录（P1/P2 剔除理由见 docstring）

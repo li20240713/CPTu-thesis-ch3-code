@@ -30,7 +30,7 @@
 输出
 ----
     图   5_Output/05_engineering_application/Fig_sand_tl2025_cpt_pile.svg
-    数据 0_Data/generated/validation/TL2025_metrics.csv
+    数据 6_result/TL2025_metrics.csv
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.m00_format.utils import predict_qp as scan_cone          # 锥尺度法统一入口
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_sand_tl2025_cpt_pile.svg")
-OUT_CSV = paths.generated("validation", "TL2025_metrics.csv")
+OUT_CSV = paths.result("TL2025_metrics.csv")
 
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74

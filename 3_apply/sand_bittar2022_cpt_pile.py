@@ -47,7 +47,7 @@
               （y 0–5 MPa、步长 1）
           (b) 六方法 RMSE 柱状（共同有效样本；不标 n；y 0–3.0 MPa、步长 0.5）
           两图柱边线宽 1.5，RMSE 轴标签正体
-    数据  0_Data/generated/validation/sand_bittar2022_metrics.csv
+    数据  6_result/sand_bittar2022_metrics.csv
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ MAT = paths.data("Bittar2022", "Bittar2022_Fig3.mat")
 OUT_PROFILES = paths.output("05_engineering_application",
                             "Fig_sand_bittar2022_cpt_pile_profiles.svg")
 OUT_BARS = paths.output("05_engineering_application", "Fig_sand_bittar2022_cpt_pile_bars.svg")
-OUT_CSV = paths.generated("validation", "sand_bittar2022_metrics.csv")
+OUT_CSV = paths.result("sand_bittar2022_metrics.csv")
 
 D_PILE = 0.065                 # 模型桩直径（源 .m B_Pile = 0.065）
 GAMMA = 16.7                   # kN/m³（源 .m rhow = 1670 kg/m³，无水位）

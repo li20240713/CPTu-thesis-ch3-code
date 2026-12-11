@@ -47,8 +47,8 @@ from methods import de_border as B, de_beer as DB
 from methods.m00_format.utils import predict_qp as scan_cone
 
 AP = os.path.join(ROOT, "3_apply")
-OUT_CSV = paths.generated("validation", "all_sites_metrics.csv")
-OUT_PTS = paths.generated("validation", "all_sites_points.csv")
+OUT_CSV = paths.result("all_sites_metrics.csv")
+OUT_PTS = paths.result("all_sites_points.csv")
 
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74
@@ -203,7 +203,7 @@ def stats(obs, pred):
 
 
 def main():
-    os.makedirs(paths.generated("validation"), exist_ok=True)
+    os.makedirs(paths.RESULT_DIR, exist_ok=True)
     recs = collect()
 
     tab = []

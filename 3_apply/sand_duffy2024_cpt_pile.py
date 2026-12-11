@@ -50,7 +50,7 @@ main() 不再调用；仍需本脚本产出 Duffy2024_metrics.csv（all_sites_ex
 
 输出
 ----
-    数据 0_Data/generated/validation/Duffy2024_metrics.csv
+    数据 6_result/Duffy2024_metrics.csv
     （原两张图 2026-11-20 撤除，绘图函数仅留作本地诊断，main() 不再调用）
 """
 from __future__ import annotations
@@ -79,7 +79,7 @@ from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
 
 OUT_FIG1 = paths.output("05_engineering_application", "Fig_sand_duffy2024_cpt_pile_profiles.svg")
 OUT_FIG2 = paths.output("05_engineering_application", "Fig_sand_duffy2024_cpt_pile_error.svg")
-OUT_CSV = paths.generated("validation", "Duffy2024_metrics.csv")
+OUT_CSV = paths.result("Duffy2024_metrics.csv")
 
 # 本文 α 由 W.proposed_* 按土性自动取（砂土 0.70、黏土 α_LCPC(D)），
 # 见 methods/prop_kernel.alpha_for；下方常量仅用于五文献方法。

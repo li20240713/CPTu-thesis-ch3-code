@@ -42,7 +42,7 @@
               + 实测均值虚线；y 轴 0–1 MPa、间隔 0.2
           (b) 六方法 RMSE 柱状（不标 n）；y 轴 0–0.5 MPa、间隔 0.1
           柱边线宽 1.5（2026-11-17 用户指定）
-    数据  0_Data/generated/validation/clay_kou2018_metrics.csv
+    数据  6_result/clay_kou2018_metrics.csv
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ MAT = paths.data("Kou2018", "Kou2018_Fig10.mat")
 OUT_PROFILES = paths.output("05_engineering_application",
                             "Fig_clay_kou2018_cpt_pile_profiles.svg")
 OUT_BARS = paths.output("05_engineering_application", "Fig_clay_kou2018_cpt_pile_bars.svg")
-OUT_CSV = paths.generated("validation", "clay_kou2018_metrics.csv")
+OUT_CSV = paths.result("clay_kou2018_metrics.csv")
 
 D_PILE = 0.40                  # 外径（qp 按外径全截面折算）
 # 本文 α 由 W.proposed_* 按土性自动取（黏土 α_LCPC(D)、砂土 0.70），

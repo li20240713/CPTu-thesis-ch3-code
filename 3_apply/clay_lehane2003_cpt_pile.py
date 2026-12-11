@@ -44,7 +44,7 @@
               y 轴 0–3.0 MPa、间隔 0.5
           (b) 六方法 RMSE 柱状（共同有效样本；不标 n）；
               y 轴 0–1.75 MPa、间隔 0.25；柱边线宽 1.5（2026-11-17 用户指定）
-    数据  0_Data/generated/validation/clay_lehane2003_metrics.csv
+    数据  6_result/clay_lehane2003_metrics.csv
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ OUT_PROFILES = paths.output("05_engineering_application",
                             "Fig_clay_lehane2003_cpt_pile_profiles.svg")
 OUT_BARS = paths.output("05_engineering_application",
                         "Fig_clay_lehane2003_cpt_pile_bars.svg")
-OUT_CSV = paths.generated("validation", "clay_lehane2003_metrics.csv")
+OUT_CSV = paths.result("clay_lehane2003_metrics.csv")
 
 D_PILE = float(np.sqrt(4 * 0.35 ** 2 / np.pi))   # 方桩等面积等效直径 ≈ 0.395 m
 GAMMA = 17.0                   # kN/m³（源 .m σv0 = 17·z）

@@ -54,7 +54,7 @@ from methods import prop_window as W
 OUT_SAND = paths.output("02_proposed_kernel", "Fig_prop_window_law_sand.svg")
 OUT_CLAY = paths.output("02_proposed_kernel", "Fig_prop_window_law_clay.svg")
 OUT_CSV = paths.generated("method_geometry", "window_table.csv")
-SAND_CSV = paths.generated("validation", "yang2006_sand_metrics.csv")
+SAND_CSV = paths.result("yang2006_sand_metrics.csv")
 
 PHI = np.linspace(25.0, 40.0, 151)
 P0_LEVELS = (50.0, 200.0)        # 浅 / 深桩端两档（kPa）

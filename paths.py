@@ -50,8 +50,8 @@ def generated(*parts) -> str:
     用于脚本运行过程中产出的**数据文件**（CSV/表格），与图件（放 5_Output/）分开。
     既有子目录：
         method_geometry/  核与破坏机构几何参数表（χ–φ、核权重采样等）
-        validation/       标定与验证的评价指标（RMSE / bias / R² / MAPE）
         application/      工程应用算例的逐桩结果
+    （原 validation/ 已于 2026-12-11 迁至 6_result/，见 paths.result()）
     """
     p = os.path.join(GENERATED_DIR, *parts)
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -61,8 +61,8 @@ def generated(*parts) -> str:
 def result(*parts) -> str:
     """拼接 6_result 下的路径（自动建目录）。
 
-    放各场地数据的结果汇总（场地级结果表/指标），按场地标识命名，
-    与图件（5_Output/）和中间生成数据（0_Data/generated/）分开。
+    放各场地数据的结果汇总：验证/消融指标明细（原 0_Data/generated/validation/，
+    2026-12-11 迁入）与今后新产出的场地级结果表，与图件（5_Output/）分开。
     """
     p = os.path.join(RESULT_DIR, *parts)
     os.makedirs(os.path.dirname(p) or p, exist_ok=True)
