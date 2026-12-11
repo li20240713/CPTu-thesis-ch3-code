@@ -30,7 +30,7 @@ c → 0 退化为 Boussinesq 点力解；自由表面 σ_z = 0。
 
 产物
 ----
-    2Output/02_本文卷积核/Fig_prop_kernel_mindlin.svg
+    5Output/02_本文卷积核/Fig_prop_kernel_mindlin.svg
     两联正方形子图：(a) 近场 −5 ≤ z/D ≤ 5（平面跳跃与负瓣全貌）
                     (b) 桩端以下 0 ≤ z/D ≤ 10（归一化权重，尾权对比）
 

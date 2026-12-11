@@ -38,7 +38,7 @@
 
 输出
 ----
-    图    2Output/05_工程应用/Fig_clay_niazi2014_cpt_pile_error.svg
+    图    5Output/05_工程应用/Fig_clay_niazi2014_cpt_pile_error.svg
     数据  0Data/generated/validation/Niazi2014_metrics.csv
 """
 from __future__ import annotations

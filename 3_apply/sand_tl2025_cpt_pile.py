@@ -29,7 +29,7 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_sand_tl2025_cpt_pile.svg
+    图   5Output/05_工程应用/Fig_sand_tl2025_cpt_pile.svg
     数据 0Data/generated/validation/TL2025_metrics.csv
 """
 from __future__ import annotations

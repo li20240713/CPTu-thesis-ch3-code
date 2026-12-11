@@ -31,7 +31,7 @@
 
 输出
 ----
-    2Output/02_本文卷积核/Fig_prop_window_param_clay.svg（1×2，10×4.4）
+    5Output/02_本文卷积核/Fig_prop_window_param_clay.svg（1×2，10×4.4）
     （2026-11-19 起归入 3.2 卷积方法图组，不再出现于 3.3 消融节）
 """
 from __future__ import annotations

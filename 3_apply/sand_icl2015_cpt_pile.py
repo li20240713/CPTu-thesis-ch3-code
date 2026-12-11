@@ -35,7 +35,7 @@
 
 输出
 ----
-    图    2Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
+    图    5Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
     数据  0Data/generated/validation/ICL2015_metrics.csv
 """
 from __future__ import annotations

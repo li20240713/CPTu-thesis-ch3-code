@@ -13,8 +13,8 @@ hammer_2022_sensing_developing_distance.py — 感知距离 d_s 与发展距离 
 m 参数源自 Boulanger & DeJong (2018) 的"锥尖阻力变化率"。
 
 统一绘图风格与输出路径接入：methods.plot_style（set_style / save）+ paths.output。
-运行: python 4_literature/hammer_2022_sensing_developing_distance.py
-输出: 2Output/01_文献分类/hammer_2022/Fig04_Hammer_sensing_developing_distance.svg
+运行: python 2_literature/hammer_2022_sensing_developing_distance.py
+输出: 5Output/01_文献分类/hammer_2022/Fig04_Hammer_sensing_developing_distance.svg
 """
 import sys
 import os

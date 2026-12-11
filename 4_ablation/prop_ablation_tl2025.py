@@ -1,5 +1,5 @@
 """
-5_ablation/prop_ablation_tl2025.py — 图 3-7：T&L2025 砂土场地消融案例（大纲 3.3.3）。
+4_ablation/prop_ablation_tl2025.py — 图 3-7：T&L2025 砂土场地消融案例（大纲 3.3.3）。
 
 目的
 ----
@@ -16,7 +16,7 @@
     版面用 constrained 布局；图例英文部分（W0~W3、q_p、bias、MAPE）
     用 \mathrm 包裹（2026-11-19 用户定）。
 
-变体（与 5_ablation/prop_ablation_study.py 同一套补丁，L + W 系列）
+变体（与 4_ablation/prop_ablation_study.py 同一套补丁，L + W 系列）
 --------------------------------------------------------------
     W 系列：W0 本文 Boussinesq 加权（基准，同 L0）；W1 窗内算术等权；
     W2 窗内几何平均；W3 T&L2025 权重（dc 尺度、含 ρ 自适应）。
@@ -34,7 +34,7 @@
 
 输出
 ----
-    2Output/06_参数分析/Fig_prop_ablation_tl2025.svg          图 3-7
+    5Output/06_参数分析/Fig_prop_ablation_tl2025.svg          图 3-7
     0Data/generated/validation/ablation_tl2025_metrics.csv    变体 × 桩径指标
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ import pandas as pd
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "3_apply"))
-sys.path.insert(0, os.path.join(ROOT, "5_ablation"))
+sys.path.insert(0, os.path.join(ROOT, "4_ablation"))
 
 import paths
 from methods import plot_style as ps

@@ -32,12 +32,12 @@
 
 输出（2026-11-16 拆分，旧合并图 Fig_clay_kou2018_cpt_pile.svg 归档）
 ----
-    图 1  2Output/05_工程应用/Fig_clay_kou2018_cpt_pile_profiles.svg
+    图 1  5Output/05_工程应用/Fig_clay_kou2018_cpt_pile_profiles.svg
           （12×6 双子图，深度轴 0–15 m、间隔 3 m，默认布局）
           (a) 实测 qc–深度剖面 + 桩端深度参考线（点线 lw 1.5）；qc 曲线 #303F9F、
               线宽 1.5，x 轴 0–5 MPa、间隔 1（2026-11-15 用户指定）
           (b) 本文方法 qp 预测曲线 + 两试桩实测点；x 轴 0–3 MPa、间隔 1
-    图 2  2Output/05_工程应用/Fig_clay_kou2018_cpt_pile_bars.svg
+    图 2  5Output/05_工程应用/Fig_clay_kou2018_cpt_pile_bars.svg
           (a) 全场均值柱状：六方法在共同有效样本（10 点）上的平均预测 qp
               + 实测均值虚线；y 轴 0–1 MPa、间隔 0.2
           (b) 六方法 RMSE 柱状（不标 n）；y 轴 0–0.5 MPa、间隔 0.1

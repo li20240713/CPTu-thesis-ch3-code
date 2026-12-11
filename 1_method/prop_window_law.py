@@ -25,8 +25,8 @@ feat/cavity-expansion-window（2026-11-10 新建；2026-11-11 拆为两张图）
 
 产物
 ----
-    2Output/02_本文卷积核/Fig_prop_window_law_sand.svg   （图 3-2a，两联）
-    2Output/02_本文卷积核/Fig_prop_window_law_clay.svg   （图 3-2b，单幅）
+    5Output/02_本文卷积核/Fig_prop_window_law_sand.svg   （图 3-2a，两联）
+    5Output/02_本文卷积核/Fig_prop_window_law_clay.svg   （图 3-2b，单幅）
     0Data/generated/method_geometry/window_table.csv     （窗口数值表，正文 §5 用）
 
 运行

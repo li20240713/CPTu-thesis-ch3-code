@@ -1,5 +1,5 @@
 """
-5_ablation/prop_ablation_study.py — 消融试验（V7 定稿：两组独立变体，大纲 3.3.1/3.3.2）。
+4_ablation/prop_ablation_study.py — 消融试验（V7 定稿：两组独立变体，大纲 3.3.1/3.3.2）。
 
 设计（2026-11-19 用户多轮迭代定稿，底稿 6_doc/note_ablation_design.md V7）
 ------------------------------------------------------------------------
@@ -32,7 +32,7 @@ W3 的 T&L 核为数据相关自适应权重（对 q_c 非线性），窗口/覆
 输出
 ----
     0Data/generated/validation/ablation_metrics.csv        逐变体 × 逐场地指标长表
-    2Output/06_参数分析/Fig_prop_ablation_study.svg        图 3-6：2×2 柱图
+    5Output/06_参数分析/Fig_prop_ablation_study.svg        图 3-6：2×2 柱图
         （行 = 取多长 / 怎么平均，列 = 砂土组 / 黏土组；无子图标题，
           横轴档位 L0~L3 / W0~W3；正方形版面；柱描边线宽 1.5）
 """

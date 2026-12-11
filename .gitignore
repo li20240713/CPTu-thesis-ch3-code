@@ -10,7 +10,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ===== 生成的输出图（可由代码重新生成，无需版本控制） =====
-2Output/
+5Output/
 
 # ===== 项目记忆（本地工作记忆，不纳入版本管理） =====
 .workbuddy/
@@ -28,3 +28,6 @@ __pycache__/
 
 # ===== 大体量文献 PDF（不进版本库，避免仓库膨胀）=====
 6_doc/ref_master_thesis_hammer2022.pdf
+
+# ===== 文献原文 PDF（不进版本库）=====
+6_doc/ref/

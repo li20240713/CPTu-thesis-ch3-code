@@ -1,5 +1,5 @@
 """
-5_ablation/prop_window_centrifuge_kim2016.py — 离心机窗口廊道（实证）。
+4_ablation/prop_window_centrifuge_kim2016.py — 离心机窗口廊道（实证）。
 
 定位（2026-11-18 用户定）
 ------------------------
@@ -38,7 +38,7 @@
 
 输出
 ----
-    2Output/06_参数分析/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
+    5Output/06_参数分析/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
 """
 from __future__ import annotations
 

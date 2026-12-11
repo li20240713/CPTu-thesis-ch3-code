@@ -29,7 +29,7 @@
 
 输出
 ----
-    图   2Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
+    图   5Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
     数据 0Data/generated/validation/Lehane_metrics.csv
 """
 from __future__ import annotations

@@ -25,7 +25,7 @@
 
 图件
 ----
-    图 1  2Output/05_工程应用/Fig_soil_group_summary.svg
+    图 1  5Output/05_工程应用/Fig_soil_group_summary.svg
           2×2 按土性汇总（2026-11-17 用户定，原九宫格矩阵图 Fig_site_metrics_matrix
           已废、备份至 .workbuddy/trash_20261117_matrix/）：
           (a) 砂土组 1:1 误差图，只画本文方法散点（池化 80 点；0–40 MPa / 10）
@@ -34,7 +34,7 @@
           (d) 黏土组六方法 bias / MAPE 双柱（场地等权口径）
           两柱状面板 y 标签统一 $\\mathrm{bias}\\ /\\ \\mathrm{MAPE}\\ (\\%)$，各带图例；
           不标 n（2026-11-17 用户定）。
-    图 2  2Output/05_工程应用/Fig_all_sites_method_metrics.svg
+    图 2  5Output/05_工程应用/Fig_all_sites_method_metrics.svg
           3×3 场地九宫格：每格 x = 6 方法，每方法 bias / MAPE 两根柱（红/蓝），
           统一纵轴 −60…+140%、步长 20；本文方法柱组浅灰底纹带、首格图例；
           R² 量纲不同不入本图（2026-11-17 用户定，原三面板版本已废）。

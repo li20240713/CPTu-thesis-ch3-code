@@ -22,8 +22,8 @@ feat/cavity-expansion-window（2026-11-10 重建；2026-11-11 拆图）
 
 产物
 ----
-    2Output/02_本文卷积核/Fig_prop_kernel_shape.svg        （图 3-1）
-    2Output/02_本文卷积核/Fig_prop_kernel_window.svg       （图 3-2，两联）
+    5Output/02_本文卷积核/Fig_prop_kernel_shape.svg        （图 3-1）
+    5Output/02_本文卷积核/Fig_prop_kernel_window.svg       （图 3-2，两联）
     0Data/generated/method_geometry/kernel_table.csv       （核特征数值表）
 
 运行
