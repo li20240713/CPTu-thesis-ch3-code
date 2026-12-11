@@ -65,7 +65,7 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 from methods import prop_window as W
 
-OUT_FIG = paths.output("05_engineering_application", "Fig_clay_zhang2020_cpt_pile.svg")
+OUT_FIG = paths.output("03_engineering_application", "Fig_clay_zhang2020_cpt_pile.svg")
 OUT_CSV = paths.result("Zhang2020", "Zhang2020_clay_metrics.csv")
 
 D = 0.40                     # 桩径（m），闭口静压桩

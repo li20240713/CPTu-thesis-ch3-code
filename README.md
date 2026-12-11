@@ -155,7 +155,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `00_convolution_method` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_literature_classification` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_proposed_kernel` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 参数响应 + Mindlin 论证图 | 7 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_param_sand、Fig_prop_window_param_clay、Fig_prop_kernel_mindlin（原 Fig_prop_window_schematic 2026-11-20 撤除，由 Mindlin 论证图顶替图 3-3） |
-| `05_engineering_application` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
+| `03_engineering_application` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
 
 当前 `5_Output/` 下共 **21 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、工程应用 9 张。原 `04_calibration_validation` 锥尺度验证 3 张为旧 η/χ 体系历史存档（脚本已随 `a69a94e` 删除），2026-12-11 经确认删除。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
@@ -168,7 +168,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 > 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `doc/`
 > （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
 > 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
-> 已随黏土口径改造作废）移出 `5_Output/05_engineering_application/`，归档 `.workbuddy/trash_20261112_zhang/`；
+> 已随黏土口径改造作废）移出 `5_Output/03_engineering_application/`，归档 `.workbuddy/trash_20261112_zhang/`；
 > 现行 Zhang2020 图为 `Fig_clay_zhang2020_cpt_pile.svg`（图 3-7），图件总数由 25 改为 24。
 > 2026-11-12 命名：该极密实砂场地按文献 Duffy K.J. et al. (2024), JGGE 150(6): 04024043
 > 统一标识为 `Duffy2024`（脚本、两张图、指标 CSV 与全库场地标签同步）；

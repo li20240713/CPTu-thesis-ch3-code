@@ -32,7 +32,7 @@ W3 的 T&L 核为数据相关自适应权重（对 q_c 非线性），窗口/覆
 输出
 ----
     6_result/ablation/ablation_metrics.csv        逐变体 × 逐场地指标长表
-    5_Output/06_parameter_analysis/Fig_prop_ablation_study.svg        图 3-6：2×2 柱图
+    5_Output/04_parameter_analysis/Fig_prop_ablation_study.svg        图 3-6：2×2 柱图
         （行 = 取多长 / 怎么平均，列 = 砂土组 / 黏土组；无子图标题，
           横轴档位 L0~L3 / W0~W3；正方形版面；柱描边线宽 1.5）
 """
@@ -58,7 +58,7 @@ import methods.m02_proposed.prop_window as W
 import methods.m02_proposed.prop_kernel as P
 
 OUT_CSV = paths.result("ablation", "ablation_metrics.csv")
-OUT_FIG = paths.output("06_parameter_analysis", "Fig_prop_ablation_study.svg")
+OUT_FIG = paths.output("04_parameter_analysis", "Fig_prop_ablation_study.svg")
 
 SAND = ["Duffy2024", "Bittar2022"]
 CLAY = ["Zhang2020", "Lehane1994", "Kou2018", "Lehane2003"]
