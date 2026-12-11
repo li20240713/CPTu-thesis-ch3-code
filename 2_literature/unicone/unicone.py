@@ -1,6 +1,6 @@
 """
 unicone.py — Unicone Method (Eslami & Fellenius, 1997) 土分类图复现。
-输出到 5_Output/01_文献分类/unicone/。
+输出到 5_Output/01_literature_classification/unicone/。
 """
 import sys
 import os
@@ -90,7 +90,7 @@ def plot_unicone_chart(fs_data=None, qe_data=None):
     ax.tick_params(which="minor", direction="in", length=4, width=1.2)
 
     plt.tight_layout()
-    save_path = paths.output("01_文献分类", "unicone", "Fig01_Unicone_classification.svg")
+    save_path = paths.output("01_literature_classification", "unicone", "Fig01_Unicone_classification.svg")
     save(fig, save_path, dpi=300)
     print(f"图已保存为 {save_path}")
     plt.show()

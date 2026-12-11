@@ -136,7 +136,7 @@ def plot_all(cases):
                         borderpad=0.5, labelspacing=0.4)
         leg.get_frame().set_linewidth(1.1)
 
-    save(fig, paths.output("00_卷积方法/1BD2018", "2_Fig_BD2018_reproduction.svg"))
+    save(fig, paths.output("00_convolution_method/1BD2018", "2_Fig_BD2018_reproduction.svg"))
 
 
 # ----------------------------------------------------------------------

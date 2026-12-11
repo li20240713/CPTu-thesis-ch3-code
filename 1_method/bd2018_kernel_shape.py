@@ -46,7 +46,7 @@ def main():
 
     plt.tight_layout()
 
-    save_path = paths.output("00_卷积方法/1BD2018", "1_Fig_BD2018_engineering_kernel.svg")
+    save_path = paths.output("00_convolution_method/1BD2018", "1_Fig_BD2018_engineering_kernel.svg")
     save(fig, save_path)
     print(f"BD2018 卷积核已保存至: {save_path}")
     plt.close()

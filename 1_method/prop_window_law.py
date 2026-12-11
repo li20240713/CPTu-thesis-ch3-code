@@ -25,8 +25,8 @@ feat/cavity-expansion-window（2026-11-10 新建；2026-11-11 拆为两张图）
 
 产物
 ----
-    5_Output/02_本文卷积核/Fig_prop_window_law_sand.svg   （图 3-2a，两联）
-    5_Output/02_本文卷积核/Fig_prop_window_law_clay.svg   （图 3-2b，单幅）
+    5_Output/02_proposed_kernel/Fig_prop_window_law_sand.svg   （图 3-2a，两联）
+    5_Output/02_proposed_kernel/Fig_prop_window_law_clay.svg   （图 3-2b，单幅）
     0_Data/generated/method_geometry/window_table.csv     （窗口数值表，正文 §5 用）
 
 运行
@@ -51,8 +51,8 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 from methods import prop_window as W
 
-OUT_SAND = paths.output("02_本文卷积核", "Fig_prop_window_law_sand.svg")
-OUT_CLAY = paths.output("02_本文卷积核", "Fig_prop_window_law_clay.svg")
+OUT_SAND = paths.output("02_proposed_kernel", "Fig_prop_window_law_sand.svg")
+OUT_CLAY = paths.output("02_proposed_kernel", "Fig_prop_window_law_clay.svg")
 OUT_CSV = paths.generated("method_geometry", "window_table.csv")
 SAND_CSV = paths.generated("validation", "yang2006_sand_metrics.csv")
 

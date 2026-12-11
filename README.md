@@ -134,7 +134,7 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：分土性逐场地偏差柱状 + 本文 1:1（砂/黏）+ 分土性汇总（T&L2025 不参与）
 ```
 
-`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_convolution_method/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 
@@ -152,11 +152,11 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 | 目录 | 内容 | 图件文件 |
 |---|---|---|
-| `00_卷积方法` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
-| `01_文献分类` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
-| `02_本文卷积核` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 参数响应 + Mindlin 论证图 | 7 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_param_sand、Fig_prop_window_param_clay、Fig_prop_kernel_mindlin（原 Fig_prop_window_schematic 2026-11-20 撤除，由 Mindlin 论证图顶替图 3-3） |
-| `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
-| `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
+| `00_convolution_method` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
+| `01_literature_classification` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
+| `02_proposed_kernel` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 参数响应 + Mindlin 论证图 | 7 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_param_sand、Fig_prop_window_param_clay、Fig_prop_kernel_mindlin（原 Fig_prop_window_schematic 2026-11-20 撤除，由 Mindlin 论证图顶替图 3-3） |
+| `04_calibration_validation` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
+| `05_engineering_application` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
 
 当前 `5_Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
@@ -169,7 +169,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 > 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `6_doc/`
 > （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
 > 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
-> 已随黏土口径改造作废）移出 `5_Output/05_工程应用/`，归档 `.workbuddy/trash_20261112_zhang/`；
+> 已随黏土口径改造作废）移出 `5_Output/05_engineering_application/`，归档 `.workbuddy/trash_20261112_zhang/`；
 > 现行 Zhang2020 图为 `Fig_clay_zhang2020_cpt_pile.svg`（图 3-7），图件总数由 25 改为 24。
 > 2026-11-12 命名：该极密实砂场地按文献 Duffy K.J. et al. (2024), JGGE 150(6): 04024043
 > 统一标识为 `Duffy2024`（脚本、两张图、指标 CSV 与全库场地标签同步）；
@@ -206,4 +206,4 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
    - `4_ablation/`：`prop_<主题>.py`（2026-11-19 定，消融与窗口实证脚本；原锥尺度验证已随 a69a94e 删除，参数响应两脚本移 `1_method/`）。
    - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
    - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_outline`、`ch3_intro_avg_methods`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；如同时产出 `.html`，须与 `.md` 同 stem（当前 `6_doc/` 仅保留 Markdown）。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
-   - **正式编号图件名 = `Fig_` + 脚本名**；`5_Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。
+   - **正式编号图件名 = `Fig_` + 脚本名**；`5_Output/00_convolution_method/` 为不计号底稿，其图件名不受此约束。

@@ -37,12 +37,12 @@
 
 输出（2026-11-17 合并为单坐标区；旧 (a)(b) 双子图版本已废）
 ----
-    图 1  5_Output/05_工程应用/Fig_sand_bittar2022_cpt_pile_profiles.svg
+    图 1  5_Output/05_engineering_application/Fig_sand_bittar2022_cpt_pile_profiles.svg
           单坐标区（7×6，无 (a)(b) 标号、无顶部刻度）：纵轴深度 z 0–3 m（步长 0.5，浅在上）；
           横轴 0–8 MPa（步长 2）同时承载实测 qc（全深度，#303F9F 实线 lw 1.5）、
           本文方法 qp 曲线与实测 qp 空心圆（ms 8）；底部标签
           「qc (MPa) / 桩端阻力 qp (MPa)」
-    图 2  5_Output/05_工程应用/Fig_sand_bittar2022_cpt_pile_bars.svg
+    图 2  5_Output/05_engineering_application/Fig_sand_bittar2022_cpt_pile_bars.svg
           (a) 全场均值柱状：六方法在共同有效样本上的平均预测 qp + 实测均值虚线
               （y 0–5 MPa、步长 1）
           (b) 六方法 RMSE 柱状（共同有效样本；不标 n；y 0–3.0 MPa、步长 0.5）
@@ -73,9 +73,9 @@ from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
 MAT = paths.data("Bittar2022", "Bittar2022_Fig3.mat")
-OUT_PROFILES = paths.output("05_工程应用",
+OUT_PROFILES = paths.output("05_engineering_application",
                             "Fig_sand_bittar2022_cpt_pile_profiles.svg")
-OUT_BARS = paths.output("05_工程应用", "Fig_sand_bittar2022_cpt_pile_bars.svg")
+OUT_BARS = paths.output("05_engineering_application", "Fig_sand_bittar2022_cpt_pile_bars.svg")
 OUT_CSV = paths.generated("validation", "sand_bittar2022_metrics.csv")
 
 D_PILE = 0.065                 # 模型桩直径（源 .m B_Pile = 0.065）

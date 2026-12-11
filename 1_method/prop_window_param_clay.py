@@ -31,7 +31,7 @@
 
 输出
 ----
-    5_Output/02_本文卷积核/Fig_prop_window_param_clay.svg（1×2，10×4.4）
+    5_Output/02_proposed_kernel/Fig_prop_window_param_clay.svg（1×2，10×4.4）
     （2026-11-19 起归入 3.2 卷积方法图组，不再出现于 3.3 消融节）
 """
 from __future__ import annotations
@@ -48,7 +48,7 @@ import paths
 from methods import plot_style as ps
 from methods import prop_window as W
 
-OUT_FIG = paths.output("02_本文卷积核", "Fig_prop_window_param_clay.svg")
+OUT_FIG = paths.output("02_proposed_kernel", "Fig_prop_window_param_clay.svg")
 
 # ---- 基准参数（= methods/prop_window.py 模块常数）----
 P0_KPA = 100.0     # 任取（黏土窗口与 p′₀ 无关，分子分母同速约去）

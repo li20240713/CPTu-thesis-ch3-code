@@ -22,8 +22,8 @@ feat/cavity-expansion-window（2026-11-10 重建；2026-11-11 拆图）
 
 产物
 ----
-    5_Output/02_本文卷积核/Fig_prop_kernel_shape.svg        （图 3-1）
-    5_Output/02_本文卷积核/Fig_prop_kernel_window.svg       （图 3-2，两联）
+    5_Output/02_proposed_kernel/Fig_prop_kernel_shape.svg        （图 3-1）
+    5_Output/02_proposed_kernel/Fig_prop_kernel_window.svg       （图 3-2，两联）
     0_Data/generated/method_geometry/kernel_table.csv       （核特征数值表）
 
 运行
@@ -47,8 +47,8 @@ from methods import plot_style as ps
 from methods import prop_kernel as P
 from methods import prop_window as W
 
-OUT = paths.output("02_本文卷积核", "Fig_prop_kernel_shape.svg")
-OUT_WIN = paths.output("02_本文卷积核", "Fig_prop_kernel_window.svg")
+OUT = paths.output("02_proposed_kernel", "Fig_prop_kernel_shape.svg")
+OUT_WIN = paths.output("02_proposed_kernel", "Fig_prop_kernel_window.svg")
 OUT_CSV = paths.generated("method_geometry", "kernel_table.csv")
 
 D_LIST = (0.20, 0.40, 0.60)      # 作图用桩径 (m)

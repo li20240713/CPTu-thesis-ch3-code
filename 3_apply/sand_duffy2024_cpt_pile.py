@@ -77,8 +77,8 @@ from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
                               load_load_distrib, load_pile_details,
                               load_topside)  # 数据加载层随 0_Data/ 目录保留原名
 
-OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_profiles.svg")
-OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_error.svg")
+OUT_FIG1 = paths.output("05_engineering_application", "Fig_sand_duffy2024_cpt_pile_profiles.svg")
+OUT_FIG2 = paths.output("05_engineering_application", "Fig_sand_duffy2024_cpt_pile_error.svg")
 OUT_CSV = paths.generated("validation", "Duffy2024_metrics.csv")
 
 # 本文 α 由 W.proposed_* 按土性自动取（砂土 0.70、黏土 α_LCPC(D)），

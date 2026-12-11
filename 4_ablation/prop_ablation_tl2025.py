@@ -34,7 +34,7 @@
 
 输出
 ----
-    5_Output/06_参数分析/Fig_prop_ablation_tl2025.svg          图 3-7
+    5_Output/06_parameter_analysis/Fig_prop_ablation_tl2025.svg          图 3-7
     0_Data/generated/validation/ablation_tl2025_metrics.csv    变体 × 桩径指标
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ from methods import prop_window as W
 from sand_tl2025_cpt_pile import load_tl2025, Z_RANGE, STEP
 from prop_ablation_study import apply_variant, restore_variant
 
-OUT_FIG = paths.output("06_参数分析", "Fig_prop_ablation_tl2025.svg")
+OUT_FIG = paths.output("06_parameter_analysis", "Fig_prop_ablation_tl2025.svg")
 OUT_CSV = paths.generated("validation", "ablation_tl2025_metrics.csv")
 
 KINDS_L = ["L0", "L1", "L2", "L3"]

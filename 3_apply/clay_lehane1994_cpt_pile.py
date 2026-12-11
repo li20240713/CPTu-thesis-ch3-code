@@ -29,7 +29,7 @@
 
 输出
 ----
-    图   5_Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
+    图   5_Output/05_engineering_application/Fig_clay_lehane1994_cpt_pile.svg
     数据 0_Data/generated/validation/Lehane_metrics.csv
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ from methods import prop_window as W
 from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.utils import predict_qp as scan_cone
 
-OUT_FIG = paths.output("05_工程应用", "Fig_clay_lehane1994_cpt_pile.svg")
+OUT_FIG = paths.output("05_engineering_application", "Fig_clay_lehane1994_cpt_pile.svg")
 OUT_CSV = paths.generated("validation", "Lehane_metrics.csv")
 
 ALPHA_KOPPEJAN = 0.70

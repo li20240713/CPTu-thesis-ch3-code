@@ -30,7 +30,7 @@ c → 0 退化为 Boussinesq 点力解；自由表面 σ_z = 0。
 
 产物
 ----
-    5_Output/02_本文卷积核/Fig_prop_kernel_mindlin.svg
+    5_Output/02_proposed_kernel/Fig_prop_kernel_mindlin.svg
     两联正方形子图：(a) 近场 −5 ≤ z/D ≤ 5（平面跳跃与负瓣全貌）
                     (b) 桩端以下 0 ≤ z/D ≤ 10（归一化权重，尾权对比）
 
@@ -52,7 +52,7 @@ import paths
 from methods import plot_style as ps
 from methods import prop_kernel as P
 
-OUT_FIG = paths.output("02_本文卷积核", "Fig_prop_kernel_mindlin.svg")
+OUT_FIG = paths.output("02_proposed_kernel", "Fig_prop_kernel_mindlin.svg")
 
 # ---- 计算口径（H/a 不敏感，30~300 已验证，取中代表值）----
 HA = 100.0            # 埋深比 H/a
