@@ -20,7 +20,7 @@ Prandtl/χ 尺度体系：
   为唯一真相源）：砂土/未记录土性 α = 0.70（NEN 9997-1，与 master 同口径）；
   黏土 α(D) = 1 − 0.5·log₁₀(D/36mm)（ICP-05 / LCPC 桩径折减）。
   ⚠ α 必须与具体 q_c,avg 平均技术配套：此处 LCPC 式只作为本文黏土口径的
-  经验折减，理由与适用边界见 6_doc/ch3_s2_parameter_analysis.md。
+  经验折减，理由与适用边界见 doc/ch3_s2_parameter_analysis.md。
 
 master 上的 χ/η/ξ_max 尺度层级（prop_prandtl）与本分支的分歧：
 master 用 Prandtl 机构锚定核的长度尺度 a_eff = χ·D/2；本分支将「权重形状

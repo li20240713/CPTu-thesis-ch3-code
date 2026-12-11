@@ -1,7 +1,7 @@
 """
 4_ablation/prop_ablation_study.py — 消融试验（V7 定稿：两组独立变体，大纲 3.3.1/3.3.2）。
 
-设计（2026-11-19 用户多轮迭代定稿，底稿 6_doc/note_ablation_design.md V7）
+设计（2026-11-19 用户多轮迭代定稿，底稿 doc/note_ablation_design.md V7）
 ------------------------------------------------------------------------
 第一组「取多长」——只动窗口长度，权重保持本文 Boussinesq：
     L0  本文窗口（基准，砂 Yang / 黏 Mo&Yu CASM）

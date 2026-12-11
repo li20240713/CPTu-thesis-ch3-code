@@ -10,7 +10,7 @@ qp(z_tip) = α · ∫ qc(z)·w(z − z_tip) dz / ∫ w(z − z_tip) dz
 
 其中权重 `w` 取 **Boussinesq 圆盘载荷轴线应力解**（圆盘半径 `a = D/2`，与土性无关），
 积分窗口 `[z_tip − H_u, z_tip + H_d]` 由**小孔扩张理论**按土性给出，`α` 按土性取文献折减系数。
-现行公式链见 §3，推导与参数依据见 `6_doc/ch3_s2_derivation.md`。
+现行公式链见 §3，推导与参数依据见 `doc/ch3_s2_derivation.md`。
 旧版"由层间强度比 ρ 逐点驱动核形状"的方案已整体移出仓库，存档 `.workbuddy/trash_20261022_legacy/`。
 
 ---
@@ -50,7 +50,7 @@ Code/
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
 ├─ 2_literature/             阶段①：文献方法复现（Unicone / Begemann / UWA-05 / Hammer 2022）
 ├─ 4_ablation/               消融试验与离心机窗口实证（ablation_study / prop_window 系列）
-├─ 6_doc/                    文档与文献（正文配套、data_info.md 场地清单、口径备忘、文献原文）
+├─ doc/                    文档与文献（正文配套、data_info.md 场地清单、口径备忘、文献原文）
 ├─ methods/                  ★ 核心算法库，公式的唯一真相源
 ├─ paths.py                  统一管理 0_Data / 5_Output 路径，脚本内不写死相对路径
 └─ README.md
@@ -77,8 +77,8 @@ Code/
 
 > 现行体系：**统一 Boussinesq 权重 + 小孔扩张窗口 + 分土性 α**；权重与窗口解耦
 > （权重形状与尺度均与土性无关，土性差异全部由窗口承载）。公式推导见
-> `6_doc/ch3_s2_derivation.md`，参数与取值依据见 `6_doc/ch3_s2_parameter_analysis.md`，
-> 正文组织见 `6_doc/ch3_outline.md` 3.2 / 3.3，场地清单见 `6_doc/data_info.md`。
+> `doc/ch3_s2_derivation.md`，参数与取值依据见 `doc/ch3_s2_parameter_analysis.md`，
+> 正文组织见 `doc/ch3_outline.md` 3.2 / 3.3，场地清单见 `doc/data_info.md`。
 > 代码真相源：`methods/prop_kernel.py`（权重 / 卷积 / α）与
 > `methods/prop_window.py`（窗口 / G）。
 
@@ -160,13 +160,13 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 当前 `5_Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
-- `6_doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
-- `6_doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
-- `6_doc/ch3_s2_parameter_analysis.md`（3.3 参数口径与现行合并指标）
-- `6_doc/data_info.md`（七个场地的桩型 / 桩径 / 深度范围 / 场地位置 / 文献唯一清单）
+- `doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
+- `doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
+- `doc/ch3_s2_parameter_analysis.md`（3.3 参数口径与现行合并指标）
+- `doc/data_info.md`（七个场地的桩型 / 桩径 / 深度范围 / 场地位置 / 文献唯一清单）
 
 单场地与汇总图均已落地；余下待办见 `ch3_outline.md` §4 与 `data_info.md` §5。
-> 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `6_doc/`
+> 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `doc/`
 > （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
 > 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
 > 已随黏土口径改造作废）移出 `5_Output/05_engineering_application/`，归档 `.workbuddy/trash_20261112_zhang/`；
@@ -205,5 +205,5 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
    - `3_apply/`：`<土性>_<来源>_cpt[_pile]`（砂土 `sand` / 黏土 `clay` / 无记录 `other`；无桩端数据省略 `_pile`）。
    - `4_ablation/`：`prop_<主题>.py`（2026-11-19 定，消融与窗口实证脚本；原锥尺度验证已随 a69a94e 删除，参数响应两脚本移 `1_method/`）。
    - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
-   - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_outline`、`ch3_intro_avg_methods`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；如同时产出 `.html`，须与 `.md` 同 stem（当前 `6_doc/` 仅保留 Markdown）。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
+   - `doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_outline`、`ch3_intro_avg_methods`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；如同时产出 `.html`，须与 `.md` 同 stem（当前 `doc/` 仅保留 Markdown）。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
    - **正式编号图件名 = `Fig_` + 脚本名**；`5_Output/00_convolution_method/` 为不计号底稿，其图件名不受此约束。
