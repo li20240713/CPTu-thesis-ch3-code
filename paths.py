@@ -13,6 +13,8 @@ DATA_DIR = os.path.join(BASE_DIR, "0_Data")
 # 与"来源数据"（文献/场地原始数据）分开：前者可重跑复现，后者不可。
 GENERATED_DIR = os.path.join(DATA_DIR, "generated")
 OUTPUT_DIR = os.path.join(BASE_DIR, "5_Output")
+# 各场地数据的结果汇总（跨脚本产出的场地级结果表），编号 6。
+RESULT_DIR = os.path.join(BASE_DIR, "6_result")
 
 
 def add_data_path() -> str:
@@ -53,4 +55,15 @@ def generated(*parts) -> str:
     """
     p = os.path.join(GENERATED_DIR, *parts)
     os.makedirs(os.path.dirname(p), exist_ok=True)
+    return p
+
+
+def result(*parts) -> str:
+    """拼接 6_result 下的路径（自动建目录）。
+
+    放各场地数据的结果汇总（场地级结果表/指标），按场地标识命名，
+    与图件（5_Output/）和中间生成数据（0_Data/generated/）分开。
+    """
+    p = os.path.join(RESULT_DIR, *parts)
+    os.makedirs(os.path.dirname(p) or p, exist_ok=True)
     return p
