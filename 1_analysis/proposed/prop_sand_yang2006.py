@@ -1,5 +1,5 @@
 """
-1_method/prop_sand_yang2006.py — 砂土窗口：Yang (2006) 桩端影响区理论验证。
+1_analysis/prop_sand_yang2006.py — 砂土窗口：Yang (2006) 桩端影响区理论验证。
 
 分支 feat/cavity-expansion-window（2026-11-09）
 ------------------------------------------------
@@ -59,7 +59,7 @@ Yang (2006) 公式（JGGE 132(9): 1229–1237, doi:10.1061/(ASCE)1090-0241(2006)
 
 运行
 ----
-    python 1_method/prop_sand_yang2006.py
+    python 1_analysis/prop_sand_yang2006.py
 """
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ feat/cavity-expansion-window 分支结构
                   / `alpha_lcpc` / `alpha_for`（α 唯一真相源：黏土 α(D)，砂土 0.70）
    prop_window —— 窗口公式唯一真相源：`yang_window` / `moyu_window` / `g0_from_casm`
                  / `window_fn` / `proposed_curves` / `proposed_at`
-                 （砂土 Yang 2006 / 黏土 Mo & Yu 2017；1_method 验证脚本亦引用本模块）
+                 （砂土 Yang 2006 / 黏土 Mo & Yu 2017；1_analysis 验证脚本亦引用本模块）
 2. 锥尺度滤波核（薄层/过渡区，d_c 尺度）：
    bd2018 / tl2025 / begemann
 3. 桩端平均技术（桩径 D 尺度，用于 q_c,avg 代表值）：

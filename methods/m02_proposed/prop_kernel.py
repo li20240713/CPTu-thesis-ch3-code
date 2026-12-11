@@ -14,8 +14,8 @@ Prandtl/χ 尺度体系：
   - 砂土：Yang (2006) 桩端影响区理论，H_u / H_d 闭式（上下不对称）；
   - 黏土：Mo & Yu (2017) CASM 不排水球形孔扩张弹塑性边界 c，
     H_u = H_d = c − D/2（上下对称）。
-  窗口公式实现在 `1_method/proposed/prop_sand_yang2006.py` 与
-  `1_method/proposed/prop_clay_moyu2017.py`（调用本模块的 `qc_avg_window` 完成平均）。
+  窗口公式实现在 `1_analysis/proposed/prop_sand_yang2006.py` 与
+  `1_analysis/proposed/prop_clay_moyu2017.py`（调用本模块的 `qc_avg_window` 完成平均）。
 * **折减**：q_p = α·q_c,avg。2026-11-10 起按土性分口径（本模块 `alpha_for`
   为唯一真相源）：砂土/未记录土性 α = 0.70（NEN 9997-1，与 master 同口径）；
   黏土 α(D) = 1 − 0.5·log₁₀(D/36mm)（ICP-05 / LCPC 桩径折减）。
@@ -73,7 +73,7 @@ def boussinesq_weight_xi(xi):
     """归一化坐标 ξ = s/a 下的 Boussinesq 权重（唯一公式真相源）。
 
     w(ξ) = 1 − [ξ²/(1+ξ²)]^(3/2)，ξ→±∞ 时 w→0、ξ=0 时 w=1。
-    1_method 的作图/质量积分脚本一律调用本函数，不得再自写 ξ 形式。
+    1_analysis 的作图/质量积分脚本一律调用本函数，不得再自写 ξ 形式。
     """
     xi2 = np.asarray(xi, dtype=float) ** 2
     return 1.0 - (xi2 / (1.0 + xi2)) ** 1.5

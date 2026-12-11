@@ -1,5 +1,5 @@
 """
-1_method/prop_kernel_mindlin.py — Mindlin 埋入圆盘解 vs 本文 Boussinesq 核（论证图）。
+1_analysis/prop_kernel_mindlin.py — Mindlin 埋入圆盘解 vs 本文 Boussinesq 核（论证图）。
 
 feat/cavity-expansion-window（2026-11-20 由 .workbuddy 探针转正）
 --------------------------------------------------------------------------
@@ -36,7 +36,7 @@ c → 0 退化为 Boussinesq 点力解；自由表面 σ_z = 0。
 
 运行
 ----
-    python 1_method/prop_kernel_mindlin.py
+    python 1_analysis/prop_kernel_mindlin.py
 """
 from __future__ import annotations
 

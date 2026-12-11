@@ -1,5 +1,5 @@
 """
-1_method/prop_window_law.py — 卷积窗口随土性的变化律（砂 Yang 2006 / 黏 Mo & Yu 2017）。
+1_analysis/prop_window_law.py — 卷积窗口随土性的变化律（砂 Yang 2006 / 黏 Mo & Yu 2017）。
 
 feat/cavity-expansion-window（2026-11-10 新建；2026-11-11 拆为两张图）
 ---------------------------------------------------------------------
@@ -31,7 +31,7 @@ feat/cavity-expansion-window（2026-11-10 新建；2026-11-11 拆为两张图）
 
 运行
 ----
-    python 1_method/prop_window_law.py
+    python 1_analysis/prop_window_law.py
 """
 from __future__ import annotations
 

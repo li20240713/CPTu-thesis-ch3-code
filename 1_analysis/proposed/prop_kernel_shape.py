@@ -1,5 +1,5 @@
 """
-1_method/prop_kernel_shape.py — 本文卷积核形状（Boussinesq 圆盘载荷轴线解）。
+1_analysis/prop_kernel_shape.py — 本文卷积核形状（Boussinesq 圆盘载荷轴线解）。
 
 feat/cavity-expansion-window（2026-11-10 重建；2026-11-11 拆图）
 --------------------------------------------------------------------------
@@ -28,7 +28,7 @@ feat/cavity-expansion-window（2026-11-10 重建；2026-11-11 拆图）
 
 运行
 ----
-    python 1_method/prop_kernel_shape.py
+    python 1_analysis/prop_kernel_shape.py
 """
 from __future__ import annotations
 

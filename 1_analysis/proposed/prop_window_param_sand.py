@@ -1,5 +1,5 @@
 """
-1_method/prop_window_param_sand.py — 砂土窗口参数响应（解析曲线）。
+1_analysis/prop_window_param_sand.py — 砂土窗口参数响应（解析曲线）。
 
 定位（2026-11-18 用户定）
 ------------------------

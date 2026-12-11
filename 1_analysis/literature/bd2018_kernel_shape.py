@@ -1,5 +1,5 @@
 """
-1_method/bd2018_kernel_shape.py — B&D2018 工程版卷积核（5 个 ρ 值）。
+1_analysis/bd2018_kernel_shape.py — B&D2018 工程版卷积核（5 个 ρ 值）。
 核函数来自 methods.bd2018（单一真相源）。
 """
 import sys

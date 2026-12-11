@@ -1,5 +1,5 @@
 """
-1_method/prop_clay_moyu2017.py — 黏土窗口：Mo & Yu (2017) 球形孔扩张验证。
+1_analysis/prop_clay_moyu2017.py — 黏土窗口：Mo & Yu (2017) 球形孔扩张验证。
 
 分支 feat/cavity-expansion-window（2026-11-09）
 ------------------------------------------------
@@ -68,7 +68,7 @@ G₀ 的 CASM 弹性关系（2026-11-10 起，不再用 G₀ = kg·s_u）：
 
 运行
 ----
-    python 1_method/prop_clay_moyu2017.py
+    python 1_analysis/prop_clay_moyu2017.py
 """
 from __future__ import annotations
 
