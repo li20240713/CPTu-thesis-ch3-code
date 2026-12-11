@@ -155,10 +155,9 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `00_convolution_method` | 卷积方法与反滤波的中间底稿（探索、调试用，不计入正式编号） | 无编号：B&D 核曲线、qc 反演 |
 | `01_literature_classification` | 用于土分类/机理说明的文献方法复现 | Fig01 ~ Fig04 |
 | `02_proposed_kernel` | 本文 Boussinesq 核形状（a = D/2 恒定）+ 窗口变化律 + 参数响应 + Mindlin 论证图 | 7 张：Fig_prop_kernel_shape、Fig_prop_kernel_window、Fig_prop_window_law_sand、Fig_prop_window_law_clay、Fig_prop_window_param_sand、Fig_prop_window_param_clay、Fig_prop_kernel_mindlin（原 Fig_prop_window_schematic 2026-11-20 撤除，由 Mindlin 论证图顶替图 3-3） |
-| `04_calibration_validation` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
 | `05_engineering_application` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
 
-当前 `5_Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
+当前 `5_Output/` 下共 **21 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、工程应用 9 张。原 `04_calibration_validation` 锥尺度验证 3 张为旧 η/χ 体系历史存档（脚本已随 `a69a94e` 删除），2026-12-11 经确认删除。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
 - `doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
 - `doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
