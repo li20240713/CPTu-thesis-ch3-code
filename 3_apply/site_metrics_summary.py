@@ -3,12 +3,12 @@
 
 数据来源
 --------
-    6_result/all_sites_points.csv   7 个主场地逐点逐方法预测（540 点）
+    6_result/all_sites/all_sites_points.csv   7 个主场地逐点逐方法预测（540 点）
                                                       （生成器：3_apply/all_sites_export.py，
                                                       2026-11-18 由原 all_sites_cpt_pile.py
                                                       拆分——该脚本只留 CSV 导出，老图已废）
-    6_result/Niazi2014_metrics.csv  Niazi2014 黏土组逐桩逐方法（B1 口径，16 桩）
-    6_result/ICL2015_metrics.csv    ICL 砂土数据库逐桩逐方法（n=32）
+    6_result/Niazi2014/Niazi2014_metrics.csv  Niazi2014 黏土组逐桩逐方法（B1 口径，16 桩）
+    6_result/ICL2015/ICL2015_metrics.csv    ICL 砂土数据库逐桩逐方法（n=32）
 
 统计口径（2026-11-16 用户定）
 ----------------------------
@@ -138,7 +138,7 @@ def load_all_metrics():
     out = {s: {} for s in ALL_SITES}
 
     # ---- 7 个主场地：逐点 CSV ----
-    pts = pd.read_csv(paths.result("all_sites_points.csv"))
+    pts = pd.read_csv(paths.result("all_sites", "all_sites_points.csv"))
     for site, g in pts.groupby("site"):
         if site not in out:
             continue
@@ -152,7 +152,7 @@ def load_all_metrics():
     # ---- Niazi2014 / ICL2015：逐桩 CSV（长表：桩 × method × predicted） ----
     for site, csv in (("Niazi2014", "Niazi2014_metrics.csv"),
                       ("ICL2015", "ICL2015_metrics.csv")):
-        df = pd.read_csv(paths.result(csv))
+        df = pd.read_csv(paths.result(site, csv))
         key = "sheet" if "sheet" in df.columns else "site"
         piv = df.pivot_table(index=[key, "pile"], columns="method",
                              values="predicted")
@@ -172,11 +172,11 @@ def load_group_points(sites):
 
     返回 DataFrame[site, measured, proposed, koppejan, ...]（六方法均有限）。
     """
-    pts = pd.read_csv(paths.result("all_sites_points.csv"))
+    pts = pd.read_csv(paths.result("all_sites", "all_sites_points.csv"))
     frames = []
     for site in sites:
         if site in ("Niazi2014", "ICL2015"):
-            df = pd.read_csv(paths.result(f"{site}_metrics.csv"))
+            df = pd.read_csv(paths.result(site, f"{site}_metrics.csv"))
             key = "sheet" if "sheet" in df.columns else "site"
             piv = df.pivot_table(index=[key, "pile"], columns="method",
                                  values="predicted")
@@ -391,7 +391,7 @@ def main():
     all_m = load_all_metrics()
     # 摘要打印
     print(f"{'场地':<12s}{'n':>4s}  本文 bias      MAPE      R²")
-    pts = pd.read_csv(paths.result("all_sites_points.csv"))
+    pts = pd.read_csv(paths.result("all_sites", "all_sites_points.csv"))
     for site in ALL_SITES:
         if site in pts["site"].unique():
             g = pts[pts["site"] == site]
@@ -402,7 +402,7 @@ def main():
         else:
             csv = ("Niazi2014_metrics.csv" if site == "Niazi2014"
                    else "ICL2015_metrics.csv")
-            df = pd.read_csv(paths.result(csv))
+            df = pd.read_csv(paths.result(site, csv))
             key = "sheet" if "sheet" in df.columns else "site"
             piv = df.pivot_table(index=[key, "pile"], columns="method",
                                  values="predicted")

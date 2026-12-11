@@ -39,7 +39,7 @@
 输出
 ----
     图    5_Output/05_engineering_application/Fig_clay_niazi2014_cpt_pile_error.svg
-    数据  6_result/Niazi2014_metrics.csv
+    数据  6_result/Niazi2014/Niazi2014_metrics.csv
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ sys.path.insert(0, os.path.join(paths.DATA_DIR, "Niazi_dataset"))
 from niazi_qb98_data import candidates_by_soil
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_clay_niazi2014_cpt_pile_error.svg")
-OUT_CSV = paths.result("Niazi2014_metrics.csv")
+OUT_CSV = paths.result("Niazi2014", "Niazi2014_metrics.csv")
 
 # 五文献方法 α（本文 α 由 W.proposed_at 按黏土自动取 α_LCPC(D)）
 ALPHA_KOPPEJAN = 0.70

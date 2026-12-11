@@ -32,7 +32,7 @@
 
 ## 4 使用口径
 
-- 单场地六方法：`3_apply/sand_tl2025_cpt_pile.py` → 图 3-14（2×2 双桩径曲线对比 + 1:1 对数），指标 `6_result/TL2025_metrics.csv`。
+- 单场地六方法：`3_apply/sand_tl2025_cpt_pile.py` → 图 3-14（2×2 双桩径曲线对比 + 1:1 对数），指标 `6_result/TL2025/TL2025_metrics.csv`。
 - 消融案例：`4_ablation/prop_ablation_tl2025.py` → 图 3-7（仅 **65 mm 的 W 组**权重消融）；**α = 0.60 为试验口径**，正式口径 0.70，指标 `ablation_tl2025_metrics.csv`。
 - 全场地导出：`3_apply/all_sites_export.py` 记 `SITE_SOIL["T&L2025"] = "sand"`，CSV `soil` 列为 `sand`；但**不进砂土组均值**（`site_metrics_summary.py` 的 `GROUPS` 只含 Bittar2022 / Duffy2024 / ICL2015），也不计入 7 场地 470 点汇总。
 - 尺度提示：D = 65 / 100 mm 远小于工程桩，窗口按 D 缩放后仅 ±0.1–0.2 m 量级。本场地主要用于层状土下的管线演示与方法自洽性检查，不能代替足尺砂土场地验证。

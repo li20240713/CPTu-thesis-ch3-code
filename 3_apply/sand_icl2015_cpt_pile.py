@@ -36,7 +36,7 @@
 输出
 ----
     图    5_Output/05_engineering_application/Fig_sand_icl2015_cpt_pile_error.svg
-    数据  6_result/ICL2015_metrics.csv
+    数据  6_result/ICL2015/ICL2015_metrics.csv
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ paths.add_data_path()
 from icl2015_data import closed_pile_candidates, load_tables, site_cpt
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_sand_icl2015_cpt_pile_error.svg")
-OUT_CSV = paths.result("ICL2015_metrics.csv")
+OUT_CSV = paths.result("ICL2015", "ICL2015_metrics.csv")
 
 # 五文献方法 α（本文 α 由 W.proposed_at 按砂土自动取 0.70）
 ALPHA_KOPPEJAN = 0.70

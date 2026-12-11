@@ -30,7 +30,7 @@
 输出
 ----
     图   5_Output/05_engineering_application/Fig_clay_lehane1994_cpt_pile.svg
-    数据 6_result/Lehane_metrics.csv
+    数据 6_result/Lehane1994/Lehane_metrics.csv
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ from methods import koppejan as K, lcpc as L, de_border as B, de_beer as DB
 from methods.m00_format.utils import predict_qp as scan_cone
 
 OUT_FIG = paths.output("05_engineering_application", "Fig_clay_lehane1994_cpt_pile.svg")
-OUT_CSV = paths.result("Lehane_metrics.csv")
+OUT_CSV = paths.result("Lehane1994", "Lehane_metrics.csv")
 
 ALPHA_KOPPEJAN = 0.70
 ALPHA_DEBORDER = 0.74

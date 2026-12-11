@@ -63,7 +63,7 @@ G₀ 的 CASM 弹性关系（2026-11-10 起，不再用 G₀ = kg·s_u）：
 
 产物
 ----
-    6_result/moyu2017_clay_metrics.csv
+    6_result/MoYu2017/moyu2017_clay_metrics.csv
     （site × scan(R0/kappa) × (r0, kappa) 的 n / bias / MAPE / H_D / c_over_a / G0 / p0）
 
 运行
@@ -87,8 +87,8 @@ from methods.m02_proposed.prop_window import g0_from_casm, moyu_window  # 窗口
 
 AP = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                   "3_apply")
-OUT_CSV = paths.result("moyu2017_clay_metrics.csv")
-BASELINE = paths.result("all_sites_metrics_master.csv")  # master 口径对照
+OUT_CSV = paths.result("MoYu2017", "moyu2017_clay_metrics.csv")
+BASELINE = paths.result("all_sites", "all_sites_metrics_master.csv")  # master 口径对照
 
 # 本文 α 由 methods/prop_kernel.alpha_for 按土性+桩径给出（黏土 α_LCPC(D)），
 # 在 evaluate() 内逐场地求值；不再用全局常数 0.70。
