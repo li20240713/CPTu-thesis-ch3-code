@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-0Data/Niazi_dataset/niazi_qb98_data.py — Niazi Qb98 数据库加载层。
+0_Data/Niazi_dataset/niazi_qb98_data.py — Niazi Qb98 数据库加载层。
 
 数据
 ----
-    0Data/Niazi_dataset/（用户 2026-11-16 提供）：
+    0_Data/Niazi_dataset/（用户 2026-11-16 提供）：
       piles_Qb98.csv                     98 根受压桩主表（桩↔CPT↔土层三级关联）
       cpt_profiles/niazi_pdf/site*.csv   54 个场地 PDF 数字化剖面（depth_m, qt_MPa, fs, u2, vs）
       cpt_profiles/excel/NO_*_cpt.csv    3 个 SELF 场地 Excel 原始 CPT（depth_m, qc_MPa, fs, u2）

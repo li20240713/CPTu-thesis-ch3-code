@@ -32,7 +32,7 @@
 
 输出
 ----
-    5Output/02_本文卷积核/Fig_prop_window_param_sand.svg（1×3，13×4.6）
+    5_Output/02_本文卷积核/Fig_prop_window_param_sand.svg（1×3，13×4.6）
     （2026-11-19 起归入 3.2 卷积方法图组，不再出现于 3.3 消融节）
 """
 from __future__ import annotations

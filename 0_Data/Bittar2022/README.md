@@ -5,7 +5,7 @@
 | 项 | 内容 |
 |---|---|
 | 文献 | Bittar E, Lehane BM 等 (2022), *Application of a new qc averaging approach for end bearing of driven piles in sand* |
-| 原始材料 | `0Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Bittar2022/`（他人 JGGE 投稿配套数据，含论文 PDF、`Bittar2022_Fig3.mat`、原始 MATLAB 脚本 `CPT_PILE_Bittar2022_v4.m`） |
+| 原始材料 | `0_Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Bittar2022/`（他人 JGGE 投稿配套数据，含论文 PDF、`Bittar2022_Fig3.mat`、原始 MATLAB 脚本 `CPT_PILE_Bittar2022_v4.m`） |
 | 本目录文件 | `Bittar2022_Fig3.mat` — 该文 Fig. 3 的数字化的 qc 剖面与模型桩桩端阻力实测（原样拷贝，未改动） |
 | 用途 | 本文方法的**砂土小尺度（65 mm 模型桩）检验**，检验核的尺度律在缩尺条件下是否仍成立 |
 

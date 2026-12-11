@@ -3,7 +3,7 @@
 
 数据
 ----
-    0Data/Lehane_1994/Lehane1994.xlsx
+    0_Data/Lehane_1994/Lehane1994.xlsx
     qc 剖面（depth3/qc 列，⚠ 原始采样间距 ≈ 0.18 m，大于核窗口，
     对比前线性插值到 0.005 m）；实测桩端阻力 qb 取 (qb1+qb2)/2（kPa → MPa）：
     qb2 先线性插值到 qb1 的深度网格（两端差 <0.01 m，按最近值延拓），
@@ -29,8 +29,8 @@
 
 输出
 ----
-    图   5Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
-    数据 0Data/generated/validation/Lehane_metrics.csv
+    图   5_Output/05_工程应用/Fig_clay_lehane1994_cpt_pile.svg
+    数据 0_Data/generated/validation/Lehane_metrics.csv
 """
 from __future__ import annotations
 

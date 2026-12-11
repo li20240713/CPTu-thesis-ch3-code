@@ -5,7 +5,7 @@
 | 项 | 内容 |
 |---|---|
 | 文献 | Lehane BM 等 (2003), *Jacked end-bearing piles in the soft alluvial sediments of Perth*（PDF 全文见源目录） |
-| 原始材料 | `0Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Lehane2003/`（他人 JGGE 投稿配套数据，含论文 PDF、`Lehane2003_Fig.mat`、原始 MATLAB 脚本 `CPT_PILE_Lehane2003_v1.m`、Fig. 1–2 截图） |
+| 原始材料 | `0_Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Lehane2003/`（他人 JGGE 投稿配套数据，含论文 PDF、`Lehane2003_Fig.mat`、原始 MATLAB 脚本 `CPT_PILE_Lehane2003_v1.m`、Fig. 1–2 截图） |
 | 本目录文件 | `Lehane2003_Fig.mat` — 该文数字化的 qc 剖面与桩端阻力实测（原样拷贝，未改动） |
 | 用途 | 本文方法的**厚层软黏土、大深度（35 m）外推检验**（Prandtl 塑性机构按砂土建立，软土属外推） |
 

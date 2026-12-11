@@ -1,6 +1,6 @@
 """
 uwa05.py — UWA-05 砂土桩-土临界摩擦角 δ_f′ 与 d50 关系。
-输入 UWA-05.xlsx 与本脚本同目录；输出到 5Output/01_文献分类/uwa05/。
+输入 UWA-05.xlsx 与本脚本同目录；输出到 5_Output/01_文献分类/uwa05/。
 """
 import sys
 import os

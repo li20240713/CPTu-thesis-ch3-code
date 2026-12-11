@@ -26,7 +26,7 @@
 
 数据与口径
 ----------
-    0Data/T&L2025/qc_raw.xlsx + qp_65mm_raw.xlsx + qp_100mm_raw.xlsx
+    0_Data/T&L2025/qc_raw.xlsx + qp_65mm_raw.xlsx + qp_100mm_raw.xlsx
     （加载层复用 3_apply/sand_tl2025_cpt_pile.load_tl2025）；
     应用窗 Z_RANGE = (3.0, 4.9) m、STEP = 0.05（沿用场地脚本口径）；
     α = 0.60（2026-11-19 用户试验口径，ALPHA_TRIAL；正式口径为 alpha_for
@@ -34,8 +34,8 @@
 
 输出
 ----
-    5Output/06_参数分析/Fig_prop_ablation_tl2025.svg          图 3-7
-    0Data/generated/validation/ablation_tl2025_metrics.csv    变体 × 桩径指标
+    5_Output/06_参数分析/Fig_prop_ablation_tl2025.svg          图 3-7
+    0_Data/generated/validation/ablation_tl2025_metrics.csv    变体 × 桩径指标
 """
 from __future__ import annotations
 

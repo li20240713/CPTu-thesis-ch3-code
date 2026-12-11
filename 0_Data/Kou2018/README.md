@@ -5,7 +5,7 @@
 | 项 | 内容 |
 |---|---|
 | 文献 | Kou HL 等 (2018), *Field Performance of Open-Ended Prestressed High-Strength Concrete Pipe Piles Jacked into Clay* |
-| 原始材料 | `0Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Kou2018/`（他人 JGGE 投稿配套数据，含论文 PDF、`Kou2018_Fig10.mat`、原始 MATLAB 脚本 `CPT_PILE_Kou2018_v1.m`） |
+| 原始材料 | `0_Data/otherdata/2026_CEM_CPT_Pile/CPT_PILE_Kou2018/`（他人 JGGE 投稿配套数据，含论文 PDF、`Kou2018_Fig10.mat`、原始 MATLAB 脚本 `CPT_PILE_Kou2018_v1.m`） |
 | 本目录文件 | `Kou2018_Fig10.mat` — 该文 Fig. 10 的数字化的 qc 剖面与桩端阻力实测（原样拷贝，未改动） |
 | 用途 | 本文方法的**黏土场地外推检验**（Prandtl 塑性机构按砂土建立，黏土属外推） |
 

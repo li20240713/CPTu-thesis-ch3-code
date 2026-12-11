@@ -1,6 +1,6 @@
 # Lee 1990 / Chung 2006 / Kim 2016 — 离心机 CPT/贯入实测剖面
 
-来源：`0Data/otherdata/2026_CEM_CPT_Pile/`（CEM-CPT-Pile 投稿配套数字化数据），
+来源：`0_Data/otherdata/2026_CEM_CPT_Pile/`（CEM-CPT-Pile 投稿配套数字化数据），
 由 `.mat` 导出为本目录 CSV（2026-10-25）。**全部为从论文图件数字化的实测数据，未经
 原始资料核对，使用前须回原文核对并确认引用许可。**
 
@@ -15,7 +15,7 @@
 - Kim 2016 的 `.mat` 中 qc 为 100 点行向量、不带深度，深度坐标取自配套计算文件
   `T2_3_S1.mat` 的 `zz_B`（0–30，同为 100 点）。**该对应关系经用户确认无需回原文
   核对（2026-11-19），按现状使用**。
-- 完整引文（2026-11-19 核自原文 PDF，存 `0Data/otherdata/2026_CEM_CPT_Pile/Validation_Kim2016/`）：
+- 完整引文（2026-11-19 核自原文 PDF，存 `0_Data/otherdata/2026_CEM_CPT_Pile/Validation_Kim2016/`）：
   Kim, J. H., Choo, Y. W., Kim, D. J., & Kim, D. S. (2016). Miniature cone tip resistance
   on sand in a centrifuge. *Journal of Geotechnical and Geoenvironmental Engineering*,
   142 卷. DOI: 10.1061/(ASCE)GT.1943-5606.0001425。

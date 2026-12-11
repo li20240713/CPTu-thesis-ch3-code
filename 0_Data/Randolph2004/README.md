@@ -1,6 +1,6 @@
 # Randolph & Hope (2004) — 正常固结高岭土离心机 CPTu 实测剖面
 
-来源：`0Data/otherdata/2026_CEM_CPT_Pile/Validation_Randolph2004/`
+来源：`0_Data/otherdata/2026_CEM_CPT_Pile/Validation_Randolph2004/`
 （Randolph & Hope, 2004，"Effect of cone velocity on cone resistance and
 excess pore pressures"，Osaka 会议论文；数字化自论文 Fig.3，由 CEM-CPT-Pile
 投稿配套 `.mat` 导出，2026-10-25；材料与尺寸口径 2026-10-26 按原文 PDF 核正）。

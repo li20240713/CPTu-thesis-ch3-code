@@ -1,7 +1,7 @@
 """
 begemann.py — Begemann (1969) 法复现。
 左图：fs-qc 图解法；右图：折减系数图。
-输入数据 Begemann.xlsx 与本脚本同目录；输出到 5Output/01_文献分类/begemann/。
+输入数据 Begemann.xlsx 与本脚本同目录；输出到 5_Output/01_文献分类/begemann/。
 """
 import sys
 import os

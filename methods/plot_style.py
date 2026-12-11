@@ -10,7 +10,7 @@ methods/plot_style.py — 统一绘图格式库
     fig, ax = new_figure()             # 创建统一画布
     ... 绘图 ...
     label_panel(ax, "(a)")             # 子图标注
-    save(fig, "5Output/.../fig.svg")   # 300 DPI + tight 导出
+    save(fig, "5_Output/.../fig.svg")   # 300 DPI + tight 导出
 
 规范来源（用户绘图约定）：
 - 字体：英文/数字 Times New Roman，中文 SimSun

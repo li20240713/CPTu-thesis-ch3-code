@@ -13,7 +13,7 @@
 
 数据与记录选取
 --------------
-    0Data/2020_zhang/data.xlsx（同源于 CPT_PILE_Zhang2020/Zhang2020_Fig.mat）
+    0_Data/2020_zhang/data.xlsx（同源于 CPT_PILE_Zhang2020/Zhang2020_Fig.mat）
       qc 224 点，z 0.05–12.98 m（锥 B = 35.6 mm），MPa
     表内三组贯入记录 P1(86)/P2(141)/P3(172)，**验证只取 P3**：
       · P2 的贯入阻力整体约为 P1/P3 的 1.9 倍（P3/P2 中位比值 0.53），
@@ -46,7 +46,7 @@
 
 数据
 ----
-    0Data/generated/validation/Zhang2020_clay_metrics.csv   P3 指标（单行）
+    0_Data/generated/validation/Zhang2020_clay_metrics.csv   P3 指标（单行）
 """
 from __future__ import annotations
 

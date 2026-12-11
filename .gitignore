@@ -10,21 +10,21 @@ __pycache__/
 .ipynb_checkpoints/
 
 # ===== 生成的输出图（可由代码重新生成，无需版本控制） =====
-5Output/
+5_Output/
 
 # ===== 项目记忆（本地工作记忆，不纳入版本管理） =====
 .workbuddy/
 
 # ===== 可选：若不希望将原始 Excel 数据纳入 git，取消下行注释 =====
-# 0Data/
+# 0_Data/
 
 # ===== 大体量第三方数据集（519 MB，4TU 公开，需另行下载）=====
-0Data/amaliahaven/
+0_Data/amaliahaven/
 
 # ===== 第三方未刊稿件配套材料（474 MB；含 MATLAB 代码与数字化数据，引用许可未明）====
-# 说明：0Data/Lee1990_Chung2006_Kim2016 与 0Data/Randolph2004 的 CSV 已由该目录导出，
+# 说明：0_Data/Lee1990_Chung2006_Kim2016 与 0_Data/Randolph2004 的 CSV 已由该目录导出，
 #      入库的是导出结果；原始包不进版本库。
-0Data/otherdata/
+0_Data/otherdata/
 
 # ===== 大体量文献 PDF（不进版本库，避免仓库膨胀）=====
 6_doc/ref_master_thesis_hammer2022.pdf

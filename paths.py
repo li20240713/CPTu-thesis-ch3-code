@@ -8,17 +8,17 @@ import sys
 
 # Code/ 目录（本文件位于 Code/paths.py）
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "0Data")
-# 脚本**生成**的数据（几何参数表、评价指标等）统一放 0Data/generated/<主题>/，
+DATA_DIR = os.path.join(BASE_DIR, "0_Data")
+# 脚本**生成**的数据（几何参数表、评价指标等）统一放 0_Data/generated/<主题>/，
 # 与"来源数据"（文献/场地原始数据）分开：前者可重跑复现，后者不可。
 GENERATED_DIR = os.path.join(DATA_DIR, "generated")
-OUTPUT_DIR = os.path.join(BASE_DIR, "5Output")
+OUTPUT_DIR = os.path.join(BASE_DIR, "5_Output")
 
 
 def add_data_path() -> str:
-    """把 0Data/ 插入 sys.path，使其下的数据加载模块可直接 import。
+    """把 0_Data/ 插入 sys.path，使其下的数据加载模块可直接 import。
 
-    数据自带的加载层（如 amaliahaven_data.py）放在 0Data/ 下随数据走，
+    数据自带的加载层（如 amaliahaven_data.py）放在 0_Data/ 下随数据走，
     不在 Code/ 根，故引用前需先调用本函数：
 
         import paths
@@ -31,21 +31,21 @@ def add_data_path() -> str:
 
 
 def data(*parts) -> str:
-    """拼接 0Data 下的路径。"""
+    """拼接 0_Data 下的路径。"""
     return os.path.join(DATA_DIR, *parts)
 
 
 def output(*parts) -> str:
-    """拼接 5Output 下的路径（自动建目录）。"""
+    """拼接 5_Output 下的路径（自动建目录）。"""
     p = os.path.join(OUTPUT_DIR, *parts)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     return p
 
 
 def generated(*parts) -> str:
-    """拼接 0Data/generated 下的路径（自动建目录）。
+    """拼接 0_Data/generated 下的路径（自动建目录）。
 
-    用于脚本运行过程中产出的**数据文件**（CSV/表格），与图件（放 5Output/）分开。
+    用于脚本运行过程中产出的**数据文件**（CSV/表格），与图件（放 5_Output/）分开。
     既有子目录：
         method_geometry/  核与破坏机构几何参数表（χ–φ、核权重采样等）
         validation/       标定与验证的评价指标（RMSE / bias / R² / MAPE）

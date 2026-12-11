@@ -1,6 +1,6 @@
 """
 unicone.py — Unicone Method (Eslami & Fellenius, 1997) 土分类图复现。
-输出到 5Output/01_文献分类/unicone/。
+输出到 5_Output/01_文献分类/unicone/。
 """
 import sys
 import os

@@ -3,14 +3,14 @@
 
 数据来源
 --------
-    ICL 砂土桩数据库 `0Data/ICL_sand_2015/`（用户提供，2026-11-12）：
+    ICL 砂土桩数据库 `0_Data/ICL_sand_2015/`（用户提供，2026-11-12）：
     57 个场地、105 根打入桩（Wuhu / Rio de Janeiro / Blessington / Horstwalde /
     Drammen / Dunkirk / Tokyo Bay 等砂土为主场地），每场地 1–2 个 CPT 孔。
-    加载与桩筛选见 `0Data/icl2015_data.py`（数据加载模块随数据目录走）。
+    加载与桩筛选见 `0_Data/icl2015_data.py`（数据加载模块随数据目录走）。
 
 口径
 ----
-    桩筛选（详见 `0Data/icl2015_data.py` 模块 docstring）：
+    桩筛选（详见 `0_Data/icl2015_data.py` 模块 docstring）：
       ① 闭口 / 实心桩（方桩 / 圆闭口钢管 / 闭口混凝土 / 八角桩），
         开口桩因端阻面积含 plugging 歧义全部排除；
       ② qb > 0 且桩长完整（排除抗拔桩 QB_DERIVED 与负值）、QB_PARTIAL 排除；
@@ -35,8 +35,8 @@
 
 输出
 ----
-    图    5Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
-    数据  0Data/generated/validation/ICL2015_metrics.csv
+    图    5_Output/05_工程应用/Fig_sand_icl2015_cpt_pile_error.svg
+    数据  0_Data/generated/validation/ICL2015_metrics.csv
 """
 from __future__ import annotations
 

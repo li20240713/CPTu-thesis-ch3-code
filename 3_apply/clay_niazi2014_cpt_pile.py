@@ -3,9 +3,9 @@
 
 数据来源
 --------
-    Niazi Qb98 数据库 `0Data/Niazi_dataset/`（用户 2026-11-16 提供）：
+    Niazi Qb98 数据库 `0_Data/Niazi_dataset/`（用户 2026-11-16 提供）：
     Niazi 博士论文附录 E（95 桩 / 54 场地，PDF 数字化 CPT）+ SELF 工作簿（3 桩）。
-    加载与桩筛选见 `0Data/Niazi_dataset/niazi_qb98_data.py`（加载层随数据目录走）。
+    加载与桩筛选见 `0_Data/Niazi_dataset/niazi_qb98_data.py`（加载层随数据目录走）。
 
 口径
 ----
@@ -38,8 +38,8 @@
 
 输出
 ----
-    图    5Output/05_工程应用/Fig_clay_niazi2014_cpt_pile_error.svg
-    数据  0Data/generated/validation/Niazi2014_metrics.csv
+    图    5_Output/05_工程应用/Fig_clay_niazi2014_cpt_pile_error.svg
+    数据  0_Data/generated/validation/Niazi2014_metrics.csv
 """
 from __future__ import annotations
 

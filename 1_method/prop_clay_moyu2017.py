@@ -63,7 +63,7 @@ G₀ 的 CASM 弹性关系（2026-11-10 起，不再用 G₀ = kg·s_u）：
 
 产物
 ----
-    0Data/generated/validation/moyu2017_clay_metrics.csv
+    0_Data/generated/validation/moyu2017_clay_metrics.csv
     （site × scan(R0/kappa) × (r0, kappa) 的 n / bias / MAPE / H_D / c_over_a / G0 / p0）
 
 运行

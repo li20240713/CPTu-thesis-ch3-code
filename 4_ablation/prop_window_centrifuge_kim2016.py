@@ -38,7 +38,7 @@
 
 输出
 ----
-    5Output/06_参数分析/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
+    5_Output/06_参数分析/Fig_prop_window_centrifuge_kim2016.svg（1×2，10.4×5.0）
 """
 from __future__ import annotations
 

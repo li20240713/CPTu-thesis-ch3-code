@@ -3,7 +3,7 @@
 
 数据
 ----
-    0Data/Kou2018/Kou2018_Fig10.mat     （来源与变量说明见同目录 README.md）
+    0_Data/Kou2018/Kou2018_Fig10.mat     （来源与变量说明见同目录 README.md）
     qc  127 点，z 1.70–15.01 m，锥 B = 35.6 mm
     qp  两根试桩各 5 点，桩端深度 2.99 / 5.50 / 8.00 / 11.02 / 13.01 m
         桩：静压开口 PHC 管桩，外径 0.40 m（内径 0.25 m），qp 按外径全截面折算
@@ -32,17 +32,17 @@
 
 输出（2026-11-16 拆分，旧合并图 Fig_clay_kou2018_cpt_pile.svg 归档）
 ----
-    图 1  5Output/05_工程应用/Fig_clay_kou2018_cpt_pile_profiles.svg
+    图 1  5_Output/05_工程应用/Fig_clay_kou2018_cpt_pile_profiles.svg
           （12×6 双子图，深度轴 0–15 m、间隔 3 m，默认布局）
           (a) 实测 qc–深度剖面 + 桩端深度参考线（点线 lw 1.5）；qc 曲线 #303F9F、
               线宽 1.5，x 轴 0–5 MPa、间隔 1（2026-11-15 用户指定）
           (b) 本文方法 qp 预测曲线 + 两试桩实测点；x 轴 0–3 MPa、间隔 1
-    图 2  5Output/05_工程应用/Fig_clay_kou2018_cpt_pile_bars.svg
+    图 2  5_Output/05_工程应用/Fig_clay_kou2018_cpt_pile_bars.svg
           (a) 全场均值柱状：六方法在共同有效样本（10 点）上的平均预测 qp
               + 实测均值虚线；y 轴 0–1 MPa、间隔 0.2
           (b) 六方法 RMSE 柱状（不标 n）；y 轴 0–0.5 MPa、间隔 0.1
           柱边线宽 1.5（2026-11-17 用户指定）
-    数据  0Data/generated/validation/clay_kou2018_metrics.csv
+    数据  0_Data/generated/validation/clay_kou2018_metrics.csv
 """
 from __future__ import annotations
 

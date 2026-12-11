@@ -6,10 +6,10 @@
 
 数据
 ----
-    0Data/T&L2025/qc_raw.xlsx        qc 剖面（136 点，z 3.006–5.462 m）
-    0Data/T&L2025/qp_65mm_raw.xlsx   65 mm 模型桩实测 qp（92 点）
-    0Data/T&L2025/qp_100mm_raw.xlsx  100 mm 模型桩实测 qp（66 点）
-    文献与产地见 6_doc/data_info.md §2，列定义与口径见 0Data/T&L2025/README.md
+    0_Data/T&L2025/qc_raw.xlsx        qc 剖面（136 点，z 3.006–5.462 m）
+    0_Data/T&L2025/qp_65mm_raw.xlsx   65 mm 模型桩实测 qp（92 点）
+    0_Data/T&L2025/qp_100mm_raw.xlsx  100 mm 模型桩实测 qp（66 点）
+    文献与产地见 6_doc/data_info.md §2，列定义与口径见 0_Data/T&L2025/README.md
 
 六方法正式口径（α 按各方法原配文献）
 ------------------------------------
@@ -29,8 +29,8 @@
 
 输出
 ----
-    图   5Output/05_工程应用/Fig_sand_tl2025_cpt_pile.svg
-    数据 0Data/generated/validation/TL2025_metrics.csv
+    图   5_Output/05_工程应用/Fig_sand_tl2025_cpt_pile.svg
+    数据 0_Data/generated/validation/TL2025_metrics.csv
 """
 from __future__ import annotations
 

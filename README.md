@@ -22,7 +22,7 @@ Python **3.9 及以上**（本仓库在 Python 3.9.12 + Anaconda 下实测通过
 | 包 | 实测版本 | 在本项目中的作用 |
 |---|---|---|
 | `numpy` | 1.26.4 | 数组运算、`trapz` 梯形积分（已兼容 numpy ≥ 2.0 的 `trapezoid` 改名） |
-| `pandas` | 1.4.2 | 读取 `0Data/*.xlsx`、线性插值补缺与前后填充 |
+| `pandas` | 1.4.2 | 读取 `0_Data/*.xlsx`、线性插值补缺与前后填充 |
 | `matplotlib` | 3.9.4 | 全部图件绘制，统一输出 SVG（300 dpi） |
 | `scipy` | 1.11.3 | `savgol_filter` Savitzky-Golay 平滑，抑制 `qc` 毛刺 |
 | `openpyxl` | 3.0.9 | `pandas.read_excel` 解析 `.xlsx` 的底层引擎，**必需**（未直接 import） |
@@ -43,16 +43,16 @@ pip install numpy==1.26.4 pandas==1.4.2 matplotlib==3.9.4 scipy==1.11.3 openpyxl
 
 ```
 Code/
-├─ 0Data/                    原始数据（qc 剖面、qp 实测、文献验证数据）
+├─ 0_Data/                    原始数据（qc 剖面、qp 实测、文献验证数据）
 │   └─ generated/            脚本生成的数据文件（几何参数表、验证指标 CSV，见其 README）
 ├─ 1_method/                 本文核/窗口图件脚本 + 文献核对照脚本
-├─ 5Output/                  图件输出（按五阶段编号分目录，不入版本控制）
+├─ 5_Output/                  图件输出（按五阶段编号分目录，不入版本控制）
 ├─ 3_apply/                  阶段⑤：qp 预测与工程案例
 ├─ 2_literature/             阶段①：文献方法复现（Unicone / Begemann / UWA-05 / Hammer 2022）
 ├─ 4_ablation/               消融试验与离心机窗口实证（ablation_study / prop_window 系列）
 ├─ 6_doc/                    文档与文献（正文配套、data_info.md 场地清单、口径备忘、文献原文）
 ├─ methods/                  ★ 核心算法库，公式的唯一真相源
-├─ paths.py                  统一管理 0Data / 5Output 路径，脚本内不写死相对路径
+├─ paths.py                  统一管理 0_Data / 5_Output 路径，脚本内不写死相对路径
 └─ README.md
 ```
 
@@ -134,7 +134,7 @@ python 3_apply/clay_lehane2003_cpt_pile.py                    # 软土大深度�
 python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：分土性逐场地偏差柱状 + 本文 1:1（砂/黏）+ 分土性汇总（T&L2025 不参与）
 ```
 
-`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
+`1_method/bd2018_kernel_shape.py`、`tl2025_vs_bd2018_kernel.py` 为对照核曲线的**中间调试脚本**，`bd2018_fig5_reproduction.py` 为 B&D2018 原文 Fig.5 的复现脚本（合成剖面正演-反演闭环，无需实测数据），输出到 `5_Output/00_卷积方法/`，不产出正式编号图件。正/反滤波函数保留在 `methods/bd2018.py`、`methods/tl2025.py`；B&D2018 核参数以论文为准（`z50_ref=4.0`）。
 
 > 2026-10-22 清理：旧 λ 驱动核体系（ρ 敏感性、λ 敏感性/消融/标定、legacy 验证、旧口径工程应用）的 11 个脚本与全部图件已移出仓库，存档 `.workbuddy/trash_20261022_legacy/`（含原图逻辑文档），可随时取回。
 
@@ -148,7 +148,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 ## 5. 输出与图件编号
 
-图件统一输出到 `5Output/`，按研究叙事分阶段建目录（2026-10-22 清理后仅保留下列内容）：
+图件统一输出到 `5_Output/`，按研究叙事分阶段建目录（2026-10-22 清理后仅保留下列内容）：
 
 | 目录 | 内容 | 图件文件 |
 |---|---|---|
@@ -158,7 +158,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 | `04_标定与验证` | 锥/离心机尺度验证：核形状演示、线性保持性、自适应窗口 | Fig_clay_randolph2004_cpt、Fig_clay_randolph2004_cpt_linearity、Fig_sand_kim2016_cpt（⚠ 对应脚本已随 `a69a94e` 删除，三图为历史存档、无脚本可重跑） |
 | `05_工程应用` | 单场地 qp 预测对比（本文方法 vs 五文献方法，正式口径） | Fig_clay_zhang2020_cpt_pile、Fig_sand_tl2025_cpt_pile、Fig_clay_lehane1994_cpt_pile、Fig_clay_kou2018_cpt_pile、Fig_sand_bittar2022_cpt_pile、Fig_clay_lehane2003_cpt_pile；汇总：Fig_all_sites_method_metrics、Fig_soil_group_summary（原 Fig_sand_duffy2024_cpt_pile_profiles / error 两张 2026-11-20 撤除，结果并入汇总图） |
 
-当前 `5Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
+当前 `5_Output/` 下共 **24 张 SVG**：不计号底稿 3 张、文献复现 4 张（图 1–4）、本文核 5 张（大纲图 3-1~3-3）、锥尺度验证 3 张、工程应用 9 张。编号暂定、整章重排时统一。图件编号、场地信息与现行公式索引见：
 
 - `6_doc/ch3_outline.md`（大纲 v7：现行方法体系、图件总表、逐图编号与待补清单）
 - `6_doc/ch3_s2_derivation.md`（现行方法公式链、图 3-1~3-3 对照）
@@ -169,11 +169,11 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 > 旧 χ/η/Prandtl 体系的 `ch3_figure_logic.md` / `.html` 已于 2026-11-12 移出 `6_doc/`
 > （归档于 `.workbuddy/trash_20261112_figure_logic/`，git 历史亦可恢复），不再维护、不得誊写。
 > 2026-11-12 清理：旧图 `Fig_sand_zhang2020_cpt_pile_phi_inversion.svg`（Zhang2020 砂土口径 φ′ 反演，
-> 已随黏土口径改造作废）移出 `5Output/05_工程应用/`，归档 `.workbuddy/trash_20261112_zhang/`；
+> 已随黏土口径改造作废）移出 `5_Output/05_工程应用/`，归档 `.workbuddy/trash_20261112_zhang/`；
 > 现行 Zhang2020 图为 `Fig_clay_zhang2020_cpt_pile.svg`（图 3-7），图件总数由 25 改为 24。
 > 2026-11-12 命名：该极密实砂场地按文献 Duffy K.J. et al. (2024), JGGE 150(6): 04024043
 > 统一标识为 `Duffy2024`（脚本、两张图、指标 CSV 与全库场地标签同步）；
-> 地名「荷兰鹿特丹港 Amaliahaven」与数据目录 `0Data/amaliahaven/` 沿用原名。
+> 地名「荷兰鹿特丹港 Amaliahaven」与数据目录 `0_Data/amaliahaven/` 沿用原名。
 > 剖面图 3-8 改为沿整条 CPT 深度 0–45 m 扫描（MIN_COV 门槛不变，浅部/端部自然中断）。
 
 ---
@@ -182,13 +182,13 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 
 | 路径 | 内容 |
 |---|---|
-| `0Data/T&L2025/`（含 README） | T&L2025 = Tian & Lehane (2025), *CGJ* 62: 1–17，澳大利亚珀斯 Forrestdale **层状砂**；`qc_raw.xlsx`（136 点，z 3.006–5.462 m）+ 65 / 100 mm 双桩径实测 qp（92 / 66 点）。**演示场地，不进汇总统计**；列定义与口径见该目录 README |
-| `0Data/Lehane_1994/Lehane1994.xlsx` | Lehane & Jardine (1994) 苏格兰 Bothkennar **软海相黏土**场地 `qt`、`u2`、`su` 与实测 `qb`（D = 0.102 m 闭口模型桩） |
-| `0Data/2020_zhang/data.xlsx` | Zhang (2020) 东营粉土/粉质黏土场地算例：`qc` 剖面 + 逐桩贯入记录 P1/P2/P3（**验证只取 P3**；59 点合成 qp 列已停用） |
-| `0Data/amaliahaven/` | Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）：`pile-details.csv` + 桩位 GEF-CPT + FBG 荷载传递；三根 `driven_precast` 桩 P02/P09/P10（**误差图只取 P02/P09**）。4TU.ResearchData 数据集体量大，已在 `.gitignore` 排除，需另行下载 |
-| `0Data/Kou2018/Kou2018_Fig10.mat` | Kou (2018) 中国杭州海相黏土场地：`qc` 剖面（127 点）+ 两试桩实测 `qp` 各 5 点（开口 PHC 管桩，外径 D = 0.40 m） |
-| `0Data/Bittar2022/Bittar2022_Fig3.mat` | Bittar (2022) 澳大利亚珀斯 UWA Shenton Park 风积砂模型桩：`qc` 剖面（67 点）+ 实测 `qp` 连续记录 55 点（D = 65 mm） |
-| `0Data/Lehane2003/Lehane2003_Fig.mat` | Lehane (2003) Perth 冲积软土：`qc` 剖面（252 点）+ 实测 `qp` 连续记录 102 点（0.35 m 方桩，D = 0.395 m） |
+| `0_Data/T&L2025/`（含 README） | T&L2025 = Tian & Lehane (2025), *CGJ* 62: 1–17，澳大利亚珀斯 Forrestdale **层状砂**；`qc_raw.xlsx`（136 点，z 3.006–5.462 m）+ 65 / 100 mm 双桩径实测 qp（92 / 66 点）。**演示场地，不进汇总统计**；列定义与口径见该目录 README |
+| `0_Data/Lehane_1994/Lehane1994.xlsx` | Lehane & Jardine (1994) 苏格兰 Bothkennar **软海相黏土**场地 `qt`、`u2`、`su` 与实测 `qb`（D = 0.102 m 闭口模型桩） |
+| `0_Data/2020_zhang/data.xlsx` | Zhang (2020) 东营粉土/粉质黏土场地算例：`qc` 剖面 + 逐桩贯入记录 P1/P2/P3（**验证只取 P3**；59 点合成 qp 列已停用） |
+| `0_Data/amaliahaven/` | Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）：`pile-details.csv` + 桩位 GEF-CPT + FBG 荷载传递；三根 `driven_precast` 桩 P02/P09/P10（**误差图只取 P02/P09**）。4TU.ResearchData 数据集体量大，已在 `.gitignore` 排除，需另行下载 |
+| `0_Data/Kou2018/Kou2018_Fig10.mat` | Kou (2018) 中国杭州海相黏土场地：`qc` 剖面（127 点）+ 两试桩实测 `qp` 各 5 点（开口 PHC 管桩，外径 D = 0.40 m） |
+| `0_Data/Bittar2022/Bittar2022_Fig3.mat` | Bittar (2022) 澳大利亚珀斯 UWA Shenton Park 风积砂模型桩：`qc` 剖面（67 点）+ 实测 `qp` 连续记录 55 点（D = 65 mm） |
+| `0_Data/Lehane2003/Lehane2003_Fig.mat` | Lehane (2003) Perth 冲积软土：`qc` 剖面（252 点）+ 实测 `qp` 连续记录 102 点（0.35 m 方桩，D = 0.395 m） |
 | `2_literature/begemann/Begemann.xlsx` | Begemann (1969) `fs–qc` 图解数据 |
 | `2_literature/uwa05/UWA-05.xlsx` | UWA-05 砂土 `δf′–d50` 关系数据 |
 ---
@@ -198,7 +198,7 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
 1. **单一真相源**：任何核函数、公式只能定义在 `methods/` 内，分析脚本一律 `import`，禁止重复实现。现行方法改一处即可：`methods/prop_kernel.py`（权重 / 卷积 / α）或 `methods/prop_window.py`（窗口，唯一真相源）。
 2. **路径**：读写文件统一走 `paths.data(...)` / `paths.output(...)`，不写死相对路径。
 3. **备份**：迭代大改动前保留 `*_backup_YYYYMMDD.py` 副本；确认新版稳定后应删除备份，避免与正式脚本混淆。
-4. **输出不入库**：`5Output/`、`__pycache__/`、`.idea/` 已在 `.gitignore` 中排除，图件可由脚本随时重新生成。
+4. **输出不入库**：`5_Output/`、`__pycache__/`、`.idea/` 已在 `.gitignore` 中排除，图件可由脚本随时重新生成。
 5. **绘图风格**：字体、刻度、线宽、图例位置全部由 `methods/plot_style.py` 接管，脚本内不做个性化设置。
 6. **命名**：每个目录一套固定规则，新增文件照办——
    - `methods/`：本文方案组件统一 `prop_` 前缀（`prop_kernel` / `prop_window` / `prop_phi_cpt`；旧 `prop_prandtl` 随 χ/η 体系删除），文献方法用 `bd2018` / `tl2025` / `begemann`；不与 `3_apply` 的土性前缀混用。
@@ -206,4 +206,4 @@ python 3_apply/all_sites_cpt_pile.py                          # 汇总  3×3：�
    - `4_ablation/`：`prop_<主题>.py`（2026-11-19 定，消融与窗口实证脚本；原锥尺度验证已随 a69a94e 删除，参数响应两脚本移 `1_method/`）。
    - `1_method/`：`<方法归属>_<主题>.py`（`prop_` 本文、`bd2018_` / `tl2025_` 文献、跨方法对比用 `A_vs_B_`），不加 `plot_` / `reproduce_` 动词前缀（本目录全是绘图脚本，前缀无信息量）。
    - `6_doc/`：按**文件性质**分三类前缀——`ch<N>_` 与论文正文对应的配套文档（`ch3_outline`、`ch3_intro_avg_methods`、`ch3_s2_derivation`、`ch3_s2_parameter_analysis`）、`note_` 自撰口径备忘与索引、`ref_<作者年份>_<主题>` 外部文献原文；如同时产出 `.html`，须与 `.md` 同 stem（当前 `6_doc/` 仅保留 Markdown）。**例外**：`data_info.md` 为 2026-11-12 按用户指定命名的场地数据清单，不带前缀。
-   - **正式编号图件名 = `Fig_` + 脚本名**；`5Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。
+   - **正式编号图件名 = `Fig_` + 脚本名**；`5_Output/00_卷积方法/` 为不计号底稿，其图件名不受此约束。

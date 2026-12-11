@@ -11,7 +11,7 @@ main() 不再调用；仍需本脚本产出 Duffy2024_metrics.csv（all_sites_ex
     Duffy K.J., Gavin K.G., Korff M., de Lange D.A., Roubos A.A. (2024).
     Influence of the installation method on the axial capacity of piles in very dense sand.
     JGGE 150(6): 04024043；数据 4TU.ResearchData（CC BY 4.0）。
-    场地位于荷兰鹿特丹港 Amaliahaven；数据目录沿用 `0Data/amaliahaven/`（随数据走，不改名）。
+    场地位于荷兰鹿特丹港 Amaliahaven；数据目录沿用 `0_Data/amaliahaven/`（随数据走，不改名）。
     三根打入预制混凝土方桩（pile_type = driven_precast）P02/P09/P10 的桩位 CPT + 光纤（FBG）荷载传递实测。
     实测 qp = 最大加载级末段（最后 35% 时段）最深光纤测点轴力均值 / 桩端面积。
     每桩仅一个实测/预测点（桩端单点，无连续曲线）。
@@ -50,7 +50,7 @@ main() 不再调用；仍需本脚本产出 Duffy2024_metrics.csv（all_sites_ex
 
 输出
 ----
-    数据 0Data/generated/validation/Duffy2024_metrics.csv
+    数据 0_Data/generated/validation/Duffy2024_metrics.csv
     （原两张图 2026-11-20 撤除，绘图函数仅留作本地诊断，main() 不再调用）
 """
 from __future__ import annotations
@@ -75,7 +75,7 @@ from methods.utils import predict_qp as scan_cone
 paths.add_data_path()
 from amaliahaven_data import (find_cpt, gauge_levels, load_datums,
                               load_load_distrib, load_pile_details,
-                              load_topside)  # 数据加载层随 0Data/ 目录保留原名
+                              load_topside)  # 数据加载层随 0_Data/ 目录保留原名
 
 OUT_FIG1 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_profiles.svg")
 OUT_FIG2 = paths.output("05_工程应用", "Fig_sand_duffy2024_cpt_pile_error.svg")

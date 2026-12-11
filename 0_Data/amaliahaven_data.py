@@ -1,20 +1,20 @@
 """
-0Data/amaliahaven_data.py — Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）
+0_Data/amaliahaven_data.py — Duffy et al. (2024) 极密实砂场地（荷兰鹿特丹港 Amaliahaven）
 数据集（TU Delft / 4TU.ResearchData，CC BY 4.0）加载层。目录名沿用数据自带名称，不随场地标识改名。
 
-**本文件随数据走，放在 0Data/ 下**：它只做 IO（解析 GEF、读载荷试验 CSV），
+**本文件随数据走，放在 0_Data/ 下**：它只做 IO（解析 GEF、读载荷试验 CSV），
 不含任何方法/公式，方法与卷积核一律在 methods/。数据换了，改这里；方法换了，不动这里。
 
-数据集位置：0Data/amaliahaven/
+数据集位置：0_Data/amaliahaven/
     pile-details.csv        桩号 / 桩型 / 桩顶桩底标高 / 等效直径 / RD 坐标
     site-investigation/cpts/ *.gef（荷兰 GEF-CPT-Report 格式）+ *.xlsx
     load-test/PILE/         PILE_load-distrib_{fbg,bofda}.csv（沿深度轴力，kN）
                             PILE_topside.csv（总荷载 kN + LVDT 位移 mm）
                             PILE_datums.csv（各级加载起止时刻）
 
-导入方式（本文件不在 Code/ 根，需先把 0Data/ 加进 sys.path）：
+导入方式（本文件不在 Code/ 根，需先把 0_Data/ 加进 sys.path）：
     import paths
-    paths.add_data_path()          # 把 0Data/ 插入 sys.path
+    paths.add_data_path()          # 把 0_Data/ 插入 sys.path
     from amaliahaven_data import find_cpt, load_pile_details, ...
 
 约定

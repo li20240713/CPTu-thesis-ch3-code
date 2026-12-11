@@ -3,7 +3,7 @@
 
 数据
 ----
-    0Data/Lehane2003/Lehane2003_Fig.mat    （来源与变量说明见同目录 README.md）
+    0_Data/Lehane2003/Lehane2003_Fig.mat    （来源与变量说明见同目录 README.md）
     qc  252 点，z 0.05–34.52 m，锥 B = 35.6 mm
     qp  102 点连续贯入记录，z 15.04–35.04 m
         桩：Perth 冲积软土中的静压方桩 0.35 m × 0.35 m，等面积等效直径 D = 0.395 m
@@ -34,17 +34,17 @@
 
 图件（2026-11-16 拆分，旧合并图 Fig_clay_lehane2003_cpt_pile.svg 归档）
 ------------------------------------------------------------------------
-    图 1  5Output/05_工程应用/Fig_clay_lehane2003_cpt_pile_profiles.svg（12×6 双子图）
+    图 1  5_Output/05_工程应用/Fig_clay_lehane2003_cpt_pile_profiles.svg（12×6 双子图）
           (a) 实测 qc–深度剖面（#303F9F 实线 lw 1.5，x 0–15 MPa 步长 3）；
               深度轴 15–35 m、间隔 5 m，与 (b) 同刻度（2026-11-17 用户指定）
           (b) 本文方法 qp 预测曲线（浅蓝 #4A7CA5）+ 实测 qp 空心圆
               （15–35 m，只画本文方法；标记尺寸 7.2，2026-11-17 放大一倍）
-    图 2  5Output/05_工程应用/Fig_clay_lehane2003_cpt_pile_bars.svg（12×5 双子图）
+    图 2  5_Output/05_工程应用/Fig_clay_lehane2003_cpt_pile_bars.svg（12×5 双子图）
           (a) 全场均值柱状：六方法在共同有效样本上的平均预测 qp + 实测均值虚线；
               y 轴 0–3.0 MPa、间隔 0.5
           (b) 六方法 RMSE 柱状（共同有效样本；不标 n）；
               y 轴 0–1.75 MPa、间隔 0.25；柱边线宽 1.5（2026-11-17 用户指定）
-    数据  0Data/generated/validation/clay_lehane2003_metrics.csv
+    数据  0_Data/generated/validation/clay_lehane2003_metrics.csv
 """
 from __future__ import annotations
 
