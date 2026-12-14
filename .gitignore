@@ -21,3 +21,11 @@ __pycache__/
 0_Data/otherdata/
 # ===== 文献原文 PDF（不进版本库）=====
 ref/
+# ===== 公开仓库剥离项（2026-12-14：数据与论文文档不入库，磁盘本地保留）=====
+# 说明：数字化场地数据再分发许可未明、论文文档送审前不公开；文件保留在本地磁盘
+#      （完整备份：.workbuddy/backup_20261214_data_doc.tar 与 backup_20261214_full.bundle）
+0_Data/**/*.csv
+0_Data/**/*.mat
+0_Data/**/*.xlsx
+2_literature/**/*.xlsx
+doc/
