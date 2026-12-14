@@ -127,7 +127,7 @@ def make_figure():
     mU_b = mindlin_disc_w(xi_b, HA, NU_UNDRAINED) / _tip_value(NU_UNDRAINED)
     zD_a, zD_b = xi_a / 2.0, xi_b / 2.0
 
-    lab_B = r"本文 $\mathrm{Boussinesq}$ 核"
+    lab_B = r"$\mathrm{Boussinesq}$"   # 2026-12-11 用户定：图例去「本文」「核」
     lab_D = r"$\mathrm{Mindlin}$（$\nu=0.30$）"
     lab_U = r"$\mathrm{Mindlin}$（$\nu=0.49$）"
 
@@ -168,7 +168,7 @@ def make_figure():
     axb.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ps.apply_base_style(
         axb, invert_y=False, add_tip_label=False,
-        xlabel=r"归一化距离  $z/D$（桩端以下）", ylabel=r"归一化权重")
+        xlabel=r"归一化距离  $z/D$（桩端以下）", ylabel=r"归一化权重  $w$")
     leg = axb.legend(loc="upper right", frameon=True, framealpha=1.0,
                      fontsize=9.5, handlelength=2.4, borderpad=0.5,
                      labelspacing=0.35)
